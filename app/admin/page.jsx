@@ -3,12 +3,12 @@ import Link from 'next/link';
 import Moldura from '@/components/Moldura';
 import { useFin, AvisoBanco } from '@/components/fin';
 import { brl } from '@/lib/format';
-import { caixa, resumoContrato, reajusteDe, dataTxt, diasEntre, hojeISO } from '@/lib/financeiro';
+import { caixa, resumoContrato, reajusteDe, dataTxt, diasEntre, hojeISO, resultadoMes, mesNome } from '@/lib/financeiro';
 
 function Admin() {
-  const { ok, contratos, despesas, cfg, erro } = useFin();
+  const { ok, contratos, despesas, retiradas, cfg, erro } = useFin();
   if (!ok) return null;
-  const cx = caixa(contratos, despesas, cfg), hoje = hojeISO();
+  const cx = caixa(contratos, despesas, cfg, retiradas), hoje = hojeISO(), res = resultadoMes(contratos, despesas, retiradas, hoje.slice(0, 7));
   const parcelas = contratos.filter(c => !c.cancelado).flatMap(c => resumoContrato(c).parcelas.filter(p => !p.paga).map(p => ({ c, p }))).sort((a, b) => String(a.p.previsao).localeCompare(String(b.p.previsao)));
   const reaj = contratos.map(c => ({ c, r: reajusteDe(c, hoje, cfg.avisoReajusteDias) })).filter(x => x.r?.alerta).sort((a, b) => a.r.falta - b.r.falta);
   const desp = despesas.filter(d => !d.pagoEm).sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
@@ -22,8 +22,10 @@ function Admin() {
       <div><b>{brl(cx.recebidas)}</b><span>comissões já recebidas</span></div>
       <div><b>{brl(cx.aReceber)}</b><span>comissões a receber</span></div>
       <div><b>{brl(cx.aPagar)}</b><span>despesas a pagar</span></div>
-      <div><b style={{ color: cx.projetado < 0 ? 'var(--vermelho)' : undefined }}>{brl(cx.projetado)}</b><span>saldo projetado</span></div>
+      <div><b style={{ color: cx.projetado < 0 ? 'var(--vermelho)' : undefined }}>{brl(cx.projetado)}</b><span>saldo projetado{cx.retPend ? ` (já descontadas ${brl(cx.retPend)} de retiradas)` : ''}</span></div>
     </div>
+    <div className="card" style={{ marginBottom: 16 }}><div className="entre" style={{ marginBottom: 6 }}><h2 style={{ margin: 0 }}>Resultado de {mesNome(res.mes)}</h2><Link href="/admin/retiradas" className="nota">retiradas ›</Link></div>
+      <div className="totais"><span>Comissões recebidas: <b>{brl(res.recebido)}</b></span><span>Despesas pagas: <b>{brl(res.despesas)}</b></span><span>Lucro: <b>{brl(res.lucro)}</b></span><span>Retiradas dos sócios: <b>{brl(res.retiradas)}</b></span><span>Ficou na empresa: <b style={{ color: res.sobra < 0 ? 'var(--vermelho)' : undefined }}>{brl(res.sobra)}</b></span></div></div>
     {reaj.length > 0 && <div className="card" style={{ marginBottom: 16 }}><h2>Reajustes chegando</h2>
       <div className="lista-c">{reaj.map(({ c, r }) => <Link key={c.id} href={`/admin/clientes/${c.id}#reajuste`} className="item-c alerta-r">
         <div><b>{c.empresa}</b><br /><span className="nota">{c.operadora} · {c.plano}</span></div>

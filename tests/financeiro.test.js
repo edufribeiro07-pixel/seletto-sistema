@@ -29,3 +29,12 @@ test('reajuste: avisa 30 dias antes do aniversário', () => {
   assert.equal(reajusteDe({ vigencia: '2026-03-05' }, '2026-12-12').alerta, false);
   assert.equal(reajusteDe({ vigencia: '2026-01-05', reajustes: [{ ano: 1 }] }, '2026-12-12').alerta, false);
 });
+test('retiradas: saem do saldo projetado e do resultado do mês, sem virar despesa', async () => {
+  const { resultadoMes } = await import('../lib/financeiro.js');
+  const c = { fatura: 1000, imposto: 0, parcelas: [{ pct: 1, recebidoEm: '2026-12-05', recebido: 1000 }] };
+  const ret = [{ tipo: 'retirada', socio: 'A', valor: 300, data: '2026-12-10' }];
+  const r = resultadoMes([c], [{ valor: 200, pagoEm: '2026-12-02' }], ret, '2026-12');
+  assert.deepEqual([r.recebido, r.despesas, r.lucro, r.retiradas, r.sobra], [1000, 200, 800, 300, 500]);
+  const cx = caixa([c], [], { saldo: { valor: 5000, data: '2026-12-08' } }, ret);
+  assert.equal(cx.projetado, 4700); assert.equal(cx.aPagar, 0);
+});

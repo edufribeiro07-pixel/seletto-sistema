@@ -5,11 +5,11 @@ import { CONFIG_PADRAO } from '@/lib/financeiro';
 
 // Carrega contratos, despesas e configurações do financeiro
 export function useFin() {
-  const [st, setSt] = useState({ ok: false, contratos: [], despesas: [], cfg: CONFIG_PADRAO, erro: '' });
+  const [st, setSt] = useState({ ok: false, contratos: [], despesas: [], retiradas: [], cfg: CONFIG_PADRAO, erro: '' });
   const carregar = useCallback(async () => {
     try {
       const [contratos, despesas, cfg] = await Promise.all([listarContratos(), listarDespesas(), lerConfigFin()]);
-      setSt({ ok: true, contratos, despesas, cfg: { ...CONFIG_PADRAO, ...(cfg || {}) }, erro: '' });
+      setSt({ ok: true, contratos, despesas: despesas.filter(d => d.tipo !== 'retirada'), retiradas: despesas.filter(d => d.tipo === 'retirada'), cfg: { ...CONFIG_PADRAO, ...(cfg || {}) }, erro: '' });
     } catch (e) { setSt(s => ({ ...s, ok: true, erro: e.message })); }
   }, []);
   useEffect(() => { carregar(); }, [carregar]);

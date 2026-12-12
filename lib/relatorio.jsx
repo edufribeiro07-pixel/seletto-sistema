@@ -2,13 +2,14 @@
 import { distribuir } from './pdf-layout.jsx';
 import { brl } from './format.js';
 import { logoDe } from './operadoras.js';
-import { resumoContrato, reajusteDe, caixa, dataTxt, pctTxt, hojeISO, modalidadeNome, r2 } from './financeiro.js';
+import { resumoContrato, reajusteDe, caixa, dataTxt, pctTxt, hojeISO, modalidadeNome, r2, resultadoMeses, mesNome } from './financeiro.js';
 
 export const RELATORIOS = [
   ['geral', 'Financeiro geral', 'Saldo, comissões, despesas e o que vem por aí'],
   ['comissoes', 'Comissões', 'Todas as parcelas, por mês e por operadora'],
   ['clientes', 'Clientes', 'Carteira, faturas, vigências e reajustes'],
   ['despesas', 'Despesas', 'Contas pagas e a pagar, por categoria'],
+  ['retiradas', 'Lucro e retiradas', 'Resultado mês a mês e retiradas dos sócios'],
 ];
 const COR = { rec: '#3b44d6', pend: '#0fa3b8' }; // validadas (cor e daltonismo) contra fundo branco
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -79,9 +80,16 @@ function porOperadora(contratos) {
   return [...m.values()].sort((a, b) => b.v - a.v);
 }
 
-export function montarRelatorio(tipo, { contratos, despesas, cfg }) {
+function addResultado(add, contratos, despesas, retiradas) {
+  const ms = resultadoMeses(contratos, despesas, retiradas, 6);
+  const t = k => r2(ms.reduce((a, m) => a + m[k], 0));
+  addTabela(add, 'res', 'Lucro e retiradas (últimos 6 meses)', [['Mês', 36], ['Comissões recebidas', 32, 'r'], ['Despesas pagas', 28, 'r'], ['Lucro', 28, 'r'], ['Retiradas', 28, 'r'], ['Ficou na empresa', 30, 'r']],
+    ms.map(m => ({ cls: m.sobra < 0 ? 'at' : '', c: [mesNome(m.mes), brl(m.recebido), brl(m.despesas), brl(m.lucro), brl(m.retiradas), brl(m.sobra)] })), ['Total', brl(t('recebido')), brl(t('despesas')), brl(t('lucro')), brl(t('retiradas')), brl(t('sobra'))]);
+}
+
+export function montarRelatorio(tipo, { contratos, despesas, cfg, retiradas = [] }) {
   const B = [], add = (h, el) => B.push({ h, el }), hoje = hojeISO();
-  const cx = caixa(contratos, despesas, cfg), ativos = contratos.filter(c => !c.cancelado);
+  const cx = caixa(contratos, despesas, cfg, retiradas), ativos = contratos.filter(c => !c.cancelado);
   const parc = contratos.flatMap(c => resumoContrato(c).parcelas.map(p => ({ c, p })));
   const st = p => p.paga ? <span className="rs ok">Recebida</span> : p.previsao && p.previsao < hoje ? <span className="rs at">Atrasada</span> : <span className="rs pe">A receber</span>;
   let capa;
@@ -102,6 +110,7 @@ export function montarRelatorio(tipo, { contratos, despesas, cfg }) {
       const dp = despesas.filter(d => !d.pagoEm).sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
       addTabela(add, 'td', 'Despesas a pagar', [['Despesa', 70], ['Categoria', 40], ['Vencimento', 32, 'c'], ['Valor', 40, 'r']], dp.map(d => ({ cls: d.vencimento && d.vencimento < hoje ? 'at' : '', c: [d.descricao, d.categoria || '—', dataTxt(d.vencimento), brl(d.valor)] })), ['Total', '', '', brl(cx.aPagar)]);
       const rj = ativos.map(c => ({ c, a: reajusteDe(c, hoje, 90) })).filter(x => x.a && x.a.falta <= 90 && !x.a.feito).sort((a, b) => a.a.falta - b.a.falta);
+      addResultado(add, contratos, despesas, retiradas);
       if (rj.length) addTabela(add, 'tr', 'Reajustes nos próximos 90 dias', [['Cliente', 70], ['Operadora', 40], ['Aniversário', 36, 'c'], ['Faltam', 36, 'c']], rj.map(({ c, a }) => ({ cls: a.falta <= 30 ? 'at' : '', c: [c.empresa, c.operadora, dataTxt(a.data), a.falta >= 0 ? `${a.falta} dias` : 'passou'] })));
     }
     capa = tipo === 'geral' ? { titulo: 'Relatório <em>financeiro</em>', sub: 'Saldo, comissões e despesas da Seletto, com o que já entrou e o que está para entrar.' } : { titulo: 'Relatório de <em>comissões</em>', sub: 'Cada parcela de comissão: bruto, imposto, líquido e quando cai na conta.' };
@@ -114,6 +123,16 @@ export function montarRelatorio(tipo, { contratos, despesas, cfg }) {
       l.map(c => { const r = resumoContrato(c), a = reajusteDe(c, hoje, cfg.avisoReajusteDias); return { cls: a?.alerta ? 'at' : '', c: [c.empresa, [c.operadora, c.plano?.replace(new RegExp('^' + (c.operadora || '').split(' ')[0] + '\\s*', 'i'), '')].filter(Boolean).join(' · '), c.vidas || '—', brl(c.fatura), dataTxt(c.vigencia), a ? dataTxt(a.data) : '—', <span key="s" className={'rs ' + (r.situacao === 'Quitada' ? 'ok' : r.situacao === 'Cancelado' ? 'cz' : 'pe')}>{r.situacao}</span>] }; }),
       ['Total', '', String(vidas), brl(r2(fat)), '', '', '']);
     capa = { titulo: 'Carteira de <em>clientes</em>', sub: 'Todos os contratos da Seletto, com fatura, vigência, próximo reajuste e situação da comissão.' };
+  } else if (tipo === 'retiradas') {
+    const ms = resultadoMeses(contratos, despesas, retiradas, 6), atual = ms.at(-1);
+    const ano = hoje.slice(0, 4), noAno = retiradas.filter(x => String(x.data).startsWith(ano));
+    add(26, <Kpis key="k" itens={[[brl(atual.lucro), 'lucro de ' + mesNome(atual.mes).split(' ')[0]], [brl(atual.retiradas), 'retirado no mês'], [brl(atual.sobra), 'ficou na empresa no mês'], [brl(r2(noAno.reduce((a, x) => a + (Number(x.valor) || 0), 0))), 'retirado em ' + ano, true]]} />);
+    const soc = new Map(); for (const x of noAno) soc.set(x.socio || 'Sem nome', (soc.get(x.socio || 'Sem nome') || 0) + (Number(x.valor) || 0));
+    if (soc.size) add(14 + soc.size * 9.5, <div key="gs"><h2>Retiradas por sócio em {ano}</h2><Barras itens={[...soc].map(([nome, v]) => ({ nome, v: r2(v) })).sort((a, b) => b.v - a.v)} /></div>);
+    addResultado(add, contratos, despesas, retiradas);
+    const l = [...retiradas].sort((a, b) => String(b.data).localeCompare(String(a.data)));
+    addTabela(add, 'tl', 'Retiradas lançadas', [['Sócio', 44], ['Data', 24, 'c'], ['Forma', 28, 'c'], ['Observação', 54], ['Valor', 32, 'r']], l.map(x => ({ c: [x.socio, dataTxt(x.data), x.forma || '—', x.obs || '—', brl(x.valor)] })), ['Total', '', '', '', brl(r2(l.reduce((a, x) => a + (Number(x.valor) || 0), 0)))]);
+    capa = { titulo: 'Lucro e <em>retiradas</em>', sub: 'O resultado de cada mês (comissões menos despesas) e o que os sócios retiraram.' };
   } else {
     const cat = new Map(); for (const d of despesas) { const k = d.categoria || 'Sem categoria'; cat.set(k, (cat.get(k) || 0) + (Number(d.valor) || 0)); }
     const pagas = r2(despesas.filter(d => d.pagoEm).reduce((a, d) => a + (Number(d.valor) || 0), 0));
