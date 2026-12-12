@@ -48,7 +48,7 @@ function Contrato() {
   return <>
     <p className="nota" style={{ margin: '0 0 6px' }}><Link href="/admin/clientes">‹ Clientes</Link></p>
     <div className="entre"><div><h1 style={{ margin: 0 }}>{novo ? 'Novo cliente' : c.empresa || 'Sem nome'}</h1>{!novo && <span className={`pill ${SITUACAO_CLS[res.situacao] || ''}`}>{res.situacao}</span>} <span className="nota" role="status">{salvo}</span></div>
-      {c.cotacaoId && <Link className="nota" href={`/cotacao/${c.cotacaoId}`}>Ver a cotação de origem ›</Link>}</div>
+      <div className="acoes">{c.cotacaoId && <Link className="nota" href={`/cotacao/${c.cotacaoId}`}>Ver a cotação de origem ›</Link>}{!novo && <Link className="btn sec pq" href={`/admin/relatorio?r=cliente&c=${c.id}`}>Relatório do cliente</Link>}</div></div>
 
     {!novo && <div className="kpis">
       <div><b>{brl(res.liquido)}</b><span>comissão líquida total ({pctTxt(res.totalPct)})</span></div>

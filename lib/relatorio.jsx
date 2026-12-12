@@ -3,14 +3,24 @@ import { distribuir } from './pdf-layout.jsx';
 import { brl } from './format.js';
 import { logoDe } from './operadoras.js';
 import { resumoContrato, reajusteDe, caixa, dataTxt, pctTxt, hojeISO, modalidadeNome, r2, resultadoMeses, mesNome } from './financeiro.js';
+import { aReceber, comissoesVencidas, despesasVencidas, somaPorMes, somaPorOperadora, aniversariosPlanos, cotacoesNoPeriodo, resumoVendas, clienteCot, filtrarOperadora, nomeDe, PERIODOS_RECEBER, PERIODOS_ANIV, PERIODOS_VENDAS } from './relatorios-dados.js';
+import { statusNome, numeroTxt } from './dados.js';
+import { linkWhats, whatsCliente } from './contato.js';
 
+// [chave, título, descrição, grupo, filtros que usa]
 export const RELATORIOS = [
-  ['geral', 'Financeiro geral', 'Saldo, comissões, despesas e o que vem por aí'],
-  ['comissoes', 'Comissões', 'Todas as parcelas, por mês e por operadora'],
-  ['clientes', 'Clientes', 'Carteira, faturas, vigências e reajustes'],
-  ['despesas', 'Despesas', 'Contas pagas e a pagar, por categoria'],
-  ['retiradas', 'Lucro e retiradas', 'Resultado mês a mês e retiradas dos sócios'],
+  ['receber', 'A receber', 'Comissões que ainda vão cair, por mês e operadora', 'Cobrança', ['periodo', 'op']],
+  ['vencidos', 'Vencidos', 'Comissões atrasadas e despesas vencidas', 'Cobrança', ['op']],
+  ['cliente', 'Ficha do cliente', 'Tudo de um cliente: plano, comissões e reajustes', 'Clientes', ['cliente']],
+  ['clientes', 'Carteira de clientes', 'Todos os clientes, faturas, vigências e reajustes', 'Clientes', ['op']],
+  ['aniversarios', 'Aniversário dos planos', 'Contratos que fazem aniversário (reajuste)', 'Clientes', ['aniv', 'op']],
+  ['vendas', 'Vendas do comercial', 'Cotações enviadas, fechadas e perdidas', 'Comercial', ['vendas']],
+  ['geral', 'Financeiro geral', 'Saldo, comissões, despesas e o que vem por aí', 'Financeiro', []],
+  ['comissoes', 'Comissões', 'Todas as parcelas, por mês e por operadora', 'Financeiro', ['op']],
+  ['despesas', 'Despesas', 'Contas pagas e a pagar, por categoria', 'Financeiro', []],
+  ['retiradas', 'Lucro e retiradas', 'Resultado mês a mês e retiradas dos sócios', 'Financeiro', []],
 ];
+export const GRUPOS = ['Cobrança', 'Clientes', 'Comercial', 'Financeiro'];
 const COR = { rec: '#3b44d6', pend: '#0fa3b8' }; // validadas (cor e daltonismo) contra fundo branco
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const mesTxt = k => { const [a, m] = k.split('-'); return `${MESES[m - 1]}/${a.slice(2)}`; };
@@ -21,7 +31,7 @@ function Kpis({ itens }) {
 }
 
 // Barras empilhadas por mês: recebido x a receber
-function GraficoMeses({ meses }) {
+function GraficoMeses({ meses, fmt = curto }) {
   const W = 182, H = 62, top = 8, base = H - 8, max = Math.max(1, ...meses.map(m => m.rec + m.pend));
   const bw = Math.min(14, (W - 4) / meses.length - 3), passo = (W - 4) / meses.length;
   const y = v => (base - top) * v / max;
@@ -31,7 +41,7 @@ function GraficoMeses({ meses }) {
     {meses.map((m, i) => { const x = 2 + i * passo + (passo - bw) / 2, hr = y(m.rec), hp = y(m.pend), gap = hr && hp ? .5 : 0; return <g key={m.k}>
       {hr > 0 && <rect x={x} y={base - hr} width={bw} height={hr} rx="1" fill={COR.rec} />}
       {hp > 0 && <rect x={x} y={base - hr - gap - hp} width={bw} height={hp} rx="1" fill={COR.pend} />}
-      {m.rec + m.pend > 0 && <text x={x + bw / 2} y={base - hr - hp - gap - 1.5} textAnchor="middle" fontSize="2.6" fontWeight="700" fill="#141a3a">{curto(r2(m.rec + m.pend))}</text>}
+      {m.rec + m.pend > 0 && <text x={x + bw / 2} y={base - hr - hp - gap - 1.5} textAnchor="middle" fontSize="2.6" fontWeight="700" fill="#141a3a">{fmt(r2(m.rec + m.pend))}</text>}
       <text x={x + bw / 2} y={H - 3} textAnchor="middle" fontSize="2.7" fill={m.atual ? '#1b22a7' : '#55607f'} fontWeight={m.atual ? 700 : 500}>{mesTxt(m.k)}</text>
     </g>; })}
   </svg>;
@@ -39,10 +49,10 @@ function GraficoMeses({ meses }) {
 const Legenda = () => <div className="rleg"><span><i style={{ background: COR.rec }} />Recebido</span><span><i style={{ background: COR.pend }} />A receber (previsão)</span></div>;
 
 // Barras horizontais (uma série)
-function Barras({ itens, cor = COR.rec, fmt = brl }) {
+function Barras({ itens, cor = COR.rec, fmt = brl, semLogo = false }) {
   const max = Math.max(1, ...itens.map(i => i.v));
   return <div className="rbar">{itens.map(i => <div key={i.nome}>
-    <span className="n">{logoDe(i.nome) ? <img src={logoDe(i.nome)} alt={i.nome} /> : i.nome}</span>
+    <span className="n">{!semLogo && logoDe(i.nome) ? <img src={logoDe(i.nome)} alt={i.nome} /> : i.nome}</span>
     <span className="b"><i style={{ width: Math.max(1, 100 * i.v / max) + '%', background: cor }} /></span>
     <span className="val">{fmt(i.v)}{i.sub ? <small>{i.sub}</small> : null}</span>
   </div>)}</div>;
@@ -87,8 +97,86 @@ function addResultado(add, contratos, despesas, retiradas) {
     ms.map(m => ({ cls: m.sobra < 0 ? 'at' : '', c: [mesNome(m.mes), brl(m.recebido), brl(m.despesas), brl(m.lucro), brl(m.retiradas), brl(m.sobra)] })), ['Total', brl(t('recebido')), brl(t('despesas')), brl(t('lucro')), brl(t('retiradas')), brl(t('sobra'))]);
 }
 
-export function montarRelatorio(tipo, { contratos, despesas, cfg, retiradas = [] }) {
+const planoTxt = c => [c.operadora, c.plano?.replace(new RegExp('^' + (c.operadora || '').split(' ')[0] + '\\s*', 'i'), '')].filter(Boolean).join(' · ');
+const diasTxt = n => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+const tel = c => c.telefone ? <a key="t" href={linkWhats(whatsCliente(c.telefone))} style={{ color: '#1b22a7' }}>{c.telefone}</a> : '—';
+
+// Relatórios da central (com filtros). Devolve a capa.
+function novos(tipo, add, { contratos, despesas, cfg, cotacoes = [] }, o, hoje) {
+  const cs = filtrarOperadora(contratos, o.op), opTxt = o.op ? ` Só ${o.op}.` : '';
+  if (tipo === 'receber') {
+    const l = aReceber(cs, o.periodo || 'tudo', hoje), at = l.filter(x => x.atraso), tot = r2(l.reduce((a, x) => a + x.p.liquido, 0));
+    add(26, <Kpis key="k" itens={[[brl(tot), 'líquido a receber'], [String(l.length), l.length === 1 ? 'parcela' : 'parcelas'], [String(new Set(l.map(x => x.c.id)).size), 'clientes'], [brl(r2(at.reduce((a, x) => a + x.p.liquido, 0))), `já atrasado (${at.length})`, true]]} />);
+    const ms = somaPorMes(l, hoje), ops = somaPorOperadora(l);
+    const msD = ms.filter(m => m.k !== 'sem');
+    if (msD.length > 1) add(14 + 62 + 8, <div key="gm"><h2>A receber por mês</h2><GraficoMeses meses={msD.slice(0, 12).map(m => ({ k: m.k, rec: 0, pend: m.v, atual: m.k === hoje.slice(0, 7) }))} /><p className="rnota">As parcelas atrasadas aparecem no mês atual. As previsões futuras são estimadas pela data de vigência.</p></div>);
+    if (ops.length) add(14 + ops.length * 9.5, <div key="go"><h2>Por operadora</h2><Barras itens={ops.map(x => ({ nome: x.nome, v: x.v, sub: `${x.n} ${x.n === 1 ? 'parcela' : 'parcelas'}` }))} cor={COR.pend} /></div>);
+    const porCli = [...l.reduce((m, x) => { const o = m.get(x.c.id) || { c: x.c, n: 0, v: 0, at: 0, prox: null }; o.n++; o.v = r2(o.v + x.p.liquido); if (x.atraso) o.at++; if (!o.prox || String(x.p.previsao) < o.prox) o.prox = x.p.previsao; m.set(x.c.id, o); return m; }, new Map()).values()].sort((a, b) => b.v - a.v);
+    addTabela(add, 'tcl', 'Resumo por cliente', [['Cliente', 62], ['Operadora', 30], ['Parcelas', 18, 'c'], ['Próxima', 22, 'c'], ['Atrasadas', 20, 'c'], ['Total líquido', 30, 'r']],
+      porCli.map(x => ({ cls: x.at ? 'at' : '', c: [x.c.empresa, x.c.operadora || '—', String(x.n), dataTxt(x.prox), x.at ? String(x.at) : '—', brl(x.v)] })), ['Total', '', String(l.length), '', String(at.length), brl(tot)]);
+    addTabela(add, 'tr', 'Parcelas a receber', [['Cliente', 52], ['Parcela', 24], ['Operadora', 28], ['Previsão', 20, 'c'], ['Líquido', 26, 'r'], ['Status', 32, 'c']],
+      l.map(({ c, p, atraso }) => ({ cls: atraso ? 'at' : '', c: [c.empresa, p.rotulo.replace(' parcela', ''), c.operadora || '—', dataTxt(p.previsao), brl(p.liquido), atraso ? <span key="s" className="rs at">Atrasada {diasTxt(atraso)}</span> : <span key="s" className="rs pe">A receber</span>] })),
+      ['Total', '', '', '', brl(tot), '']);
+    return { titulo: 'Comissões <em>a receber</em>', sub: `${nomeDe(PERIODOS_RECEBER, o.periodo || 'tudo')}: o que ainda vai cair na conta, já com imposto descontado.${opTxt}` };
+  }
+  if (tipo === 'vencidos') {
+    const cv = comissoesVencidas(cs, hoje), dv = despesasVencidas(despesas, hoje), tc = r2(cv.reduce((a, x) => a + x.p.liquido, 0)), td = r2(dv.reduce((a, x) => a + (Number(x.d.valor) || 0), 0));
+    add(26, <Kpis key="k" itens={[[brl(tc), 'comissões atrasadas'], [String(cv.length), cv.length === 1 ? 'parcela atrasada' : 'parcelas atrasadas'], [brl(td), 'despesas vencidas'], [String(dv.length), dv.length === 1 ? 'conta vencida' : 'contas vencidas', true]]} />);
+    const opsV = somaPorOperadora(cv);
+    if (opsV.length) add(14 + opsV.length * 9.5, <div key="go"><h2>Atrasos por operadora</h2><Barras itens={opsV.map(x => ({ nome: x.nome, v: x.v, sub: `${x.n} ${x.n === 1 ? 'parcela' : 'parcelas'}` }))} cor="#c2353b" /></div>);
+    addTabela(add, 'tc', 'Comissões atrasadas (cobrar da operadora)', [['Cliente', 52], ['Parcela', 22], ['Operadora', 28], ['Previsão', 20, 'c'], ['Atraso', 22, 'c'], ['Líquido', 26, 'r']],
+      cv.map(({ c, p, atraso }) => ({ cls: 'at', c: [c.empresa, p.rotulo.replace(' parcela', ''), c.operadora || '—', dataTxt(p.previsao), diasTxt(atraso), brl(p.liquido)] })), ['Total', '', '', '', '', brl(tc)]);
+    addTabela(add, 'td', 'Despesas vencidas sem pagar', [['Despesa', 70], ['Categoria', 36], ['Vencimento', 26, 'c'], ['Atraso', 22, 'c'], ['Valor', 28, 'r']],
+      dv.map(({ d, atraso }) => ({ cls: 'at', c: [d.descricao, d.categoria || '—', dataTxt(d.vencimento), diasTxt(atraso), brl(d.valor)] })), ['Total', '', '', '', brl(td)]);
+    return { titulo: 'Relatório de <em>vencidos</em>', sub: `Comissões que já deviam ter caído e contas da Seletto que passaram do vencimento.${opTxt}` };
+  }
+  if (tipo === 'cliente') {
+    const c = contratos.find(x => x.id === o.cliente);
+    if (!c) { add(20, <p key="v" className="rvazio">Escolha um cliente.</p>); return { titulo: 'Ficha do <em>cliente</em>', sub: 'Escolha um cliente para ver o relatório.' }; }
+    const r = resumoContrato(c), a = reajusteDe(c, hoje, cfg.avisoReajusteDias);
+    add(26, <Kpis key="k" itens={[[brl(c.fatura), 'fatura mensal'], [String(c.vidas || '—'), 'vidas'], [brl(r.recebido), 'comissão recebida'], [brl(r.falta), 'comissão a receber'], [a ? dataTxt(a.data) : '—', 'próximo aniversário', true]]} />);
+    const campos = [['Cliente', c.empresa], ['CNPJ ou CPF', c.cnpj], ['Responsável', c.responsavel], ['Telefone', c.telefone], ['E-mail', c.email], ['Modalidade', modalidadeNome(c.modalidade)], ['Operadora', c.operadora], ['Plano', c.plano], ['Vigência (1º pagamento)', dataTxt(c.vigencia)], ['Situação', r.situacao], ['Observações', c.obs]].filter(x => x[1]);
+    addTabela(add, 'td', 'Dados do cliente', [['Campo', 50], ['Informação', 132]], campos.map(([k, v]) => ({ c: [k, k === 'Telefone' ? tel(c) : v] })));
+    addTabela(add, 'tp', 'Comissões', [['Parcela', 34], ['% da base', 20, 'c'], ['Bruto', 24, 'r'], ['Líquido', 24, 'r'], ['Data', 22, 'c'], ['Recebido', 26, 'r'], ['Status', 32, 'c']],
+      r.parcelas.map(p => { const at = !p.paga && p.previsao && p.previsao < hoje; return { cls: at ? 'at' : '', c: [p.rotulo, p.pct == null ? 'fixo' : pctTxt(p.pct), brl(p.brutoCalc), brl(p.liquido), dataTxt(p.paga ? p.recebidoEm : p.previsao), p.paga ? brl(p.recebidoVal) : '—', p.paga ? <span key="s" className="rs ok">Recebida</span> : c.cancelado ? <span key="s" className="rs cz">Cancelada</span> : at ? <span key="s" className="rs at">Atrasada</span> : <span key="s" className="rs pe">A receber</span>] }; }),
+      ['Total', '', brl(r.bruto), brl(r.liquido), '', brl(r.recebido), '']);
+    if ((c.reajustes || []).length) addTabela(add, 'tj', 'Reajustes', [['Aniversário', 30], ['Data', 26, 'c'], ['Reajuste', 24, 'c'], ['Fatura antes', 34, 'r'], ['Nova fatura', 34, 'r'], ['Obs.', 34]],
+      c.reajustes.map(x => ({ c: [`${x.ano}º`, dataTxt(x.data), pctTxt(x.pct), brl(x.faturaAntes), brl(x.novaFatura), x.obs || '—'] })));
+    return { titulo: c.empresa.length > 28 ? c.empresa : `Ficha de <em>${c.empresa}</em>`, sub: [planoTxt(c), c.vidas && `${c.vidas} vidas`].filter(Boolean).join(' · ') || 'Dados do cliente, comissões e reajustes.' };
+  }
+  if (tipo === 'aniversarios') {
+    const f = o.aniv || '30', l = aniversariosPlanos(cs, f, hoje), fat = r2(l.reduce((a, x) => a + (Number(x.c.fatura) || 0), 0));
+    add(26, <Kpis key="k" itens={[[String(l.length), l.length === 1 ? 'plano faz aniversário' : 'planos fazem aniversário'], [String(l.reduce((a, x) => a + (Number(x.c.vidas) || 0), 0)), 'vidas'], [brl(fat), 'em faturas por mês'], [String(l.filter(x => !x.a.feito).length), 'sem reajuste registrado', true]]} />);
+    addTabela(add, 'ta', 'Aniversários', [['Cliente', 46], ['Operadora / plano', 42], ['Vidas', 12, 'c'], ['Fatura', 24, 'r'], ['Aniversário', 22, 'c'], ['Faltam', 18, 'c'], ['Reajuste', 18, 'c']],
+      l.map(({ c, a }) => ({ cls: !a.feito && a.falta <= 30 ? 'at' : '', c: [c.empresa, planoTxt(c), c.vidas || '—', brl(c.fatura), `${dataTxt(a.data)}`, a.falta > 0 ? diasTxt(a.falta) : a.falta === 0 ? 'hoje' : 'passou', a.feito ? <span key="s" className="rs ok">{pctTxt(a.feito.pct)}</span> : <span key="s" className="rs pe">{a.ano}º ano</span>] })),
+      ['Total', '', String(l.reduce((a, x) => a + (Number(x.c.vidas) || 0), 0)), brl(fat), '', '', '']);
+    add(12, <p key="n" className="rnota">No aniversário a operadora aplica o reajuste anual. Bom momento para falar com o cliente e mostrar outras opções.</p>);
+    return { titulo: 'Aniversário dos <em>planos</em>', sub: `${nomeDe(PERIODOS_ANIV, f)}: contratos que completam mais um ano e terão reajuste.${opTxt}` };
+  }
+  if (tipo === 'vendas') {
+    const p = o.vendas || 'mes', l = cotacoesNoPeriodo(cotacoes, p, hoje), rv = resumoVendas(l);
+    add(26, <Kpis key="k" itens={[[String(rv.total), 'cotações'], [String(rv.fechadas), 'fechadas'], [String(rv.perdidas), 'perdidas'], [String(rv.abertas), 'em aberto'], [pctTxt(rv.taxa).replace(/,\d+%/, '%'), 'taxa de fechamento', true]]} />);
+    const st = ['enviada', 'negociacao', 'aguardando_cnpj', 'fechada', 'perdida'].map(s => ({ nome: statusNome(s), v: l.filter(c => c.status === s).length })).filter(x => x.v);
+    if (st.length) add(14 + st.length * 9.5, <div key="gs"><h2>Cotações por situação</h2><Barras itens={st} fmt={v => String(v)} semLogo /></div>);
+    const pm = new Map(); for (const c of l) { const k = String(c.criadaEm).slice(0, 7); const x = pm.get(k) || { k, rec: 0, pend: 0 }; c.status === 'fechada' ? x.rec++ : x.pend++; pm.set(k, x); }
+    const mesesV = [...pm.values()].sort((a, b) => a.k.localeCompare(b.k)).slice(-12);
+    if (mesesV.length > 1) add(14 + 62 + 8, <div key="gvm"><h2>Cotações por mês</h2><div className="rleg"><span><i style={{ background: COR.rec }} />Fechadas</span><span><i style={{ background: COR.pend }} />Outras (em aberto ou perdidas)</span></div><GraficoMeses meses={mesesV.map(m => ({ ...m, atual: m.k === hoje.slice(0, 7) }))} fmt={v => String(v)} /></div>);
+    const prod = new Map(); for (const c of l.filter(c => c.status === 'fechada')) { const k = c.produtoFechado || 'Sem produto'; const x = prod.get(k) || { nome: k, v: 0, n: 0 }; x.v = r2(x.v + (Number(c.valorFechado) || 0)); x.n++; prod.set(k, x); }
+    if (prod.size) add(14 + prod.size * 9.5, <div key="gp"><h2>Vendas por produto</h2><Barras itens={[...prod.values()].sort((a, b) => b.v - a.v).map(x => ({ ...x, sub: `${x.n} ${x.n === 1 ? 'venda' : 'vendas'} · mensalidade` }))} semLogo /></div>);
+    if (rv.fechadas) add(12, <p key="vm" className="rnota">Mensalidade média por venda fechada: <b>{brl(r2(rv.valor / rv.fechadas))}</b>. Total em mensalidades fechadas: <b>{brl(rv.valor)}</b>.</p>);
+    addTabela(add, 'tv', 'Cotações', [['Nº', 20], ['Data', 20, 'c'], ['Cliente', 62], ['Situação', 32, 'c'], ['Valor fechado', 48, 'r']],
+      l.map(c => ({ cls: c.status === 'perdida' ? 'at' : '', c: [numeroTxt(c.numero), dataTxt(String(c.criadaEm).slice(0, 10)), clienteCot(c), <span key="s" className={'rs ' + (c.status === 'fechada' ? 'ok' : c.status === 'perdida' ? 'cz' : 'pe')}>{statusNome(c.status)}</span>, c.status === 'fechada' ? brl(c.valorFechado) : '—'] })),
+      ['Total', '', '', '', brl(rv.valor)]);
+    return { titulo: 'Vendas do <em>comercial</em>', sub: `${nomeDe(PERIODOS_VENDAS, p)}: cotações enviadas e o que virou venda.` };
+  }
+}
+const NOVOS = ['receber', 'vencidos', 'cliente', 'aniversarios', 'vendas'];
+
+export function montarRelatorio(tipo, dados, o = {}) {
   const B = [], add = (h, el) => B.push({ h, el }), hoje = hojeISO();
+  if (NOVOS.includes(tipo)) { const capa = novos(tipo, add, dados, o, hoje); return distribuir(B, { ...capa, meta: [['Emitido em', dataTxt(hoje)], tipo === 'vendas' ? ['Cotações', String(cotacoesNoPeriodo(dados.cotacoes || [], o.vendas || 'mes', hoje).length)] : ['Clientes', String(dados.contratos.filter(c => !c.cancelado).length)], ['Seletto Seguros', 'Salvador · BA']] }, [170, 238]); }
+  if (o.op && (tipo === 'clientes' || tipo === 'comissoes')) dados = { ...dados, contratos: filtrarOperadora(dados.contratos, o.op) };
+  const { contratos, despesas, cfg, retiradas = [] } = dados;
   const cx = caixa(contratos, despesas, cfg, retiradas), ativos = contratos.filter(c => !c.cancelado);
   const parc = contratos.flatMap(c => resumoContrato(c).parcelas.map(p => ({ c, p })));
   const st = p => p.paga ? <span className="rs ok">Recebida</span> : p.previsao && p.previsao < hoje ? <span className="rs at">Atrasada</span> : <span className="rs pe">A receber</span>;

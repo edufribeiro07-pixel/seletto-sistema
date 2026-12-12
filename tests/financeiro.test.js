@@ -38,3 +38,26 @@ test('retiradas: saem do saldo projetado e do resultado do mês, sem virar despe
   const cx = caixa([c], [], { saldo: { valor: 5000, data: '2026-12-08' } }, ret);
   assert.equal(cx.projetado, 4700); assert.equal(cx.aPagar, 0);
 });
+
+import { aReceber, comissoesVencidas, limiteReceber, aniversariosPlanos, cotacoesNoPeriodo, resumoVendas } from '../lib/relatorios-dados.js';
+test('central: a receber por período inclui atrasadas e corta no limite', () => {
+  const c = { id: 'a', empresa: 'X', operadora: 'Amil', fatura: 1000, imposto: 0, vigencia: '2026-11-10', parcelas: gerarParcelas(regraDe(CONFIG_PADRAO, 'pme', 'Amil'), '2026-11-10') };
+  assert.equal(limiteReceber('mes', '2026-12-12'), '2026-12-31');
+  assert.equal(limiteReceber('prox', '2026-12-12'), '2027-01-31');
+  assert.equal(aReceber([c], 'mes', '2026-12-12').length, 2); // nov (atrasada) + dez
+  assert.equal(aReceber([c], 'tudo', '2026-12-12').length, 3);
+  const v = comissoesVencidas([c], '2026-12-12'); assert.equal(v.length, 2); assert.equal(v[0].atraso, 32); assert.equal(v[1].atraso, 2);
+  assert.equal(aReceber([{ ...c, cancelado: true }], 'tudo', '2026-12-12').length, 0);
+});
+test('central: aniversário dos planos por dias e por mês', () => {
+  const cs = [{ id: 'a', empresa: 'A', vigencia: '2025-12-20' }, { id: 'b', empresa: 'B', vigencia: '2024-03-05', reajustes: [{ ano: 3, pct: 0.1 }] }, { id: 'c', empresa: 'C', vigencia: '2026-12-01' }];
+  const d30 = aniversariosPlanos(cs, '30', '2026-12-12'); assert.deepEqual(d30.map(x => x.c.id), ['a']); assert.equal(d30[0].a.ano, 1);
+  const mar = aniversariosPlanos(cs, 'm3', '2026-12-12'); assert.equal(mar[0].a.data, '2027-03-05'); assert.equal(mar[0].a.ano, 3); assert.ok(mar[0].a.feito);
+  assert.equal(aniversariosPlanos(cs, 'm12', '2026-12-12').length, 1); // C ainda não fez 1 ano
+});
+test('central: vendas por período', () => {
+  const cots = [{ criadaEm: '2026-12-02T10:00:00Z', status: 'fechada', valorFechado: 500 }, { criadaEm: '2026-11-20T10:00:00Z', status: 'perdida' }, { criadaEm: '2026-12-05T10:00:00Z', status: 'enviada' }];
+  assert.equal(cotacoesNoPeriodo(cots, 'mes', '2026-12-12').length, 2);
+  assert.equal(cotacoesNoPeriodo(cots, 'passado', '2026-12-12').length, 1);
+  const r = resumoVendas(cotacoesNoPeriodo(cots, 'tudo', '2026-12-12')); assert.equal(r.fechadas, 1); assert.equal(r.valor, 500); assert.equal(r.abertas, 1);
+});

@@ -7,7 +7,7 @@ import { usuarioAtual, sair } from '@/lib/dados';
 
 // Topo com os dois painéis (Comercial e Administrativo) e proteção de login
 const COMERCIAL = [['/', 'Painel'], ['/acompanhamento', 'Acompanhamento'], ['/nova', 'Nova cotação'], ['/produtos', 'Produtos'], ['/tabelas', 'Tabelas']];
-const ADMIN = [['/admin', 'Visão geral'], ['/admin/clientes', 'Clientes'], ['/admin/comissoes', 'Comissões'], ['/admin/despesas', 'Despesas'], ['/admin/retiradas', 'Retiradas'], ['/admin/config', 'Configurações']];
+const ADMIN = [['/admin', 'Visão geral'], ['/admin/clientes', 'Clientes'], ['/admin/comissoes', 'Comissões'], ['/admin/despesas', 'Despesas'], ['/admin/retiradas', 'Retiradas'], ['/admin/relatorio', 'Relatórios'], ['/admin/config', 'Configurações']];
 
 export default function Moldura({ children }) {
   const [ok, setOk] = useState(false), pth = usePathname(), r = useRouter();
