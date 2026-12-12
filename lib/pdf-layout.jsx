@@ -3,6 +3,7 @@ import { brl, faixaTxt, dataBR, lista } from './format.js';
 import { COPART_CURTO } from './opcoes.js';
 import { numeroTxt } from './dados.js';
 import { logoDe } from './operadoras.js';
+import { copartDe } from './coparticipacao.js';
 
 const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
 import { idadesDe, vidasDe, temCrianca } from './mensagem.js';
@@ -27,7 +28,7 @@ function cabecalho(g) {
   </thead>;
 }
 
-export function montarPaginas(c, modo) {
+export function montarPaginas(c, modo, { tabelaCopart = true } = {}) {
   const os = c.opcoes.filter(o => o.incluir !== false);
   const pf = c.perfil || {};
   const V = vidasDe(os), idades = idadesDe(pf.idades);
@@ -65,6 +66,7 @@ export function montarPaginas(c, modo) {
     if (dest) { const t = `Eu daria uma atenção especial ao ${dest.nome}${dest.curto ? `, principalmente por ${dest.curto}` : ''}${temCrianca(pf, os) && dest.rede.some(h => h.includes(SR)) ? ', considerando as crianças da família' : ''}.`; add(14 + linhas(t, 95) * 5, <div key="dest"><h2>Meu destaque para vocês</h2><p style={{ margin: '0 0 5mm' }}>Eu daria uma atenção especial ao <b>{dest.nome}</b>{t.slice(('Eu daria uma atenção especial ao ' + dest.nome).length)}</p></div>); }
     addRede(add, os, c.destaque, true);
     addCopart(add, os);
+    if (tabelaCopart) addTabelasCopart(add, os);
   }
 
   if (modo === 'vf') {
@@ -81,6 +83,7 @@ export function montarPaginas(c, modo) {
     const porProduto = [...new Map(os.map(o => [o.nome, o])).values()];
     addRede(add, porProduto, null, false);
     addCopart(add, os);
+    if (tabelaCopart) addTabelasCopart(add, os);
   }
 
   if (modo === 'r') addRede(add, os, c.destaque, true);
@@ -131,4 +134,28 @@ function addCopart(add, os) {
     <p style={{ margin: '-1mm 0 3mm', fontSize: '9.5pt', color: '#33405f' }}>São três modalidades. A cobertura e a rede são as mesmas em todas: o que muda é como o custo se divide entre a mensalidade e o uso do plano.</p>
     <div className="copart">{it.map(k => { const [t, d, q] = COPART_PDF[k]; return <div key={k}><h3>{t}</h3><p>{d}</p><p className="q"><b>Ideal para</b> {q}</p></div>; })}</div>
     {soAmil && <p style={{ fontSize: '9pt', margin: '2mm 0 0', color: '#55607f' }}>A Amil não tem modalidade sem coparticipação nesses produtos: a escolha é entre a total e a parcial.</p>}</div>);
+}
+
+// Tabela de coparticipação da operadora, só com as colunas dos planos com coparticipação total na cotação
+function addTabelasCopart(add, os) {
+  const usadas = new Map();
+  for (const o of os) {
+    if (!o.mods.some(m => m.tipo === 't' || m.tipo === 'c')) continue;
+    const r = copartDe(o); if (!r) continue;
+    if (!usadas.has(r.tabela)) usadas.set(r.tabela, new Set());
+    usadas.get(r.tabela).add(r.col);
+  }
+  for (const [t, set] of usadas) {
+    const cols = [...set].sort((a, b) => a - b);
+    add(20 + t.itens.length * 6.6 + t.notas.length * 4, <div key={'tc' + t.operadora}>
+      <h2>Tabela de coparticipação</h2>
+      <table className="kt" style={cols.length < 3 ? { width: `${62 + cols.length * 52}mm` } : undefined}><thead>
+        <tr className="lgs"><th style={{ textAlign: 'left' }}><span style={{ color: '#55607f', fontSize: '8.5pt' }}>{t.titulo}</span></th>{cols.map(i => <th key={i}>{logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '7mm' }} /> : t.operadora}</th>)}</tr>
+        <tr className="prod"><td className="l">Item</td>{cols.map(i => <td key={i}><b>{t.colunas[i].nome}</b></td>)}</tr>
+      </thead><tbody>
+        {t.itens.map(([item, v]) => <tr key={item}><td className="l" style={{ width: '58mm' }}>{item}</td>{cols.map(i => <td key={i}>{v[i]}</td>)}</tr>)}
+      </tbody></table>
+      <ul style={{ margin: '-3mm 0 5mm', paddingLeft: '4mm', fontSize: '8.5pt', color: '#55607f' }}>{t.notas.map(n => <li key={n}>{n}</li>)}</ul>
+    </div>);
+  }
 }

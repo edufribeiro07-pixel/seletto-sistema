@@ -36,3 +36,11 @@ test('mensagem com CNPJ novo, criança e São Rafael', () => {
   assert.match(m, /municípi?o específico/);
   assert.match(m, /Meu destaque para vocês/);
 });
+
+test('tabela de coparticipação da SulAmérica por linha de produto', async () => {
+  const { copartDe } = await import('../lib/coparticipacao.js');
+  assert.equal(copartDe({ operadora: 'SulAmérica', nome: 'SulAmérica Direto Nacional' }).col, 0);
+  assert.equal(copartDe({ operadora: 'SulAmérica', nome: 'SulAmérica Especial 100' }).col, 3);
+  assert.equal(copartDe({ operadora: 'SulAmérica', nome: 'SulAmérica Especial Mais' }).col, 4);
+  assert.equal(copartDe({ operadora: 'Amil', nome: 'Amil Prata' }), null);
+});
