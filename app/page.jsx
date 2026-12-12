@@ -2,12 +2,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Moldura from '@/components/Moldura';
-import { listarCotacoes, atualizarCotacao, STATUS, statusNome, numeroTxt } from '@/lib/dados';
+import { listarCotacoes, atualizarCotacao, excluirCotacao, STATUS, statusNome, numeroTxt } from '@/lib/dados';
 import { brl, dataBR } from '@/lib/format';
 import { menorTotal } from '@/lib/opcoes';
 
 function Painel() {
-  const [cots, setCots] = useState(null), [filtro, setFiltro] = useState(''), [busca, setBusca] = useState(''), [erro, setErro] = useState('');
+  const [cots, setCots] = useState(null), [filtro, setFiltro] = useState(''), [busca, setBusca] = useState(''), [erro, setErro] = useState(''), [sel, setSel] = useState(null), [apagando, setApagando] = useState(false);
   useEffect(() => { listarCotacoes().then(setCots).catch(e => setErro(e.message)); }, []);
   const mes = useMemo(() => {
     const d = new Date(), ini = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -20,6 +20,14 @@ function Painel() {
     if (status === 'fechada' && !c.valorFechado) { const o = c.opcoes.find(o => o.key === c.destaque) || c.opcoes[0]; if (o?.mods.length) { patch.valorFechado = menorTotal(o); patch.produtoFechado = o.nome; } }
     const n = await atualizarCotacao(c.id, patch); setCots(cs => cs.map(x => x.id === c.id ? n : x));
   }
+  async function excluirSel() {
+    const ids = [...sel]; if (!ids.length) return;
+    if (!confirm(`Excluir ${ids.length === 1 ? '1 cotação' : ids.length + ' cotações'} de vez? Isso não pode ser desfeito.`)) return;
+    setApagando(true);
+    try { for (const id of ids) await excluirCotacao(id); setCots(cs => cs.filter(c => !sel.has(c.id))); setSel(null); } catch (e) { setErro(e.message); }
+    setApagando(false);
+  }
+  const marca = id => setSel(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   return <>
     <div className="entre"><h1>Painel</h1><Link className="btn" href="/nova">+ Nova cotação</Link></div>
     {erro && <p className="erro">{erro}</p>}
@@ -34,10 +42,15 @@ function Painel() {
         <div><label htmlFor="bu">Buscar cliente ou nº</label><input id="bu" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Ex.: Andrade ou SL-1001" /></div>
         <div><label htmlFor="fi">Situação</label><select id="fi" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todas</option>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select></div>
       </div>
+      {cots?.length > 0 && (sel ? <div className="selbar"><span><b>{sel.size}</b> {sel.size === 1 ? 'selecionada' : 'selecionadas'}</span>
+        <button className="link" onClick={() => setSel(new Set(lista.map(c => c.id)))}>marcar todas</button>
+        <button className="btn perigo pq" disabled={!sel.size || apagando} onClick={excluirSel}>{apagando ? 'Excluindo…' : 'Excluir'}</button>
+        <button className="btn sec pq" onClick={() => setSel(null)}>Cancelar</button></div>
+        : <div style={{ marginBottom: 10 }}><button className="link" onClick={() => setSel(new Set())}>Selecionar cotações para excluir</button></div>)}
       {cots === null ? <p className="nota">Carregando…</p> : !lista.length ? <p className="nota">{cots.length ? 'Nenhuma cotação com esse filtro.' : 'Nenhuma cotação ainda. Clique em "Nova cotação" e arraste o PDF do Koter.'}</p> :
         <div className="rolagem"><table className="tabela cartoes"><thead><tr><th>Nº</th><th>Cliente</th><th>Data</th><th>Opções</th><th>A partir de</th><th>Situação</th></tr></thead><tbody>
-          {lista.map(c => { const v = c.opcoes.filter(o => o.mods.length).map(menorTotal); return <tr key={c.id}>
-            <td className="num"><Link href={`/cotacao/${c.id}`}><b>{numeroTxt(c.numero)}</b></Link></td>
+          {lista.map(c => { const v = c.opcoes.filter(o => o.mods.length).map(menorTotal); return <tr key={c.id} className={sel?.has(c.id) ? 'marcada' : ''}>
+            <td className="num">{sel && <input type="checkbox" className="ck-sel" aria-label={'Selecionar ' + numeroTxt(c.numero)} checked={sel.has(c.id)} onChange={() => marca(c.id)} />}<Link href={`/cotacao/${c.id}`}><b>{numeroTxt(c.numero)}</b></Link></td>
             <td className="cli"><Link href={`/cotacao/${c.id}`} style={{ color: 'inherit', textDecoration: 'none' }}><b>{c.perfil.nome || 'Sem nome'}</b>{c.perfil.empresa && <><br /><span className="nota">{c.perfil.empresa}</span></>}</Link></td>
             <td data-l="Data">{dataBR(c.criadaEm)}</td>
             <td data-l="Opções">{c.opcoes.length}</td>

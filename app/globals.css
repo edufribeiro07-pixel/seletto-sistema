@@ -169,3 +169,6 @@ textarea{resize:vertical}
 .totais b{color:var(--tinta)}
 @media (max-width:640px){.parc .nums{grid-template-columns:1fr 1fr}.item-c{grid-template-columns:1fr}.item-c .dir{text-align:left}}
 .link{background:none;border:0;padding:0;font:inherit;color:var(--azul);text-decoration:underline;cursor:pointer}
+.selbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:#fdecec;border:1px solid #f0c4c6;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.ck-sel{width:20px!important;height:20px;accent-color:var(--vermelho);margin:0 8px 0 0;vertical-align:middle}
+.tabela tr.marcada td{background:#fff5f5}
