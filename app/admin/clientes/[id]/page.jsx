@@ -23,7 +23,7 @@ function Contrato() {
       const cot = q.get('cot') && await lerCotacao(q.get('cot'));
       if (cot) {
         const o = cot.opcoes.find(o => o.nome === cot.produtoFechado) || cot.opcoes.find(o => o.key === cot.destaque);
-        n = { ...n, empresa: cot.perfil.empresa || cot.perfil.nome || '', responsavel: cot.perfil.nome || '', telefone: cot.perfil.telefone || '', operadora: o?.operadora || '', plano: [cot.produtoFechado || o?.nome, o?.acomodacao].filter(Boolean).join(', '), fatura: cot.valorFechado ?? null, vidas: vidasDe(cot.opcoes) || null, cotacaoId: cot.id };
+        n = { ...n, empresa: cot.perfil.empresa || cot.perfil.nome || '', responsavel: cot.perfil.nome || '', telefone: cot.perfil.telefone || '', operadora: o?.operadora || '', plano: [cot.produtoFechado || o?.nome, o?.acomodacao].filter(Boolean).join(', '), fatura: cot.valorFechado ?? null, vidas: vidasDe(cot.opcoes).total || null, cotacaoId: cot.id };
       }
       setC(n);
     } catch (e) { setErro(e.message); }
