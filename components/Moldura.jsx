@@ -6,7 +6,7 @@ import { MODO_DEMO } from '@/lib/supabase';
 import { usuarioAtual, sair } from '@/lib/dados';
 
 // Topo com os dois painéis (Comercial e Administrativo) e proteção de login
-const COMERCIAL = [['/', 'Painel'], ['/acompanhamento', 'Acompanhamento'], ['/nova', 'Nova cotação'], ['/produtos', 'Produtos']];
+const COMERCIAL = [['/', 'Painel'], ['/acompanhamento', 'Acompanhamento'], ['/nova', 'Nova cotação'], ['/produtos', 'Produtos'], ['/tabelas', 'Tabelas']];
 const ADMIN = [['/admin', 'Visão geral']];
 
 export default function Moldura({ children }) {

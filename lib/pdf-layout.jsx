@@ -3,7 +3,7 @@ import { brl, faixaTxt, dataBR, lista } from './format.js';
 import { COPART_CURTO } from './opcoes.js';
 import { numeroTxt } from './dados.js';
 import { logoDe } from './operadoras.js';
-import { copartDe, carenciaDe } from './coparticipacao.js';
+import { copartDe, carenciaDe, TABELAS_COPART, TABELAS_CARENCIA } from './coparticipacao.js';
 import { linksDe } from './links.js';
 
 const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
@@ -91,8 +91,12 @@ export function montarPaginas(c, modo, { tabelaCopart = true, tabelaCarencia = f
 
   if (modo === 'r') { addRede(add, os, c.destaque, true); if (tabelaCarencia) addCarencias(add, os); }
 
-  // distribui nas páginas
-  const pags = [{ grande: true, titulo: cab[0], sub: cab[1], meta, blocos: [], usado: 0 }];
+  return distribuir(B, { titulo: cab[0], sub: cab[1], meta });
+}
+
+// distribui os blocos nas páginas A4
+function distribuir(B, capa) {
+  const pags = [{ grande: true, ...capa, blocos: [], usado: 0 }];
   for (const b of B) {
     let p = pags[pags.length - 1];
     const cap = p.grande ? CAP_1 : CAP_N;
@@ -142,29 +146,29 @@ function addCopart(add, os) {
 
 // Tabela grande (coparticipação ou carências): quebra em várias páginas, repetindo o cabeçalho
 const LARG = 182, COL_ITEM = 58;
-function addTabela(add, chave, titulo, t, cols) {
+function addTabela(add, chave, titulo, t, cols, semNotas = false, cap1 = 214) {
   const n = cols.length, pequeno = n > 5;
   const larg = n < 3 ? 62 + n * 52 : LARG;
   const wc = (larg - COL_ITEM) / n, cpl = Math.max(6, Math.floor(wc / (pequeno ? 1.75 : 2.05)));
   const altLinha = (item, vals) => 3.8 + Math.max(linhas(item, 30), ...vals.map(v => linhas(v, cpl))) * (pequeno ? 3.6 : 4.3);
   const cab = 14 + Math.max(...cols.map(i => linhas(t.colunas[i].nome ?? t.colunas[i], cpl))) * 4.4 + 4;
-  const notas = t.notas.reduce((a, x) => a + linhas(x, 120) * 4.4, 0) + 6;
+  const notas = semNotas ? 4 : t.notas.reduce((a, x) => a + linhas(x, 120) * 4.4, 0) + 6;
   const linhasT = t.itens.map(([item, v]) => ({ item, v: cols.map(i => v[i]), h: altLinha(item, cols.map(i => v[i])) }));
   // divide as linhas em partes que caibam numa página
   const partes = [[]]; let h = 12 + cab;
-  linhasT.forEach((l, k) => { const ult = k === linhasT.length - 1; if (h + l.h + (ult ? notas : 0) > 214 && partes.at(-1).length) { partes.push([]); h = cab; } partes.at(-1).push(l); h += l.h; });
+  linhasT.forEach((l, k) => { const ult = k === linhasT.length - 1; if (h + l.h + (ult ? notas : 0) > (partes.length === 1 ? cap1 : 214) && partes.at(-1).length) { partes.push([]); h = cab; } partes.at(-1).push(l); h += l.h; });
   const logo = logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '7mm' }} /> : <b>{t.operadora}</b>;
   partes.forEach((ps, pi) => {
     const fim = pi === partes.length - 1;
-    add((pi === 0 ? 12 : 0) + cab + ps.reduce((a, l) => a + l.h, 0) + (fim ? notas : 4), <div key={chave + pi}>
-      {pi === 0 && <h2>{titulo}</h2>}
+    add((pi === 0 && titulo ? 12 : 0) + cab + ps.reduce((a, l) => a + l.h, 0) + (fim ? notas : 4), <div key={chave + pi}>
+      {pi === 0 && titulo && <h2>{titulo}</h2>}
       <table className="kt" style={{ ...(n < 3 ? { width: `${larg}mm` } : {}), ...(pequeno ? { fontSize: '8pt' } : {}) }}><thead>
         <tr className="lgs"><th style={{ textAlign: 'left' }}><span style={{ color: '#55607f', fontSize: '8.5pt' }}>{t.titulo}{pi > 0 ? ' (continuação)' : ''}</span></th><th colSpan={n}>{logo}</th></tr>
         <tr className="prod"><td className="l">Item</td>{cols.map(i => <td key={i}><b>{t.colunas[i].nome ?? t.colunas[i]}</b></td>)}</tr>
       </thead><tbody>
         {ps.map(l => <tr key={l.item}><td className="l" style={{ width: COL_ITEM + 'mm' }}>{l.item}</td>{l.v.map((x, i) => <td key={i}>{x}</td>)}</tr>)}
       </tbody></table>
-      {fim && <ul style={{ margin: '-3mm 0 5mm', paddingLeft: '4mm', fontSize: '8.5pt', color: '#55607f' }}>{t.notas.map(x => <li key={x}>{x}</li>)}</ul>}
+      {fim && !semNotas && <ul style={{ margin: '-3mm 0 5mm', paddingLeft: '4mm', fontSize: '8.5pt', color: '#55607f' }}>{t.notas.map(x => <li key={x}>{x}</li>)}</ul>}
     </div>);
   });
 }
@@ -186,4 +190,27 @@ function addTabelasCopart(add, os) {
 function addCarencias(add, os) {
   const ts = [...new Set(os.map(o => carenciaDe(o.operadora)).filter(Boolean))];
   for (const t of ts) addTabela(add, 'car' + t.operadora, 'Carências', t, t.colunas.map((_, i) => i));
+}
+
+// Material avulso, sem cliente: tabelas de coparticipação e/ou carências de uma ou de todas as operadoras
+export function montarTabelas({ conteudo = 'ambos', operadora = '' }) {
+  const B = [], add = (h, el) => B.push({ h, el });
+  const filtra = l => l.filter(t => !operadora || t.operadora === operadora);
+  const cop = conteudo !== 'car' ? filtra(TABELAS_COPART) : [], car = conteudo !== 'cop' ? filtra(TABELAS_CARENCIA) : [];
+  const ops = [...new Set([...cop, ...car].map(t => t.operadora))];
+  // a primeira tabela começa na capa, que tem menos espaço
+  const cap = () => B.length ? 214 : CAP_1 - 35;
+  for (const op of ops) {
+    const tc = cop.find(t => t.operadora === op), tk = car.find(t => t.operadora === op);
+    if (tc) {
+      // colunas da mesma modalidade juntas, no máximo 5 por tabela
+      const grupos = [];
+      tc.colunas.forEach((c, i) => { const g = grupos.at(-1); if (g && g.tipo === c.tipo && g.cols.length < 5) g.cols.push(i); else grupos.push({ tipo: c.tipo, cols: [i] }); });
+      grupos.forEach((g, gi) => addTabela(add, `tc${op}${gi}`, gi === 0 ? 'Coparticipação' : '', tc, g.cols, gi < grupos.length - 1, cap()));
+    }
+    if (tk) addTabela(add, 'car' + op, 'Carências', tk, tk.colunas.map((_, i) => i), false, cap());
+  }
+  const tit = { cop: 'Tabela de <em>coparticipação</em>', car: 'Tabela de <em>carências</em>', ambos: 'Coparticipação <em>e carências</em>' }[conteudo];
+  const sub = { car: 'Prazos de carência de cada operadora, para você planejar o uso do plano desde o primeiro dia.', cop: 'Quanto se paga ao usar o plano em cada operadora, com os limites por procedimento.', ambos: 'Quanto se paga ao usar o plano e os prazos de carência de cada operadora.' }[conteudo];
+  return distribuir(B, { titulo: tit, sub, meta: [['Operadora' + (ops.length > 1 ? 's' : ''), operadora || 'Todas'], ['Atualizado em', new Date().toLocaleDateString('pt-BR')]] });
 }
