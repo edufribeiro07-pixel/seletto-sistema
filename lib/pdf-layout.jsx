@@ -14,6 +14,19 @@ const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) :
 
 const SR = 'Hospital São Rafael';
 
+// nome do produto embaixo da logo: na Amil o nome já leva a marca (Amil Prata); nas outras, tira a operadora
+export const nomeProduto = o => o.operadora === 'Amil' || !o.nome.startsWith(o.operadora + ' ') ? o.nome : o.nome.slice(o.operadora.length + 1);
+
+// cabeçalho no padrão do Koter: logo, produto, acomodação e coparticipação
+function cabecalho(g) {
+  return <thead>
+    <tr className="lgs"><th></th>{g.map((x, k) => <th key={k}><Logo op={x.o.operadora} h="8mm" /></th>)}</tr>
+    <tr className="prod"><td className="l">Produto</td>{g.map((x, k) => <td key={k}><b>{nomeProduto(x.o)}</b></td>)}</tr>
+    <tr><td className="l">Acomodação</td>{g.map((x, k) => <td key={k}>{x.o.acomodacao || '—'}</td>)}</tr>
+    <tr><td className="l">Coparticipação</td>{g.map((x, k) => <td key={k}>{COPART_CURTO[x.m.tipo]}</td>)}</tr>
+  </thead>;
+}
+
 export function montarPaginas(c, modo) {
   const os = c.opcoes.filter(o => o.incluir !== false);
   const pf = c.perfil || {};
@@ -37,18 +50,16 @@ export function montarPaginas(c, modo) {
   }
 
   const dest = os.find(o => o.key === c.destaque);
-  const titOp = o => o.nome.startsWith(o.operadora + ' ') ? o.nome.slice(o.operadora.length + 1) : o.nome;
 
   if (modo === 'vr') {
-    const comV = os.filter(o => o.mods.length);
-    chunk(comV, 4).forEach((g, gi) => {
-      const nm = Math.max(...g.map(o => o.mods.length));
-      add((gi === 0 ? 10 : 0) + 18 + (3 + nm) * 8.4 + (nm ? nm * 4 : 0) + 8, <div key={'cmp' + gi}>{gi === 0 && <h2>Comparativo das opções</h2>}<table><thead><tr><th></th>{g.map(o => <th key={o.key}>{titOp(o)}</th>)}</tr></thead><tbody>
-        <tr><td className="l">Operadora</td>{g.map(o => <td key={o.key} style={{ verticalAlign: 'middle' }}><Logo op={o.operadora} /></td>)}</tr>
-        <tr><td className="l">Acomodação</td>{g.map(o => <td key={o.key}>{o.acomodacao || '—'}</td>)}</tr>
-        <tr><td className="l">Abrangência</td>{g.map(o => <td key={o.key}>{o.abrangencia ? (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : '—'}</td>)}</tr>
-        {Array.from({ length: nm }, (_, j) => <tr key={j}><td className="l">Mensalidade{nm > 1 ? ' ' + (j + 1) : ''}</td>{g.map(o => <td key={o.key}>{o.mods[j] ? <><span className="v">{brl(o.mods[j].total)}</span><br />{COPART_CURTO[o.mods[j].tipo]}</> : ''}</td>)}</tr>)}
-        {g.some(o => o.key === c.destaque) && <tr><td className="l"></td>{g.map(o => <td key={o.key}>{o.key === c.destaque && <span className="tag">Meu destaque</span>}</td>)}</tr>}
+    // uma coluna por plano e modalidade, como no Koter: logo, produto, acomodação, coparticipação e valor
+    const cols = os.filter(o => o.mods.length).flatMap(o => o.mods.map(m => ({ o, m })));
+    chunk(cols, 5).forEach((g, gi) => {
+      const temDest = g.some(x => x.o.key === c.destaque);
+      add((gi === 0 ? 10 : 0) + 14 + 6 * 7.4 + (temDest ? 7 : 0) + 8, <div key={'cmp' + gi}>{gi === 0 && <h2>Comparativo das opções</h2>}<table className="kt" style={g.length < 3 ? { width: `${40 + g.length * 50}mm` } : undefined}>{cabecalho(g)}<tbody>
+        <tr><td className="l">Abrangência</td>{g.map((x, k) => <td key={k}>{x.o.abrangencia ? (x.o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : '—'}</td>)}</tr>
+        <tr className="tot"><td className="l">Mensalidade</td>{g.map((x, k) => <td key={k}><span className="v">{brl(x.m.total)}</span></td>)}</tr>
+        {temDest && <tr><td className="l"></td>{g.map((x, k) => <td key={k}>{x.o.key === c.destaque && <span className="tag">Meu destaque</span>}</td>)}</tr>}
       </tbody></table></div>);
     });
     if (dest) { const t = `Eu daria uma atenção especial ao ${dest.nome}${dest.curto ? `, principalmente por ${dest.curto}` : ''}${temCrianca(pf, os) && dest.rede.some(h => h.includes(SR)) ? ', considerando as crianças da família' : ''}.`; add(14 + linhas(t, 95) * 5, <div key="dest"><h2>Meu destaque para vocês</h2><p style={{ margin: '0 0 5mm' }}>Eu daria uma atenção especial ao <b>{dest.nome}</b>{t.slice(('Eu daria uma atenção especial ao ' + dest.nome).length)}</p></div>); }
@@ -59,12 +70,10 @@ export function montarPaginas(c, modo) {
   if (modo === 'vf') {
     const cols = os.filter(o => o.mods.length).flatMap(o => o.mods.map(m => ({ o, m })));
     const faixas = cols[0]?.m.faixas || [];
-    chunk(cols, 4).forEach((g, gi) => {
-      const nomes = [...new Set(g.map(x => x.o.nome))];
-      add(linhas(lista(nomes), 62) * 8 + 8 + 16 + (faixas.length + 1) * 11.2 + 12, <div key={'fx' + gi}><h2>{lista(nomes)}</h2><table><thead><tr><th>Faixa etária</th>{g.map((x, k) => <th key={k}>{x.o.acomodacao || titOp(x.o)}{nomes.length > 1 && x.o.acomodacao ? <><br />{titOp(x.o)}</> : null}<br /><span style={{ fontWeight: 500 }}>{COPART_CURTO[x.m.tipo]}</span></th>)}</tr></thead><tbody>
-        <tr><td className="l">Operadora</td>{g.map((x, k) => <td key={k} style={{ verticalAlign: 'middle' }}><Logo op={x.o.operadora} h="6mm" /></td>)}</tr>
-        {faixas.map((f, i) => <tr key={i}><td className="l">{faixaTxt(f.faixa)}<br /><span style={{ fontWeight: 500 }}>{f.vidas || 1} {f.vidas > 1 ? 'vidas' : 'vida'}</span></td>{g.map((x, k) => <td key={k}>{brl(x.m.faixas[i]?.valor)}{f.vidas > 1 ? ' cada' : ''}</td>)}</tr>)}
-        <tr><td className="l">Total mensal</td>{g.map((x, k) => <td key={k}><span className="v">{brl(x.m.total)}</span></td>)}</tr>
+    chunk(cols, 5).forEach((g, gi) => {
+      add((gi === 0 ? 10 : 0) + 12 + 3 * 6.8 + (faixas.length + 1) * 6.8 + 8, <div key={'fx' + gi}>{gi === 0 && <h2>Valores por faixa etária</h2>}<table className="kt" style={g.length < 3 ? { width: `${40 + g.length * 50}mm` } : undefined}>{cabecalho(g)}<tbody>
+        {faixas.map((f, i) => <tr key={i}><td className="l" style={{ whiteSpace: 'nowrap' }}>{faixaTxt(f.faixa)} <span style={{ fontWeight: 500 }}>({f.vidas || 1})</span></td>{g.map((x, k) => <td key={k}>{brl(x.m.faixas[i]?.valor)}{f.vidas > 1 ? ' cada' : ''}</td>)}</tr>)}
+        <tr className="tot"><td className="l">Total mensal</td>{g.map((x, k) => <td key={k}><span className="v">{brl(x.m.total)}</span></td>)}</tr>
       </tbody></table></div>);
     });
     if (new Set(os.map(o => o.acomodacao)).size > 1) add(18, <div className="alert" key="acom"><b>Enfermaria ou apartamento?</b> Enfermaria é a opção mais econômica, com acomodação coletiva em caso de internação. Apartamento oferece acomodação individual, com mais privacidade e conforto.</div>);
@@ -99,8 +108,8 @@ function addRede(add, os, destaque, comAvisoTitulo) {
       {i === 0 && <><h2>Rede credenciada – principais hospitais</h2>{nota}</>}
       <div className="cards">{par.map(o => <div key={o.key} className={`card${o.key === destaque ? ' best' : ''}`}>
         <div className="opl" style={{ display: 'flex', alignItems: 'center', gap: '3mm' }}>{logoDe(o.operadora) && <Logo op={o.operadora} h="6.5mm" />}<span>{[logoDe(o.operadora) ? null : o.operadora, o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</span></div>
-        <h3>{o.nome}</h3>
-        <ul>{o.rede.slice(0, MAX_HOSP).map(h => <li key={h} className={h.startsWith('⭐') ? 'st' : ''}>{h}</li>)}{o.rede.length > MAX_HOSP && <li>e mais {o.rede.length - MAX_HOSP} prestadores</li>}</ul>
+        <h3>{logoDe(o.operadora) ? nomeProduto(o) : o.nome}</h3>
+        <ul>{o.rede.slice(0, MAX_HOSP).map(h => <li key={h} className={h.startsWith('⭐') ? 'st' : ''}>{h}</li>)}{o.rede.length > MAX_HOSP && <li>e mais {o.rede.length - MAX_HOSP} {o.rede.length - MAX_HOSP === 1 ? 'prestador' : 'prestadores'}</li>}</ul>
         {o.diferencial && <div className="dif">{o.diferencial}</div>}
       </div>)}</div></div>);
   });
