@@ -36,9 +36,9 @@ export const SITUACAO_CLS = { 'Quitada': 's-fechada', 'A receber': 's-negociacao
 export function AvisoBanco({ erro }) { return erro ? <div className="erro" style={{ marginBottom: 16 }}>{erro}</div> : null; }
 
 // Botões de exportação: PDF (abre o relatório visual) e Excel
-export function Exportar({ tipo, dados, pq = true, soExcel = false }) {
+export function Exportar({ tipo, dados, pq = true, soExcel = false, opts = {} }) {
   const [st, setSt] = useState('');
-  async function excel() { setSt('…'); try { const { baixarExcel } = await import('@/lib/excel'); await baixarExcel(tipo, dados); setSt(''); } catch (e) { console.error(e); setSt('Erro ao gerar o Excel'); } }
+  async function excel() { setSt('…'); try { const { baixarExcel } = await import('@/lib/excel'); await baixarExcel(tipo, dados, opts); setSt(''); } catch (e) { console.error(e); setSt(e.message === 'Escolha um cliente.' ? e.message : 'Erro ao gerar o Excel'); } }
   return <span className="acoes" style={{ gap: 8 }}>
     {!soExcel && <a className={`btn sec${pq ? ' pq' : ''}`} href={`/admin/relatorio?r=${tipo}`}>PDF</a>}
     <button className={`btn sec${pq ? ' pq' : ''}`} onClick={excel} disabled={st === '…'}>{st === '…' ? 'Gerando…' : soExcel ? 'Baixar Excel' : 'Excel'}</button>
