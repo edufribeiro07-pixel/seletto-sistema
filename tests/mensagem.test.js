@@ -44,3 +44,38 @@ test('tabela de coparticipação da SulAmérica por linha de produto', async () 
   assert.equal(copartDe({ operadora: 'SulAmérica', nome: 'SulAmérica Especial Mais' }).col, 4);
   assert.equal(copartDe({ operadora: 'Amil', nome: 'Amil Prata' }), null);
 });
+
+test('tabelas da Seguros Unimed', async () => {
+  const { copartDe, carenciaDe } = await import('../lib/coparticipacao.js');
+  assert.equal(copartDe({ operadora: 'Seguros Unimed', nome: 'Seguros Unimed Novo Essencial' }).col, 0);
+  assert.equal(copartDe({ operadora: 'Seguros Unimed', nome: 'Seguros Unimed Superior Plus' }).col, 5);
+  assert.equal(copartDe({ operadora: 'Bradesco Saúde', nome: 'Bradesco Saúde Efetivo Plus' }).tabela.operadora, 'Bradesco Saúde');
+  assert.ok(carenciaDe('Seguros Unimed'));
+  assert.equal(carenciaDe('Amil').operadora, 'Amil');
+});
+
+test('Hapvida: coluna pelo regime e pelo número de vidas', async () => {
+  const { copartDe } = await import('../lib/coparticipacao.js');
+  const o = { operadora: 'Hapvida', nome: 'Hapvida Nosso Plano' };
+  assert.equal(copartDe(o, 'p', 4).col, 0);
+  assert.equal(copartDe(o, 'p', 40).col, 1);
+  assert.equal(copartDe(o, 't', 4).col, 2);
+});
+
+test('Bradesco: Efetivo Plus e Nacional na coluna certa', async () => {
+  const { copartDe, carenciaDe } = await import('../lib/coparticipacao.js');
+  assert.equal(copartDe({ operadora: 'Bradesco Saúde', nome: 'Bradesco Saúde Efetivo Plus' }).col, 1);
+  assert.equal(copartDe({ operadora: 'Bradesco Saúde', nome: 'Bradesco Saúde Efetivo' }).col, 0);
+  assert.equal(copartDe({ operadora: 'Bradesco Saúde', nome: 'Bradesco Saúde Nacional 2', produtoKoter: 'Nacional II TREN' }).col, 4);
+  assert.ok(carenciaDe('Bradesco Saúde'));
+});
+
+test('Amil: coluna pela modalidade e pelo produto', async () => {
+  const { copartDe } = await import('../lib/coparticipacao.js');
+  const prata = { operadora: 'Amil', nome: 'Amil Prata' }, s750 = { operadora: 'Amil', nome: 'Amil S750 R1' };
+  assert.equal(copartDe(prata, 't').col, 1);
+  assert.equal(copartDe(prata, 'p').col, 6);
+  assert.equal(copartDe(s750, 't').col, 2);
+  assert.equal(copartDe(s750, 'p').col, 7);
+  assert.equal(copartDe(prata, 's'), null);
+});

@@ -3,7 +3,7 @@ import { brl, faixaTxt, dataBR, lista } from './format.js';
 import { COPART_CURTO } from './opcoes.js';
 import { numeroTxt } from './dados.js';
 import { logoDe } from './operadoras.js';
-import { copartDe } from './coparticipacao.js';
+import { copartDe, carenciaDe } from './coparticipacao.js';
 import { linksDe } from './links.js';
 
 const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
@@ -29,7 +29,7 @@ function cabecalho(g) {
   </thead>;
 }
 
-export function montarPaginas(c, modo, { tabelaCopart = true } = {}) {
+export function montarPaginas(c, modo, { tabelaCopart = true, tabelaCarencia = false } = {}) {
   const os = c.opcoes.filter(o => o.incluir !== false);
   const pf = c.perfil || {};
   const V = vidasDe(os), idades = idadesDe(pf.idades);
@@ -68,6 +68,7 @@ export function montarPaginas(c, modo, { tabelaCopart = true } = {}) {
     addRede(add, os, c.destaque, true);
     addCopart(add, os);
     if (tabelaCopart) addTabelasCopart(add, os);
+    if (tabelaCarencia) addCarencias(add, os);
   }
 
   if (modo === 'vf') {
@@ -85,9 +86,10 @@ export function montarPaginas(c, modo, { tabelaCopart = true } = {}) {
     addRede(add, porProduto, null, false);
     addCopart(add, os);
     if (tabelaCopart) addTabelasCopart(add, os);
+    if (tabelaCarencia) addCarencias(add, os);
   }
 
-  if (modo === 'r') addRede(add, os, c.destaque, true);
+  if (modo === 'r') { addRede(add, os, c.destaque, true); if (tabelaCarencia) addCarencias(add, os); }
 
   // distribui nas páginas
   const pags = [{ grande: true, titulo: cab[0], sub: cab[1], meta, blocos: [], usado: 0 }];
@@ -123,7 +125,7 @@ function addRede(add, os, destaque, comAvisoTitulo) {
 // No PDF a explicação é completa; na mensagem de WhatsApp continua curta
 const COPART_PDF = {
   t: ['Coparticipação total', 'A opção de melhor custo-benefício. A mensalidade é mais acessível e, quando você usa o plano, paga uma parte do valor de consultas, exames e procedimentos, conforme a tabela de cada operadora. Se quiser, eu envio a tabela de coparticipação da operadora escolhida.', 'quem usa o plano de forma pontual e quer investir menos por mês.'],
-  p: ['Coparticipação parcial', 'Exclusiva da Amil. Consultas, exames, pronto-socorro e internações não têm cobrança adicional: a coparticipação fica restrita às terapias previstas em contrato, como psicologia, fisioterapia, fonoaudiologia e terapia ocupacional.', 'quem quer usar o plano no dia a dia sem custos extras com consultas e exames.'],
+  p: ['Coparticipação parcial', 'Consultas, exames, pronto-socorro e internações não têm cobrança adicional: a coparticipação fica restrita às terapias previstas em contrato, como psicologia, fisioterapia, fonoaudiologia e terapia ocupacional.', 'quem quer usar o plano no dia a dia sem custos extras com consultas e exames.'],
   s: ['Sem coparticipação', 'Mais previsibilidade de gastos. Você paga apenas a mensalidade, sem nenhuma cobrança adicional ao usar o plano dentro da cobertura contratada, e planeja o orçamento com tranquilidade.', 'quem usa o plano com frequência, faz tratamentos contínuos ou prefere saber exatamente quanto vai gastar.'],
 };
 
@@ -134,30 +136,54 @@ function addCopart(add, os) {
   const soAmil = os.every(o => o.operadora === 'Amil');
   add(22 + it.length * 28 + (soAmil ? 8 : 0), <div key="cop"><h2>Entenda a coparticipação</h2>
     <p style={{ margin: '-1mm 0 3mm', fontSize: '9.5pt', color: '#33405f' }}>São três modalidades. A cobertura e a rede são as mesmas em todas: o que muda é como o custo se divide entre a mensalidade e o uso do plano.</p>
-    <div className="copart">{it.map(k => { const [t, d, q] = COPART_PDF[k]; return <div key={k}><h3>{t}</h3><p>{d}</p><p className="q"><b>Ideal para</b> {q}</p></div>; })}</div>
+    <div className="copart">{it.map(k => { const [t, d, q] = COPART_PDF[k]; const opsP = k === 'p' ? [...new Set(os.filter(o => o.mods.some(m => m.tipo === 'p')).map(o => o.operadora))] : []; return <div key={k}><h3>{t}{opsP.length ? ` (${lista(opsP)})` : ''}</h3><p>{d}</p><p className="q"><b>Ideal para</b> {q}</p></div>; })}</div>
     {soAmil && <p style={{ fontSize: '9pt', margin: '2mm 0 0', color: '#55607f' }}>A Amil não tem modalidade sem coparticipação nesses produtos: a escolha é entre a total e a parcial.</p>}</div>);
 }
 
-// Tabela de coparticipação da operadora, só com as colunas dos planos com coparticipação total na cotação
+// Tabela grande (coparticipação ou carências): quebra em várias páginas, repetindo o cabeçalho
+const LARG = 182, COL_ITEM = 58;
+function addTabela(add, chave, titulo, t, cols) {
+  const n = cols.length, pequeno = n > 5;
+  const larg = n < 3 ? 62 + n * 52 : LARG;
+  const wc = (larg - COL_ITEM) / n, cpl = Math.max(6, Math.floor(wc / (pequeno ? 1.75 : 2.05)));
+  const altLinha = (item, vals) => 3.8 + Math.max(linhas(item, 30), ...vals.map(v => linhas(v, cpl))) * (pequeno ? 3.6 : 4.3);
+  const cab = 14 + Math.max(...cols.map(i => linhas(t.colunas[i].nome ?? t.colunas[i], cpl))) * 4.4 + 4;
+  const notas = t.notas.reduce((a, x) => a + linhas(x, 120) * 4.4, 0) + 6;
+  const linhasT = t.itens.map(([item, v]) => ({ item, v: cols.map(i => v[i]), h: altLinha(item, cols.map(i => v[i])) }));
+  // divide as linhas em partes que caibam numa página
+  const partes = [[]]; let h = 12 + cab;
+  linhasT.forEach((l, k) => { const ult = k === linhasT.length - 1; if (h + l.h + (ult ? notas : 0) > 214 && partes.at(-1).length) { partes.push([]); h = cab; } partes.at(-1).push(l); h += l.h; });
+  const logo = logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '7mm' }} /> : <b>{t.operadora}</b>;
+  partes.forEach((ps, pi) => {
+    const fim = pi === partes.length - 1;
+    add((pi === 0 ? 12 : 0) + cab + ps.reduce((a, l) => a + l.h, 0) + (fim ? notas : 4), <div key={chave + pi}>
+      {pi === 0 && <h2>{titulo}</h2>}
+      <table className="kt" style={{ ...(n < 3 ? { width: `${larg}mm` } : {}), ...(pequeno ? { fontSize: '8pt' } : {}) }}><thead>
+        <tr className="lgs"><th style={{ textAlign: 'left' }}><span style={{ color: '#55607f', fontSize: '8.5pt' }}>{t.titulo}{pi > 0 ? ' (continuação)' : ''}</span></th><th colSpan={n}>{logo}</th></tr>
+        <tr className="prod"><td className="l">Item</td>{cols.map(i => <td key={i}><b>{t.colunas[i].nome ?? t.colunas[i]}</b></td>)}</tr>
+      </thead><tbody>
+        {ps.map(l => <tr key={l.item}><td className="l" style={{ width: COL_ITEM + 'mm' }}>{l.item}</td>{l.v.map((x, i) => <td key={i}>{x}</td>)}</tr>)}
+      </tbody></table>
+      {fim && <ul style={{ margin: '-3mm 0 5mm', paddingLeft: '4mm', fontSize: '8.5pt', color: '#55607f' }}>{t.notas.map(x => <li key={x}>{x}</li>)}</ul>}
+    </div>);
+  });
+}
+
+// Coparticipação: só as colunas da modalidade e dos produtos cotados
 function addTabelasCopart(add, os) {
   const usadas = new Map();
-  for (const o of os) {
-    if (!o.mods.some(m => m.tipo === 't' || m.tipo === 'c')) continue;
-    const r = copartDe(o); if (!r) continue;
+  for (const o of os) for (const m of o.mods) {
+    if (m.tipo === 's') continue;
+    const r = copartDe(o, m.tipo, m.faixas.reduce((a, f) => a + (f.vidas || 1), 0));
+    if (!r) continue;
     if (!usadas.has(r.tabela)) usadas.set(r.tabela, new Set());
     usadas.get(r.tabela).add(r.col);
   }
-  for (const [t, set] of usadas) {
-    const cols = [...set].sort((a, b) => a - b);
-    add(28 + t.itens.length * 7.6 + t.notas.length * 5 + 6, <div key={'tc' + t.operadora}>
-      <h2>Tabela de coparticipação</h2>
-      <table className="kt" style={cols.length < 3 ? { width: `${62 + cols.length * 52}mm` } : undefined}><thead>
-        <tr className="lgs"><th style={{ textAlign: 'left' }}><span style={{ color: '#55607f', fontSize: '8.5pt' }}>{t.titulo}</span></th>{cols.map(i => <th key={i}>{logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '7mm' }} /> : t.operadora}</th>)}</tr>
-        <tr className="prod"><td className="l">Item</td>{cols.map(i => <td key={i}><b>{t.colunas[i].nome}</b></td>)}</tr>
-      </thead><tbody>
-        {t.itens.map(([item, v]) => <tr key={item}><td className="l" style={{ width: '58mm' }}>{item}</td>{cols.map(i => <td key={i}>{v[i]}</td>)}</tr>)}
-      </tbody></table>
-      <ul style={{ margin: '-3mm 0 5mm', paddingLeft: '4mm', fontSize: '8.5pt', color: '#55607f' }}>{t.notas.map(n => <li key={n}>{n}</li>)}</ul>
-    </div>);
-  }
+  for (const [t, set] of usadas) addTabela(add, 'tc' + t.operadora, 'Tabela de coparticipação', t, [...set].sort((a, b) => a - b));
+}
+
+// Carências de cada operadora da cotação (opcional no PDF)
+function addCarencias(add, os) {
+  const ts = [...new Set(os.map(o => carenciaDe(o.operadora)).filter(Boolean))];
+  for (const t of ts) addTabela(add, 'car' + t.operadora, 'Carências', t, t.colunas.map((_, i) => i));
 }
