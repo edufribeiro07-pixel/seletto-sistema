@@ -7,9 +7,14 @@ h1{font-size:30px}h2{font-size:21px}h3{font-size:17px}
 .topo{background:linear-gradient(120deg,var(--azul) 0%,#2c2aa6 55%,#5b63c9 100%);color:#fff}
 .topo .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .topo img{height:26px;display:block}
-.topo nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
-.topo nav a{color:#e3e8ff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700}
-.topo nav a.on,.topo nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+.topo .paineis{display:flex;gap:4px;flex:1;background:rgba(0,0,0,.15);border-radius:10px;padding:3px;max-width:max-content}
+.topo .paineis a{color:#e3e8ff;text-decoration:none;padding:7px 14px;border-radius:8px;font-weight:700}
+.topo .paineis a.on{background:#fff;color:var(--azul)}
+.topo .sub{background:rgba(0,0,0,.12)}
+.topo .sub nav{display:flex;gap:4px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.topo .sub a{color:#e3e8ff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:14px}
+.topo .sub a.on,.topo .sub a:hover{background:rgba(255,255,255,.16);color:#fff}
+.topo .paineis + button{margin-left:auto}
 .topo button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
 .demo{background:#fff6dd;color:#7a5a00;text-align:center;font-size:13px;padding:6px 12px}
 main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
@@ -74,3 +79,8 @@ textarea{resize:vertical}
 .lista-rede{margin:4px 0 0;padding-left:18px;font-size:13px;color:#33405f}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media print{.nao-imprime{display:none!important}body{background:#fff}}
+.atraso{color:var(--vermelho);font-weight:700}
+.grupo{margin-top:22px}
+.linha-ac{display:grid;grid-template-columns:minmax(180px,1.4fr) 110px 130px minmax(150px,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+@media (max-width:820px){.linha-ac{grid-template-columns:1fr 1fr}}
+.vazio{background:#fff;border:1px dashed var(--linha);border-radius:var(--raio);padding:18px;color:var(--cinza)}

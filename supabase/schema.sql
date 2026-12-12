@@ -40,3 +40,6 @@ drop policy if exists "equipe produtos" on produtos;
 create policy "equipe produtos" on produtos for all to authenticated using (true) with check (true);
 drop policy if exists "equipe cotacoes" on cotacoes;
 create policy "equipe cotacoes" on cotacoes for all to authenticated using (true) with check (true);
+
+-- 002: acompanhamento (último contato, próximo retorno, histórico)
+alter table cotacoes add column if not exists acompanhamento jsonb default '{}';
