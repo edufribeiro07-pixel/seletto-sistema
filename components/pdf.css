@@ -50,10 +50,10 @@
 .pdfdoc .wa i svg{width:3.4mm;height:3.4mm}
 .barra-pdf{position:sticky;top:0;z-index:5;background:#1b22a7;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:8mm;font-family:PQ,sans-serif}
 .fundo-pdf{background:#d9ddea;min-height:100vh;padding-bottom:10mm}
-@media screen{.pdfdoc{zoom:var(--z,1)}}
+@media screen{.pdfvp{width:100%;overflow:hidden}.pdfdoc{width:210mm;margin:0 auto;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none}}
 @media screen and (max-width:820px){.pdfdoc .pg{margin-bottom:4mm;box-shadow:0 1mm 4mm rgba(20,26,58,.18)}.fundo-pdf .pdfdoc{padding:0}.barra-pdf{margin-bottom:12px!important}}
 .pdfdoc.gerando .pg{margin:0!important;box-shadow:none!important}
-@media print{.barra-pdf{display:none}.fundo-pdf{background:none;padding:0}.pdfdoc .pg{margin:0;box-shadow:none}}
+@media print{.pdfdoc{transform:none!important}.pdfvp{height:auto!important;overflow:visible}.barra-pdf{display:none}.fundo-pdf{background:none;padding:0}.pdfdoc .pg{margin:0;box-shadow:none}}
 .pdfdoc table.kt td{text-align:center}
 .pdfdoc table.kt td.l{text-align:left}
 .pdfdoc table.kt tr.lgs th{background:#fff;text-align:center;padding:2mm 1.5mm 2.5mm;border-bottom:.6mm solid #1b22a7;border-radius:0;vertical-align:middle}

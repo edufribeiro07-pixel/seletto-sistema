@@ -8,14 +8,19 @@ export const DISC = 'Valores e rede credenciada são estabelecidos pelas operado
 
 // Páginas A4 com o cabeçalho e o rodapé da Seletto
 export default function PaginasPdf({ paginas, wa, disc = DISC }) {
-  const ref = useRef(null);
-  // no celular a página A4 é reduzida para ocupar toda a largura da tela
+  const ref = useRef(null), vp = useRef(null);
+  // no celular a página A4 é reduzida (transform) para ocupar toda a largura da tela, igual ao PDF
   useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const ajusta = () => { const w = el.parentElement.clientWidth; el.style.setProperty('--z', String(Math.min(1, w / 794))); };
-    ajusta(); const ro = new ResizeObserver(ajusta); ro.observe(el.parentElement); return () => ro.disconnect();
+    const el = ref.current, box = vp.current; if (!el || !box) return;
+    const ajusta = () => {
+      const z = Math.min(1, box.clientWidth / el.offsetWidth);
+      el.style.transform = z < 1 ? `scale(${z})` : '';
+      el.style.marginLeft = z < 1 ? '0' : '';
+      box.style.height = z < 1 ? el.offsetHeight * z + 'px' : '';
+    };
+    ajusta(); const ro = new ResizeObserver(ajusta); ro.observe(box); ro.observe(el); return () => ro.disconnect();
   }, []);
-  return <div className="pdfdoc" ref={ref}>
+  return <div className="pdfvp" ref={vp}><div className="pdfdoc" ref={ref}>
     {paginas.map((p, i) => <section className="pg" key={i}>
       {p.grande ? <div className="hd"><img className="sym" src="/simbolo-claro.svg" alt="" /><img className="wm" src="/logotipo-branco.svg" alt="Seletto Seguros" />
         <h1 dangerouslySetInnerHTML={{ __html: p.titulo }} /><p>{p.sub}</p>
@@ -25,5 +30,5 @@ export default function PaginasPdf({ paginas, wa, disc = DISC }) {
       <div className="ft"><div className="dc">{disc}</div>
         <span style={{ whiteSpace: 'nowrap' }}><b>{CONSULTOR.nome}</b> · {CONSULTOR.cargo}<br /><a className="wa" href={wa}><i>{ICONE}</i>WhatsApp {whatsTxt(CONSULTOR.whatsapp)}</a></span></div>
     </section>)}
-  </div>;
+  </div></div>;
 }
