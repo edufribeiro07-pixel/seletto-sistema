@@ -165,7 +165,7 @@ textarea{resize:vertical}
 .parc .nums b{display:block;color:var(--tinta);font-size:14px}
 .parc .campos{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .alerta-r{border-left:4px solid var(--amarelo);background:#fff8e6;border-radius:10px;padding:12px 14px}
-.tot{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--cinza)}
-.tot b{color:var(--tinta)}
+.totais{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--cinza)}
+.totais b{color:var(--tinta)}
 @media (max-width:640px){.parc .nums{grid-template-columns:1fr 1fr}.item-c{grid-template-columns:1fr}.item-c .dir{text-align:left}}
 .link{background:none;border:0;padding:0;font:inherit;color:var(--azul);text-decoration:underline;cursor:pointer}

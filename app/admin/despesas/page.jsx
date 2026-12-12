@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Moldura from '@/components/Moldura';
-import { useFin, AvisoBanco, Dinheiro } from '@/components/fin';
+import { useFin, AvisoBanco, Dinheiro, Exportar } from '@/components/fin';
 import { salvarDespesa, excluirDespesa } from '@/lib/dados';
 import { brl } from '@/lib/format';
 import { dataTxt, hojeISO, baixarCsv, r2 } from '@/lib/financeiro';
@@ -9,16 +9,15 @@ import { dataTxt, hojeISO, baixarCsv, r2 } from '@/lib/financeiro';
 const NOVA = { descricao: '', categoria: '', vencimento: '', valor: null, pagoEm: null };
 
 function Despesas() {
-  const { ok, despesas, erro, recarregar } = useFin();
+  const fin = useFin(), { ok, despesas, erro, recarregar } = fin;
   const [ed, setEd] = useState(null), [f, setF] = useState('pend'), [e2, setE2] = useState('');
   if (!ok) return null;
   const hoje = hojeISO();
   const l = despesas.filter(d => f === 'todas' || (f === 'pend' ? !d.pagoEm : d.pagoEm)).sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
   const cats = [...new Set(despesas.map(d => d.categoria).filter(Boolean))];
   const salvar = async d => { try { await salvarDespesa(d); setEd(null); recarregar(); } catch (e) { setE2(e.message); } };
-  const exportar = () => baixarCsv('Seletto - despesas.csv', [['Despesa', 'Categoria', 'Vencimento', 'Valor', 'Pago em', 'Status'], ...despesas.map(d => [d.descricao, d.categoria, dataTxt(d.vencimento), Number(d.valor) || 0, dataTxt(d.pagoEm), d.pagoEm ? 'Paga' : 'Pendente'])]);
   return <>
-    <div className="entre"><h1 style={{ margin: 0 }}>Despesas</h1><div className="acoes"><button className="btn sec pq" onClick={exportar}>Exportar</button><button className="btn" onClick={() => setEd({ ...NOVA })}>+ Nova despesa</button></div></div>
+    <div className="entre"><h1 style={{ margin: 0 }}>Despesas</h1><div className="acoes"><Exportar tipo="despesas" dados={fin} /><button className="btn" onClick={() => setEd({ ...NOVA })}>+ Nova despesa</button></div></div>
     <AvisoBanco erro={erro || e2} />
     {ed && <div className="card" style={{ marginBottom: 14 }}><h2>{ed.id ? 'Editar despesa' : 'Nova despesa'}</h2><div className="campos">
       <div><label htmlFor="dd">Despesa</label><input id="dd" value={ed.descricao} onChange={e => setEd({ ...ed, descricao: e.target.value })} /></div>
@@ -30,7 +29,7 @@ function Despesas() {
       {ed.id && <button className="btn perigo pq" onClick={async () => { if (confirm('Excluir esta despesa?')) { await excluirDespesa(ed.id); setEd(null); recarregar(); } }}>Excluir</button>}</div></div>}
     <div className="card" style={{ marginBottom: 14 }}>
       <div className="seg s3" role="group" aria-label="Quais despesas" style={{ maxWidth: 480 }}>{[['pend', 'A pagar'], ['pago', 'Pagas'], ['todas', 'Todas']].map(([v, t]) => <button key={v} className={f === v ? 'on' : ''} aria-pressed={f === v} onClick={() => setF(v)}>{t}</button>)}</div>
-      <div className="tot" style={{ marginTop: 12 }}><span>{l.length} {l.length === 1 ? 'despesa' : 'despesas'}</span><span>Total: <b>{brl(r2(l.reduce((a, d) => a + (Number(d.valor) || 0), 0)))}</b></span></div>
+      <div className="totais" style={{ marginTop: 12 }}><span>{l.length} {l.length === 1 ? 'despesa' : 'despesas'}</span><span>Total: <b>{brl(r2(l.reduce((a, d) => a + (Number(d.valor) || 0), 0)))}</b></span></div>
     </div>
     {!l.length ? <div className="vazio">Nenhuma despesa aqui.</div> : <div className="lista-c">{l.map(d => <div key={d.id} className="item-c">
       <div><b>{d.descricao}</b><br /><span className="nota">{d.categoria || 'Sem categoria'} · <button className="link" onClick={() => setEd({ ...d })}>editar</button></span></div>

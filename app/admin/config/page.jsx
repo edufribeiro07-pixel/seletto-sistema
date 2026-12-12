@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Moldura from '@/components/Moldura';
-import { useFin, AvisoBanco, Pct, Dinheiro } from '@/components/fin';
+import { useFin, AvisoBanco, Pct, Dinheiro, Exportar } from '@/components/fin';
+import { RELATORIOS } from '@/lib/relatorio.jsx';
 import { salvarConfigFin, salvarContrato, salvarDespesa } from '@/lib/dados';
 import { MODALIDADES, OPERADORAS_FIN, REGRAS_PADRAO, pctTxt, hojeISO, relatorioContratos, relatorioParcelas, baixarCsv } from '@/lib/financeiro';
 import { PLANILHA_CONTRATOS, PLANILHA_DESPESAS, PLANILHA_SALDO, PLANILHA_DATA } from '@/lib/financeiro-planilha';
@@ -9,7 +10,7 @@ import { PLANILHA_CONTRATOS, PLANILHA_DESPESAS, PLANILHA_SALDO, PLANILHA_DATA } 
 const item = p => typeof p === 'number' ? { pct: p } : p;
 
 function Config() {
-  const { ok, contratos, despesas, cfg, erro, recarregar } = useFin();
+  const fin = useFin(), { ok, contratos, despesas, cfg, erro, recarregar } = fin;
   const [k, setK] = useState(null), [msg, setMsg] = useState(''), [imp, setImp] = useState('');
   useEffect(() => { if (ok) setK(cfg); }, [ok, cfg]);
   if (!ok || !k) return null;
@@ -43,8 +44,8 @@ function Config() {
         {!contratos.length && <><p className="nota" style={{ marginTop: 0 }}>Primeiro uso: traga os clientes, as parcelas, as despesas e o saldo da planilha FINANCEIRO SELETTO (versão de {PLANILHA_DATA.split('-').reverse().join('/')}). Isso só é feito uma vez. Depois, os clientes novos são cadastrados direto no sistema.</p>
         <div className="acoes" style={{ marginBottom: 12 }}><button className="btn pq" onClick={importar}>Importar planilha</button></div></>}
         {imp && <p className="nota" role="status">{imp}</p>}
-        <p className="nota" style={{ marginTop: 0 }}>Baixe os relatórios para abrir no Excel ou no Google Planilhas:</p>
-        <div className="acoes"><button className="btn sec pq" onClick={() => baixarCsv('Seletto - clientes.csv', relatorioContratos(contratos))}>Clientes</button><button className="btn sec pq" onClick={() => baixarCsv('Seletto - comissões.csv', relatorioParcelas(contratos))}>Comissões (parcelas)</button></div>
+        <p className="nota" style={{ marginTop: 0 }}>Relatórios em PDF (visual, com a marca da Seletto) ou em Excel:</p>
+        <div className="lista-c">{RELATORIOS.map(([v, t, d]) => <div key={v} className="item-c"><div><b>{t}</b><br /><span className="nota">{d}</span></div><div className="dir"><Exportar tipo={v} dados={fin} /></div></div>)}</div>
       </div>
     </div>
     <div className="card" style={{ marginTop: 16 }}>

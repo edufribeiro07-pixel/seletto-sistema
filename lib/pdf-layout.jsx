@@ -95,11 +95,11 @@ export function montarPaginas(c, modo, { tabelaCopart = true, tabelaCarencia = f
 }
 
 // distribui os blocos nas páginas A4
-function distribuir(B, capa) {
+export function distribuir(B, capa, caps = [CAP_1, CAP_N]) {
   const pags = [{ grande: true, ...capa, blocos: [], usado: 0 }];
   for (const b of B) {
     let p = pags[pags.length - 1];
-    const cap = p.grande ? CAP_1 : CAP_N;
+    const cap = p.grande ? caps[0] : caps[1];
     if (p.usado + b.h > cap && p.blocos.length) { p = { grande: false, blocos: [], usado: 0 }; pags.push(p); }
     p.blocos.push(b.el); p.usado += b.h;
   }

@@ -68,3 +68,30 @@
 .pdfdoc .copart p{margin:0;font-size:9pt;color:#33405f;line-height:1.4}
 .pdfdoc .copart p.q{margin-top:1.2mm;color:#141a3a}
 .pdfdoc .card a.rc{display:inline-block;margin-top:2mm;font-size:8.5pt;font-weight:700;color:#1b22a7;text-decoration:none;border-bottom:.3mm solid #4fe3f0}
+/* Relatórios */
+.pdfdoc .rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(30mm,1fr));gap:3mm;margin-bottom:6mm}
+.pdfdoc .rk div{border:.35mm solid #dfe4f5;border-radius:3mm;padding:3mm 3.5mm;background:#f6f8fe}
+.pdfdoc .rk div.dest{background:#1b22a7;border-color:#1b22a7}
+.pdfdoc .rk b{display:block;font:400 14pt/1.1 PAnton,sans-serif;color:#1b22a7;letter-spacing:.2px}
+.pdfdoc .rk span{display:block;font-size:8pt;color:#55607f;margin-top:1mm;line-height:1.25}
+.pdfdoc .rk .dest b{color:#4fe3f0}.pdfdoc .rk .dest span{color:#e3e8ff}
+.pdfdoc .rleg{display:flex;gap:5mm;font-size:8.5pt;color:#33405f;margin:-1mm 0 1mm}
+.pdfdoc .rleg i{display:inline-block;width:3mm;height:3mm;border-radius:.8mm;margin-right:1.5mm;vertical-align:-.3mm}
+.pdfdoc .rnota{font-size:7.8pt;color:#55607f;margin:1mm 0 5mm}
+.pdfdoc .rbar{display:grid;gap:2mm;margin-bottom:6mm}
+.pdfdoc .rbar>div{display:grid;grid-template-columns:34mm 1fr 44mm;align-items:center;gap:3mm;height:7.5mm}
+.pdfdoc .rbar .n{font-size:9pt;font-weight:700;color:#33405f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdfdoc .rbar .n img{height:5.5mm;max-width:32mm;object-fit:contain;display:block}
+.pdfdoc .rbar .b{background:#eef1fb;border-radius:1mm;height:4.5mm;overflow:hidden}
+.pdfdoc .rbar .b i{display:block;height:100%;border-radius:0 1mm 1mm 0}
+.pdfdoc .rbar .val{font-weight:700;font-size:9.5pt;color:#141a3a;line-height:1.15}
+.pdfdoc .rbar .val small{display:block;font-weight:500;font-size:7.5pt;color:#55607f}
+.pdfdoc table.rt{table-layout:fixed;font-size:8.3pt;margin-bottom:5mm}
+.pdfdoc table.rt th{padding:2mm 2mm;font-size:8pt;white-space:nowrap}
+.pdfdoc table.rt td{padding:0 2mm;height:6.6mm;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdfdoc table.rt .r{text-align:right}.pdfdoc table.rt .c{text-align:center}
+.pdfdoc table.rt tr.at td:first-child{box-shadow:inset .8mm 0 0 #c2353b}
+.pdfdoc table.rt tfoot td{background:#eef1ff!important;font-weight:700;color:#1b22a7;border-top:.5mm solid #1b22a7;border-bottom:0}
+.pdfdoc .rs{display:inline-block;border-radius:5mm;padding:.4mm 2mm;font-size:7.3pt;font-weight:700;line-height:1.4}
+.pdfdoc .rs.ok{background:#dcf5e6;color:#0f6b38}.pdfdoc .rs.pe{background:#e3f6fa;color:#0b6577}.pdfdoc .rs.at{background:#fdecec;color:#8a1f24}.pdfdoc .rs.cz{background:#f1f1f4;color:#666}
+.pdfdoc .rvazio{font-size:9pt;color:#55607f;margin:0 0 6mm}

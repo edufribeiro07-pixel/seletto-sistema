@@ -2,13 +2,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Moldura from '@/components/Moldura';
-import { useFin, AvisoBanco, SITUACAO_CLS } from '@/components/fin';
+import { useFin, AvisoBanco, SITUACAO_CLS, Exportar } from '@/components/fin';
 import { brl, norm } from '@/lib/format';
 import { resumoContrato, reajusteDe, dataTxt, modalidadeNome, relatorioContratos, baixarCsv, hojeISO } from '@/lib/financeiro';
 import { logoDe } from '@/lib/operadoras';
 
 function Clientes() {
-  const { ok, contratos, cfg, erro } = useFin();
+  const fin = useFin(), { ok, contratos, cfg, erro } = fin;
   const [q, setQ] = useState(''), [sit, setSit] = useState('');
   if (!ok) return null;
   const l = contratos.map(c => ({ c, r: resumoContrato(c), a: reajusteDe(c, hojeISO(), cfg.avisoReajusteDias) }))
@@ -16,12 +16,12 @@ function Clientes() {
     .sort((a, b) => a.c.empresa.localeCompare(b.c.empresa, 'pt-BR'));
   const tot = l.reduce((a, x) => ({ rec: a.rec + x.r.recebido, falta: a.falta + x.r.falta, fat: a.fat + (x.c.cancelado ? 0 : Number(x.c.fatura) || 0) }), { rec: 0, falta: 0, fat: 0 });
   return <>
-    <div className="entre"><h1 style={{ margin: 0 }}>Clientes</h1><div className="acoes"><button className="btn sec pq" onClick={() => baixarCsv('Seletto - clientes.csv', relatorioContratos(l.map(x => x.c)))}>Exportar</button><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div></div>
+    <div className="entre"><h1 style={{ margin: 0 }}>Clientes</h1><div className="acoes"><Exportar tipo="clientes" dados={fin} /><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div></div>
     <AvisoBanco erro={erro} />
     <div className="card" style={{ marginBottom: 14 }}><div className="campos">
       <div><label htmlFor="bq">Buscar</label><input id="bq" value={q} onChange={e => setQ(e.target.value)} placeholder="Empresa, CNPJ, responsável ou plano" /></div>
       <div><label htmlFor="bs">Situação</label><select id="bs" value={sit} onChange={e => setSit(e.target.value)}><option value="">Todas</option>{['A receber', 'Quitada', 'Cancelado'].map(s => <option key={s}>{s}</option>)}</select></div>
-    </div><div className="tot" style={{ marginTop: 12 }}><span>{l.length} {l.length === 1 ? 'cliente' : 'clientes'}</span><span>Faturas: <b>{brl(tot.fat)}</b>/mês</span><span>Recebido: <b>{brl(tot.rec)}</b></span><span>A receber: <b>{brl(tot.falta)}</b></span></div></div>
+    </div><div className="totais" style={{ marginTop: 12 }}><span>{l.length} {l.length === 1 ? 'cliente' : 'clientes'}</span><span>Faturas: <b>{brl(tot.fat)}</b>/mês</span><span>Recebido: <b>{brl(tot.rec)}</b></span><span>A receber: <b>{brl(tot.falta)}</b></span></div></div>
     {!l.length ? <div className="vazio">Nenhum cliente encontrado.</div> : <div className="lista-c">{l.map(({ c, r, a }) => <Link key={c.id} href={`/admin/clientes/${c.id}`} className="item-c">
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0 }}>
         {logoDe(c.operadora) && <img src={logoDe(c.operadora)} alt={c.operadora} style={{ height: 22, width: 64, objectFit: 'contain', flex: 'none' }} />}
