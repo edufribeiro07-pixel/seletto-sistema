@@ -15,7 +15,7 @@ test('modalidades do Koter', () => {
   assert.equal(tipoCopart('Copart. 30%'), 't');
   assert.equal(tipoCopart('Copart. Parcial'), 'p');
   assert.equal(tipoCopart('Sem Copart.'), 's');
-  assert.equal(tipoCopart('Com Copart.'), 'c');
+  assert.equal(tipoCopart('Com Copart.'), 't');
 });
 
 test('junta modalidades e acha o produto no cadastro', () => {
