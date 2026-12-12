@@ -1,5 +1,6 @@
 :root{--azul:#1b22a7;--azul2:#141a7d;--ciano:#4fe3f0;--tinta:#141a3a;--cinza:#55607f;--linha:#dfe4f5;--fundo:#f4f6fd;--branco:#fff;--verde:#1f9d55;--whats:#25d366;--vermelho:#c2353b;--amarelo:#b7791f;--raio:12px}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--fundo);color:var(--tinta);font-family:var(--f-corpo),system-ui,sans-serif;font-weight:500;font-size:15px;line-height:1.5}
 a{color:var(--azul)}
 h1,h2,h3{font-family:var(--f-titulo),Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.3px;color:var(--azul);margin:0 0 .5em;line-height:1.1}
@@ -104,7 +105,7 @@ textarea{resize:vertical}
 .barra-pdf .in{max-width:1180px;margin:0 auto;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;width:100%}
 .barra-pdf .volta{font-weight:700;text-decoration:none;white-space:nowrap}
 .barra-pdf .seg{flex:0 1 auto}
-.barra-pdf .btn{margin-left:auto}
+.barra-pdf .btn{margin-left:auto;white-space:nowrap}
 @media (max-width:640px){
   main{padding:18px 14px 90px}
   h1{font-size:26px}
