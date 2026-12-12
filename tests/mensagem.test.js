@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { montaOpcoes, tipoCopart } from '../lib/opcoes.js';
+import { gerarMensagem } from '../lib/mensagem.js';
+import { CATALOGO_INICIAL } from '../lib/catalogo-inicial.js';
+
+const fx = v => [{ faixa: '0 a 18', vidas: 1, valor: v }];
+const koter = { planos: [
+  { operadora: 'Amil', produto: 'Amil Prata', acomodacao: 'Enfermaria', copart: 'Copart. 30%', faixas: fx(314.86), total: 314.86 },
+  { operadora: 'Amil', produto: 'Amil Prata', acomodacao: 'Enfermaria', copart: 'Copart. Parcial', faixas: fx(419.81), total: 419.81 },
+  { operadora: 'Bradesco Saúde', produto: 'Efetivo Plus TNSM', acomodacao: 'Enfermaria', copart: 'Com Copart.', faixas: fx(339.61), total: 339.61 },
+], rede: null };
+
+test('modalidades do Koter', () => {
+  assert.equal(tipoCopart('Copart. 30%'), 't');
+  assert.equal(tipoCopart('Copart. Parcial'), 'p');
+  assert.equal(tipoCopart('Sem Copart.'), 's');
+  assert.equal(tipoCopart('Com Copart.'), 'c');
+});
+
+test('junta modalidades e acha o produto no cadastro', () => {
+  const os = montaOpcoes(koter, CATALOGO_INICIAL);
+  assert.equal(os.length, 2);
+  assert.equal(os[0].produtoId, 'amil-prata');
+  assert.deepEqual(os[0].mods.map(m => m.tipo), ['t', 'p']);
+  assert.equal(os[1].produtoId, 'brad-efetivo-plus');
+});
+
+test('mensagem com CNPJ novo, criança e São Rafael', () => {
+  const os = montaOpcoes(koter, CATALOGO_INICIAL);
+  const m = gerarMensagem({ opcoes: os, perfil: { nome: 'Daniel', trat: 'amigo', idades: '1', cnpjNovo: true }, destaque: os[1].key, hora: 9 });
+  assert.match(m, /^Fala, Daniel! Muito bom dia/);
+  assert.match(m, /não conseguimos liberar a comercialização de Bradesco Saúde/);
+  assert.match(m, /Hospital São Rafael limitado à pediatria/);
+  assert.match(m, /R\$ 314,86/);
+  assert.match(m, /municípi?o específico/);
+  assert.match(m, /Meu destaque para vocês/);
+});

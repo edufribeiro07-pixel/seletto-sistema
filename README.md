@@ -1,0 +1,44 @@
+# Seletto · Sistema de cotações
+
+Sistema da Seletto Seguros para montar cotações de plano de saúde a partir do PDF do Koter, gerar a mensagem de WhatsApp e o PDF com a marca da Seletto, e acompanhar as vendas.
+
+## O que tem na fase 1
+
+- **Login** com e-mail e senha (sem cadastro aberto; os usuários são criados no Supabase).
+- **Nova cotação**: arraste o PDF do Koter. O sistema lê planos, modalidades de coparticipação, valores por faixa, totais e rede credenciada. Funciona também com o PDF só de rede e com cotações divididas em grupos.
+- **Cliente**: tratamento, idades, plano atual, hospital de preferência, CNPJ novo, simulado com outro CNPJ, valores aproximados e criança.
+- **Mensagem de WhatsApp** no tom da Seletto, com os avisos automáticos (CNPJ com menos de 6 meses, São Rafael só pediatria, carências, abrangência, rede de outros municípios). Dá para editar antes de copiar ou abrir direto no WhatsApp do cliente.
+- **PDF da Seletto** em três formatos: valores e rede, só valores por faixa etária, só rede. Ícone do WhatsApp clicável no rodapé, com mensagem pronta.
+- **Painel** com as cotações, a situação de cada uma (enviada, em negociação, aguardando CNPJ, fechada, perdida) e os números do mês.
+- **Produtos**: hospitais principais, diferencial, frase de destaque, abrangência e regra de CNPJ de cada produto. Os valores sempre vêm do Koter.
+
+## Publicar (uma vez)
+
+1. **Supabase** (banco e login): crie um projeto em <https://supabase.com> na região São Paulo.
+   - Em *SQL Editor*, rode `supabase/schema.sql` e depois `supabase/produtos-iniciais.sql`.
+   - Em *Authentication > Users*, clique em *Add user* e crie o seu usuário (e-mail e senha). Em *Authentication > Sign In / Providers*, desligue *Allow new users to sign up*.
+   - Em *Project Settings > API*, copie a *Project URL* e a chave *anon public*.
+2. **Vercel** (site): em <https://vercel.com>, entre com o GitHub, clique em *Add New > Project* e escolha `seletto-sistema`.
+   - Em *Environment Variables*, preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` (os outros campos de `.env.example` são opcionais).
+   - Clique em *Deploy*. Depois, em *Settings > Domains*, dá para ligar um domínio próprio.
+3. No Supabase, em *Authentication > URL Configuration*, coloque o endereço do site em *Site URL* (para o "esqueci minha senha" funcionar).
+
+Sem as variáveis do Supabase, o sistema abre em **modo demonstração**, guardando tudo só no navegador.
+
+## Rodar no computador
+
+```bash
+npm install
+cp .env.example .env.local   # opcional: preencha com o Supabase
+npm run dev                  # abre em http://localhost:3000
+npm test
+```
+
+## Onde fica cada coisa
+
+- `lib/koter.mjs`: leitor do PDF do Koter.
+- `lib/opcoes.js`: junta os planos do Koter em opções e liga ao cadastro de produtos.
+- `lib/mensagem.js`: gerador da mensagem de WhatsApp.
+- `lib/pdf-layout.jsx` e `app/cotacao/[id]/pdf`: PDF da Seletto.
+- `lib/catalogo-inicial.js`: cadastro inicial de produtos. Os marcados com `conferir: true` ainda não têm rede preenchida e usam a rede do PDF do Koter.
+- `supabase/`: banco de dados.
