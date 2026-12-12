@@ -62,3 +62,8 @@
 .pdfdoc table.kt tr.prod td.l{color:#55607f}
 .pdfdoc table.kt tr.tot td{background:#f6f8fe;border-top:.4mm solid #1b22a7}
 .pdfdoc table.kt .lg{max-width:100%;object-fit:contain}
+.pdfdoc .copart{display:grid;gap:2.5mm}
+.pdfdoc .copart div{border:.35mm solid #dfe4f5;border-left:1.6mm solid #4fe3f0;border-radius:2.5mm;padding:2.5mm 4mm}
+.pdfdoc .copart h3{margin:0 0 1mm;font:700 10.5pt PQ,sans-serif;color:#1b22a7;text-transform:none}
+.pdfdoc .copart p{margin:0;font-size:9pt;color:#33405f;line-height:1.4}
+.pdfdoc .copart p.q{margin-top:1.2mm;color:#141a3a}

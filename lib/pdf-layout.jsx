@@ -115,14 +115,21 @@ function addRede(add, os, destaque, comAvisoTitulo) {
   });
 }
 
+// No PDF a explicação é completa; na mensagem de WhatsApp continua curta
+const COPART_PDF = {
+  t: ['Coparticipação total', 'Você paga uma mensalidade menor e, quando usa o plano, paga uma parte do valor de cada consulta, exame, pronto-socorro ou terapia, conforme a tabela da operadora. Na Amil, essa parte é de 30% do valor do procedimento.', 'Para quem usa pouco o plano e quer a menor mensalidade.'],
+  c: ['Com coparticipação', 'A mensalidade é mais econômica e, ao usar o plano, você paga um valor por consulta, exame ou procedimento realizado. Os valores e limites de cobrança variam por operadora e estão descritos no contrato.', 'Para quem usa pouco o plano e quer economizar na mensalidade.'],
+  p: ['Coparticipação parcial', 'Exclusiva da Amil. A mensalidade é um pouco maior, mas consultas, exames, pronto-socorro e internações não têm cobrança extra. A coparticipação fica restrita às terapias previstas em contrato, como psicologia, fisioterapia, fonoaudiologia e terapia ocupacional.', 'Para quem quer usar o plano sem se preocupar com consultas e exames.'],
+  s: ['Sem coparticipação', 'A mensalidade é mais alta, mas você não paga nada além dela ao usar o plano dentro da cobertura contratada. Você sabe exatamente quanto vai gastar todo mês.', 'Para quem usa o plano com frequência ou quer previsibilidade total.'],
+};
+
 function addCopart(add, os) {
   const ms = new Set(os.flatMap(o => o.mods.map(m => m.tipo)));
-  const it = [];
-  if (ms.has('t') || ms.has('c')) it.push([ms.has('t') && !ms.has('c') ? 'Coparticipação total' : 'Com coparticipação', 'Mensalidade mais econômica, com cobrança nos procedimentos utilizados.']);
-  if (ms.has('p')) it.push(['Coparticipação parcial', 'Mensalidade um pouco maior, com cobrança só nas terapias previstas no contrato.']);
-  if (ms.has('s')) it.push(['Sem coparticipação', 'Mensalidade mais alta, sem cobrança pelos procedimentos cobertos.']);
+  const it = ['t', 'c', 'p', 's'].filter(k => ms.has(k));
   if (!it.length) return;
   const soAmil = os.every(o => o.operadora === 'Amil');
-  add(40, <div key="cop"><h2>Entenda a coparticipação</h2><div className="cards">{it.map(([t, d]) => <div className={`card${it.length > 2 ? ' c3' : ''}`} key={t}><h3 style={{ fontSize: '10pt' }}>{t}</h3><div className="dif" style={{ border: 0, padding: 0, marginTop: '1mm' }}>{d}</div></div>)}</div>
-    {soAmil && <p style={{ fontSize: '9pt', margin: '-1mm 0 0', color: '#55607f' }}>A Amil não tem modalidade sem coparticipação nesses produtos.</p>}</div>);
+  add(22 + it.length * 28 + (soAmil ? 8 : 0), <div key="cop"><h2>Entenda a coparticipação</h2>
+    <p style={{ margin: '-1mm 0 3mm', fontSize: '9.5pt', color: '#33405f' }}>Coparticipação é um valor que você paga, além da mensalidade, quando usa o plano. Ela não muda a cobertura nem a rede: o que muda é como o custo se divide entre a mensalidade e o uso.</p>
+    <div className="copart">{it.map(k => { const [t, d, q] = COPART_PDF[k]; return <div key={k}><h3>{t}</h3><p>{d}</p><p className="q"><b>Ideal para:</b> {q.replace(/^Para /, '').replace(/^./, x => x.toUpperCase())}</p></div>; })}</div>
+    {soAmil && <p style={{ fontSize: '9pt', margin: '2mm 0 0', color: '#55607f' }}>A Amil não tem modalidade sem coparticipação nesses produtos: a escolha é entre a total e a parcial.</p>}</div>);
 }
