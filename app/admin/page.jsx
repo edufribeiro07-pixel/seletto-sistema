@@ -1,17 +1,43 @@
 'use client';
+import Link from 'next/link';
 import Moldura from '@/components/Moldura';
-
-const ITENS = [
-  ['Comissões', 'Quanto cada venda vai pagar, por operadora, em quantas parcelas e se é vitalícia.'],
-  ['A receber', 'O que já foi recebido, o que falta receber e quando cada valor cai na conta.'],
-  ['Caixa', 'Entradas e saídas, saldo do mês e lançamentos.'],
-];
+import { useFin, AvisoBanco } from '@/components/fin';
+import { brl } from '@/lib/format';
+import { caixa, resumoContrato, reajusteDe, dataTxt, diasEntre, hojeISO } from '@/lib/financeiro';
 
 function Admin() {
+  const { ok, contratos, despesas, cfg, erro } = useFin();
+  if (!ok) return null;
+  const cx = caixa(contratos, despesas, cfg), hoje = hojeISO();
+  const parcelas = contratos.filter(c => !c.cancelado).flatMap(c => resumoContrato(c).parcelas.filter(p => !p.paga).map(p => ({ c, p }))).sort((a, b) => String(a.p.previsao).localeCompare(String(b.p.previsao)));
+  const reaj = contratos.map(c => ({ c, r: reajusteDe(c, hoje, cfg.avisoReajusteDias) })).filter(x => x.r?.alerta).sort((a, b) => a.r.falta - b.r.falta);
+  const desp = despesas.filter(d => !d.pagoEm).sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
+  const quando = iso => { if (!iso) return 'sem data'; const d = diasEntre(hoje, iso); return d < 0 ? `atrasada ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'hoje' : `em ${d} ${d === 1 ? 'dia' : 'dias'}`; };
   return <>
-    <h1>Administrativo</h1>
-    <p className="nota" style={{ marginTop: -6 }}>Esta parte está em construção. Ela vai usar as vendas fechadas do painel Comercial e a planilha financeira da Seletto.</p>
-    <div className="grid g3">{ITENS.map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p className="nota" style={{ margin: 0 }}>{d}</p><span className="tag am" style={{ marginTop: 10 }}>Em breve</span></div>)}</div>
+    <div className="entre"><h1 style={{ margin: 0 }}>Visão geral</h1><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div>
+    <AvisoBanco erro={erro} />
+    {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Em <Link href="/admin/config">Configurações</Link> você importa a planilha FINANCEIRO SELETTO com um clique.</div>}
+    <div className="kpis">
+      <div><b>{brl(cx.saldo)}</b><span>saldo em conta{cfg.saldo?.data ? ` (${dataTxt(cfg.saldo.data)})` : ''} · <Link href="/admin/config">atualizar</Link></span></div>
+      <div><b>{brl(cx.recebidas)}</b><span>comissões já recebidas</span></div>
+      <div><b>{brl(cx.aReceber)}</b><span>comissões a receber</span></div>
+      <div><b>{brl(cx.aPagar)}</b><span>despesas a pagar</span></div>
+      <div><b style={{ color: cx.projetado < 0 ? 'var(--vermelho)' : undefined }}>{brl(cx.projetado)}</b><span>saldo projetado</span></div>
+    </div>
+    {reaj.length > 0 && <div className="card" style={{ marginBottom: 16 }}><h2>Reajustes chegando</h2>
+      <div className="lista-c">{reaj.map(({ c, r }) => <Link key={c.id} href={`/admin/clientes/${c.id}#reajuste`} className="item-c alerta-r">
+        <div><b>{c.empresa}</b><br /><span className="nota">{c.operadora} · {c.plano}</span></div>
+        <div className="dir"><b>{dataTxt(r.data)}</b><span className="nota">{r.ano}º aniversário · {r.falta >= 0 ? `faltam ${r.falta} dias` : `passou há ${-r.falta} dias`}</span></div></Link>)}</div></div>}
+    <div className="grid g2" style={{ alignItems: 'start' }}>
+      <div className="card"><div className="entre" style={{ marginBottom: 8 }}><h2 style={{ margin: 0 }}>Próximas comissões</h2><Link href="/admin/comissoes" className="nota">ver todas ›</Link></div>
+        {!parcelas.length ? <div className="vazio">Nada a receber.</div> : <div className="lista-c">{parcelas.slice(0, 8).map(({ c, p }) => <Link key={c.id + p.n} href={`/admin/clientes/${c.id}`} className="item-c">
+          <div><b>{c.empresa}</b><br /><span className="nota">{p.rotulo} · {c.operadora}</span></div>
+          <div className="dir"><b>{brl(p.liquido)}</b><span className={`nota${p.previsao && p.previsao < hoje ? ' atraso' : ''}`}>{dataTxt(p.previsao)} · {quando(p.previsao)}</span></div></Link>)}</div>}</div>
+      <div className="card"><div className="entre" style={{ marginBottom: 8 }}><h2 style={{ margin: 0 }}>Despesas a pagar</h2><Link href="/admin/despesas" className="nota">ver todas ›</Link></div>
+        {!desp.length ? <div className="vazio">Nenhuma despesa pendente.</div> : <div className="lista-c">{desp.slice(0, 8).map(d => <div key={d.id} className="item-c">
+          <div><b>{d.descricao}</b><br /><span className="nota">{d.categoria}</span></div>
+          <div className="dir"><b>{brl(d.valor)}</b><span className={`nota${d.vencimento && d.vencimento < hoje ? ' atraso' : ''}`}>{dataTxt(d.vencimento)} · {quando(d.vencimento)}</span></div></div>)}</div>}</div>
+    </div>
   </>;
 }
 export default function Page() { return <Moldura><Admin /></Moldura>; }

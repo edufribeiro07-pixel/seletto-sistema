@@ -7,14 +7,14 @@ import { usuarioAtual, sair } from '@/lib/dados';
 
 // Topo com os dois painéis (Comercial e Administrativo) e proteção de login
 const COMERCIAL = [['/', 'Painel'], ['/acompanhamento', 'Acompanhamento'], ['/nova', 'Nova cotação'], ['/produtos', 'Produtos'], ['/tabelas', 'Tabelas']];
-const ADMIN = [['/admin', 'Visão geral']];
+const ADMIN = [['/admin', 'Visão geral'], ['/admin/clientes', 'Clientes'], ['/admin/comissoes', 'Comissões'], ['/admin/despesas', 'Despesas'], ['/admin/config', 'Configurações']];
 
 export default function Moldura({ children }) {
   const [ok, setOk] = useState(false), pth = usePathname(), r = useRouter();
   useEffect(() => { usuarioAtual().then(u => u ? setOk(true) : r.replace('/login')); }, [r]);
   if (!ok) return null;
   const admin = pth.startsWith('/admin');
-  const on = h => h === '/' ? pth === '/' : pth.startsWith(h);
+  const on = h => h === '/' || h === '/admin' ? pth === h : pth.startsWith(h);
   return <>
     <header className="topo nao-imprime"><div className="in">
       <Link href="/"><img src="/logotipo-branco.svg" alt="Seletto Seguros" /></Link>

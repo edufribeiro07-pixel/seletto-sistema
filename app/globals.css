@@ -145,3 +145,27 @@ textarea{resize:vertical}
 @media (max-width:640px){.so-desk{display:none!important}}
 @media print{main{padding:0!important;max-width:none!important}}
 .painel-esc .seg{max-width:560px}
+/* Financeiro */
+.sufixo,.prefixo{display:flex;align-items:stretch;border:1px solid var(--linha);border-radius:8px;background:#fff;overflow:hidden}
+.sufixo input,.prefixo input{border:0;border-radius:0;min-width:0}
+.sufixo input:focus,.prefixo input:focus{outline:none}
+.sufixo:focus-within,.prefixo:focus-within{outline:2px solid var(--ciano);border-color:var(--azul)}
+.sufixo span,.prefixo span{display:grid;place-items:center;padding:0 10px;background:var(--fundo);color:var(--cinza);font-size:14px;font-weight:700}
+.lista-c{display:grid;gap:10px}
+.item-c{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;text-decoration:none;color:inherit}
+.item-c:hover{border-color:var(--azul)}
+.item-c b{color:var(--azul)}
+.item-c .dir{text-align:right}
+.item-c .dir b{display:block;font-size:16px}
+.parc{display:grid;gap:10px}
+.parc .p{border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;background:#fff}
+.parc .p.ok{background:#f3fbf6;border-color:#c9ecd5}
+.parc .topo-p{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.parc .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;font-size:13px;color:var(--cinza);margin:8px 0}
+.parc .nums b{display:block;color:var(--tinta);font-size:14px}
+.parc .campos{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.alerta-r{border-left:4px solid var(--amarelo);background:#fff8e6;border-radius:10px;padding:12px 14px}
+.tot{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--cinza)}
+.tot b{color:var(--tinta)}
+@media (max-width:640px){.parc .nums{grid-template-columns:1fr 1fr}.item-c{grid-template-columns:1fr}.item-c .dir{text-align:left}}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--azul);text-decoration:underline;cursor:pointer}
