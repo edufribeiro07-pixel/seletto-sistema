@@ -147,7 +147,7 @@ function addTabelasCopart(add, os) {
   }
   for (const [t, set] of usadas) {
     const cols = [...set].sort((a, b) => a - b);
-    add(20 + t.itens.length * 6.6 + t.notas.length * 4, <div key={'tc' + t.operadora}>
+    add(28 + t.itens.length * 7.6 + t.notas.length * 5 + 6, <div key={'tc' + t.operadora}>
       <h2>Tabela de coparticipação</h2>
       <table className="kt" style={cols.length < 3 ? { width: `${62 + cols.length * 52}mm` } : undefined}><thead>
         <tr className="lgs"><th style={{ textAlign: 'left' }}><span style={{ color: '#55607f', fontSize: '8.5pt' }}>{t.titulo}</span></th>{cols.map(i => <th key={i}>{logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '7mm' }} /> : t.operadora}</th>)}</tr>
