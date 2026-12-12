@@ -35,14 +35,14 @@ function Painel() {
         <div><label htmlFor="fi">Situação</label><select id="fi" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todas</option>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select></div>
       </div>
       {cots === null ? <p className="nota">Carregando…</p> : !lista.length ? <p className="nota">{cots.length ? 'Nenhuma cotação com esse filtro.' : 'Nenhuma cotação ainda. Clique em "Nova cotação" e arraste o PDF do Koter.'}</p> :
-        <div className="rolagem"><table className="tabela"><thead><tr><th>Nº</th><th>Cliente</th><th>Data</th><th>Opções</th><th>A partir de</th><th>Situação</th></tr></thead><tbody>
+        <div className="rolagem"><table className="tabela cartoes"><thead><tr><th>Nº</th><th>Cliente</th><th>Data</th><th>Opções</th><th>A partir de</th><th>Situação</th></tr></thead><tbody>
           {lista.map(c => { const v = c.opcoes.filter(o => o.mods.length).map(menorTotal); return <tr key={c.id}>
-            <td><Link href={`/cotacao/${c.id}`}><b>{numeroTxt(c.numero)}</b></Link></td>
-            <td><Link href={`/cotacao/${c.id}`} style={{ color: 'inherit', textDecoration: 'none' }}><b>{c.perfil.nome || 'Sem nome'}</b>{c.perfil.empresa && <><br /><span className="nota">{c.perfil.empresa}</span></>}</Link></td>
-            <td>{dataBR(c.criadaEm)}</td>
-            <td>{c.opcoes.length}</td>
-            <td>{c.status === 'fechada' && c.valorFechado ? <><b>{brl(c.valorFechado)}</b><br /><span className="nota">{c.produtoFechado}</span></> : v.length ? brl(Math.min(...v)) : '—'}</td>
-            <td><label className="sr" htmlFor={'st' + c.id}>Situação</label><select id={'st' + c.id} value={c.status} onChange={e => mudaStatus(c, e.target.value)} style={{ minWidth: 160 }}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select></td>
+            <td className="num"><Link href={`/cotacao/${c.id}`}><b>{numeroTxt(c.numero)}</b></Link></td>
+            <td className="cli"><Link href={`/cotacao/${c.id}`} style={{ color: 'inherit', textDecoration: 'none' }}><b>{c.perfil.nome || 'Sem nome'}</b>{c.perfil.empresa && <><br /><span className="nota">{c.perfil.empresa}</span></>}</Link></td>
+            <td data-l="Data">{dataBR(c.criadaEm)}</td>
+            <td data-l="Opções">{c.opcoes.length}</td>
+            <td data-l="A partir de">{c.status === 'fechada' && c.valorFechado ? <><b>{brl(c.valorFechado)}</b><br /><span className="nota">{c.produtoFechado}</span></> : v.length ? brl(Math.min(...v)) : '—'}</td>
+            <td className="st"><label className="sr" htmlFor={'st' + c.id}>Situação</label><select id={'st' + c.id} value={c.status} onChange={e => mudaStatus(c, e.target.value)} style={{ minWidth: 160 }}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select></td>
           </tr>; })}
         </tbody></table></div>}
     </div>

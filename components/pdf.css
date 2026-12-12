@@ -49,8 +49,6 @@
 .pdfdoc .wa i{display:inline-flex;width:5mm;height:5mm;border-radius:50%;background:#25d366;align-items:center;justify-content:center}
 .pdfdoc .wa i svg{width:3.4mm;height:3.4mm}
 .barra-pdf{position:sticky;top:0;z-index:5;background:#1b22a7;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:8mm;font-family:PQ,sans-serif}
-.barra-pdf button,.barra-pdf select{font:inherit;font-weight:700;border-radius:8px;padding:8px 14px;border:0;cursor:pointer}
-.barra-pdf button{background:#4fe3f0;color:#0b1050}
 .fundo-pdf{background:#d9ddea;min-height:100vh;padding-bottom:10mm}
 @media screen and (max-width:820px){.pdfdoc{zoom:.45}}
 @media print{.barra-pdf{display:none}.fundo-pdf{background:none;padding:0}.pdfdoc .pg{margin:0;box-shadow:none}}

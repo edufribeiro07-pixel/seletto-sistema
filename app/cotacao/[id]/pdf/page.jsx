@@ -6,6 +6,7 @@ import { lerCotacao, usuarioAtual, numeroTxt } from '@/lib/dados';
 import { montarPaginas } from '@/lib/pdf-layout.jsx';
 import { CONSULTOR, linkWhats } from '@/lib/contato';
 import PaginasPdf from '@/components/PaginasPdf';
+import Link from 'next/link';
 
 
 function Doc() {
@@ -20,18 +21,17 @@ function Doc() {
   const paginas = montarPaginas(c, modo, { tabelaCopart: tab, tabelaCarencia: car });
   const temValores = c.opcoes.some(o => o.mods.length && o.incluir !== false);
   return <div className="fundo-pdf">
-    <div className="barra-pdf">
-      <label htmlFor="md" style={{ fontWeight: 700 }}>Conteúdo:</label>
-      <select id="md" value={modo} onChange={e => setModo(e.target.value)}>
-        {temValores && <option value="vr">Valores e rede credenciada</option>}
-        {temValores && <option value="vf">Só valores por faixa etária</option>}
-        <option value="r">Só rede credenciada</option>
-      </select>
-      {modo !== 'r' && temValores && <label style={{ display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={tab} onChange={e => setTab(e.target.checked)} />Tabela de coparticipação</label>}
-      <label style={{ display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={car} onChange={e => setCar(e.target.checked)} />Carências</label>
-      <button onClick={() => window.print()}>Baixar PDF</button>
-      <span style={{ fontSize: 13, opacity: .85 }}>Na janela que abrir, escolha "Salvar como PDF".</span>
-    </div>
+    <div className="barra-pdf"><div className="in">
+      <Link className="volta" href={`/cotacao/${id}`}>‹ Cotação</Link>
+      <div className="seg s3" role="group" aria-label="O que vai no PDF">
+        {[['vr', 'Valores e rede'], ['vf', 'Valores por faixa'], ['r', 'Só rede']].filter(x => temValores || x[0] === 'r').map(([v, t]) => <button key={v} className={modo === v ? 'on' : ''} aria-pressed={modo === v} onClick={() => setModo(v)}>{t}</button>)}
+      </div>
+      <div className="chips">
+        {modo !== 'r' && temValores && <button className={`chip${tab ? ' on' : ''}`} aria-pressed={tab} onClick={() => setTab(!tab)}>Coparticipação</button>}
+        <button className={`chip${car ? ' on' : ''}`} aria-pressed={car} onClick={() => setCar(!car)}>Carências</button>
+      </div>
+      <button className="btn" onClick={() => window.print()}>Baixar PDF</button>
+    </div></div>
     <PaginasPdf paginas={paginas} wa={wa} />
   </div>;
 }

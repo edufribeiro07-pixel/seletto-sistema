@@ -63,9 +63,9 @@ function Cotacao() {
         </div>
         <div className="card"><h2>PDF da Seletto</h2>
           <div className="campos">{S('pm', 'O que vai no PDF', modo, setModo, [['vr', 'Valores e rede credenciada'], ['vf', 'Só valores por faixa etária'], ['r', 'Só rede credenciada']].filter(x => temValores || x[0] === 'r'))}</div>
-          <div className="marcas" style={{ marginTop: 10 }}>
-            {temValores && modo !== 'r' && <label><input type="checkbox" checked={pTab} onChange={e => setPTab(e.target.checked)} />Tabela de coparticipação</label>}
-            <label><input type="checkbox" checked={pCar} onChange={e => setPCar(e.target.checked)} />Carências</label>
+          <div className="chips" style={{ marginTop: 12 }}>
+            {temValores && modo !== 'r' && <button className={`chip${pTab ? ' on' : ''}`} aria-pressed={pTab} onClick={() => setPTab(!pTab)}>Tabela de coparticipação</button>}
+            <button className={`chip${pCar ? ' on' : ''}`} aria-pressed={pCar} onClick={() => setPCar(!pCar)}>Carências</button>
           </div>
           <div className="acoes" style={{ marginTop: 12 }}><Link className="btn" href={`/cotacao/${id}/pdf?modo=${temValores ? modo : 'r'}&tab=${pTab ? 1 : 0}${pCar ? '&car=1' : ''}`} target="_blank">Abrir o PDF</Link><Link className="btn sec" href="/tabelas" target="_blank">Só as tabelas, sem cliente</Link></div>
           <p className="nota">O PDF abre em outra aba. Lá, clique em "Baixar PDF".</p>
@@ -87,6 +87,10 @@ function Cotacao() {
     <h2 style={{ marginTop: 26 }}>Opções da cotação</h2>
     <Opcoes opcoes={c.opcoes} set={o => muda({ opcoes: o })} destaque={c.destaque} setDestaque={d => muda({ destaque: d })} />
     <div className="acoes" style={{ marginTop: 30 }}><button className="btn perigo pq" onClick={async () => { if (confirm('Excluir esta cotação?')) { await excluirCotacao(id); r.replace('/'); } }}>Excluir cotação</button></div>
+    <div className="fixo-mob nao-imprime">
+      <button className="btn" onClick={copiar}>{copiado ? (copiado.startsWith('Mensagem') ? 'Copiada ✓' : 'Copie no texto') : 'Copiar'}</button>
+      <a className="btn verde" href={tel ? linkWhats(tel, final) : 'https://wa.me/?text=' + encodeURIComponent(final)} target="_blank" rel="noreferrer">WhatsApp</a>
+    </div>
   </>;
 }
 export default function Page() { return <Moldura><Cotacao /></Moldura>; }
