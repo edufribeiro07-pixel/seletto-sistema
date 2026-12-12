@@ -4,6 +4,7 @@ import { COPART_CURTO } from './opcoes.js';
 import { numeroTxt } from './dados.js';
 import { logoDe } from './operadoras.js';
 import { copartDe } from './coparticipacao.js';
+import { linksDe } from './links.js';
 
 const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
 import { idadesDe, vidasDe, temCrianca } from './mensagem.js';
@@ -103,17 +104,18 @@ function addRede(add, os, destaque, comAvisoTitulo) {
   const cards = os.filter(o => o.rede.length);
   if (!cards.length) return;
   const nac = os.some(o => o.abrangencia === 'nacional');
-  const nota = <div className="alert" style={{ margin: '0 0 4mm' }}><b>Rede apresentada:</b> principais hospitais de Salvador.{nac ? ' Os planos de abrangência nacional têm uma rede sólida em todo o Brasil.' : ''} Se precisar da rede de algum município específico, é só pedir que eu envio.</div>;
+  const nota = <div className="alert" style={{ margin: '0 0 4mm' }}><b>Rede apresentada:</b> principais hospitais de Salvador.{nac ? ' Os planos de abrangência nacional têm uma rede sólida em todo o Brasil.' : ''} Se precisar da rede de algum município específico, é só pedir que eu envio, ou toque em "Ver a rede credenciada completa" em cada plano.</div>;
   chunk(cards, 2).forEach((par, i) => {
     const n = Math.max(...par.map(o => Math.min(o.rede.length, MAX_HOSP) + (o.rede.length > MAX_HOSP ? 1 : 0)));
     const dif = Math.max(...par.map(o => linhas(o.diferencial || '', 50)));
-    add((i === 0 ? 30 : 0) + 24 + n * 4.7 + (dif ? dif * 4.2 + 4 : 0), <div key={'rede' + i}>
+    add((i === 0 ? 30 : 0) + 33 + n * 4.7 + (dif ? dif * 4.2 + 4 : 0), <div key={'rede' + i}>
       {i === 0 && <><h2>Rede credenciada – principais hospitais</h2>{nota}</>}
       <div className="cards">{par.map(o => <div key={o.key} className={`card${o.key === destaque ? ' best' : ''}`}>
         <div className="opl" style={{ display: 'flex', alignItems: 'center', gap: '3mm' }}>{logoDe(o.operadora) && <Logo op={o.operadora} h="6.5mm" />}<span>{[logoDe(o.operadora) ? null : o.operadora, o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</span></div>
         <h3>{logoDe(o.operadora) ? nomeProduto(o) : o.nome}</h3>
         <ul>{o.rede.slice(0, MAX_HOSP).map(h => <li key={h} className={h.startsWith('⭐') ? 'st' : ''}>{h}</li>)}{o.rede.length > MAX_HOSP && <li>e mais {o.rede.length - MAX_HOSP} {o.rede.length - MAX_HOSP === 1 ? 'prestador' : 'prestadores'}</li>}</ul>
         {o.diferencial && <div className="dif">{o.diferencial}</div>}
+        {linksDe(o.operadora)?.rede && <a className="rc" href={linksDe(o.operadora).rede}>Ver a rede credenciada completa ›</a>}
       </div>)}</div></div>);
   });
 }

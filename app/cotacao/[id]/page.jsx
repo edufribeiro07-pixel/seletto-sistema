@@ -10,6 +10,8 @@ import { gerarMensagem, CFG_PADRAO, PERFIL_PADRAO } from '@/lib/mensagem';
 import { hospitaisDe, menorTotal } from '@/lib/opcoes';
 import { linkWhats, whatsCliente } from '@/lib/contato';
 import { brl, dataBR } from '@/lib/format';
+import { linksDe } from '@/lib/links';
+import { mensagemBoasVindas } from '@/lib/mensagem';
 
 const S = (id, lab, v, set, o) => <div><label htmlFor={id}>{lab}</label><select id={id} value={v} onChange={e => set(e.target.value)}>{o.map(x => <option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></div>;
 
@@ -41,7 +43,11 @@ function Cotacao() {
     {c.status === 'fechada' && <div className="card" style={{ marginBottom: 16 }}><div className="campos">
       <div><label htmlFor="pf">Plano fechado</label><select id="pf" value={c.produtoFechado || ''} onChange={e => { const o = c.opcoes.find(o => o.nome === e.target.value); muda({ produtoFechado: e.target.value, valorFechado: o?.mods.length ? menorTotal(o) : c.valorFechado }); }}><option value="">—</option>{c.opcoes.map(o => <option key={o.key} value={o.nome}>{o.nome}{o.acomodacao ? ' – ' + o.acomodacao : ''}</option>)}</select></div>
       <div><label htmlFor="vf">Mensalidade fechada (R$)</label><input id="vf" type="number" step="0.01" min="0" value={c.valorFechado ?? ''} onChange={e => muda({ valorFechado: e.target.value === '' ? null : Number(e.target.value) })} /><span className="nota">{brl(c.valorFechado)}</span></div>
-    </div></div>}
+    </div>
+      {(() => { const o = c.opcoes.find(o => o.nome === c.produtoFechado); const l = o && linksDe(o.operadora); if (!l?.posVenda) return null; const t = mensagemBoasVindas({ perfil: c.perfil, plano: o.nome, link: l.posVenda }); return <div style={{ marginTop: 14 }}>
+        <label>Mensagem de boas-vindas, com a página de pós-venda da {o.operadora}</label><div className="wa">{t}</div>
+        <div className="acoes" style={{ marginTop: 8 }}><button className="btn pq" onClick={() => navigator.clipboard?.writeText(t)}>Copiar</button><a className="btn verde pq" href={tel ? linkWhats(tel, t) : 'https://wa.me/?text=' + encodeURIComponent(t)} target="_blank" rel="noreferrer">Abrir no WhatsApp</a></div></div>; })()}
+    </div>}
 
     <div className="grid g2" style={{ alignItems: 'start' }}>
       <div className="grid">
