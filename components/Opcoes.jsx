@@ -1,6 +1,7 @@
 'use client';
 import { brl, faixaTxt } from '@/lib/format';
 import { COPART_CURTO } from '@/lib/opcoes';
+import { logoDe } from '@/lib/operadoras';
 
 // Lista das opções lidas do Koter: incluir ou não, destaque, nome e acomodação
 export default function Opcoes({ opcoes, set, destaque, setDestaque }) {
@@ -9,7 +10,7 @@ export default function Opcoes({ opcoes, set, destaque, setDestaque }) {
     {opcoes.map((o, i) => <div key={o.key} className={`op${o.incluir === false ? ' fora' : ''}${destaque === o.key ? ' dest' : ''}`}>
       <div className="cab">
         <div style={{ flex: 1 }}>
-          <small>{o.operadora}{o.abrangencia ? ' · ' + (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : ''}</small>
+          {logoDe(o.operadora) && <img src={logoDe(o.operadora)} alt={o.operadora} style={{ height: 24, display: 'block', marginBottom: 4 }} />}<small>{o.operadora}{o.abrangencia ? ' · ' + (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : ''}</small>
           <div><b style={{ color: 'var(--azul)', fontSize: 16 }}>{o.nome}</b>{o.acomodacao && ' – ' + o.acomodacao}</div>
         </div>
         <label className="sr" htmlFor={'in' + i}>Incluir {o.nome}</label>

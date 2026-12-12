@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Moldura from '@/components/Moldura';
 import { listarProdutos, salvarProduto, excluirProduto } from '@/lib/dados';
+import { logoDe } from '@/lib/operadoras';
 
 const VAZIO = { nome: '', operadora: '', abrangencia: 'nacional', apelidos: [], rede: [], diferencial: '', curto: '', cnpjMinMeses: 0, ativo: true };
 
@@ -52,7 +53,7 @@ function Produtos() {
     <p className="nota" style={{ marginTop: -8 }}>O que você cadastra aqui entra em todas as cotações: hospitais principais, diferencial e regras. Os valores sempre vêm do PDF do Koter.</p>
     {ed && !ed.id && <Editor p={ed} fechar={() => setEd(null)} salvo={salvo} />}
     {!l ? <p className="nota">Carregando…</p> : ops.map(op => <div key={op} style={{ marginTop: 20 }}>
-      <h2>{op}</h2>
+      <h2 style={{ display: 'flex', alignItems: 'center', gap: 12 }}>{logoDe(op) && <img src={logoDe(op)} alt="" style={{ height: 30 }} />}{op}</h2>
       <div className="grid g3">{l.filter(p => p.operadora === op).map(p => ed?.id === p.id ? <div key={p.id} style={{ gridColumn: '1/-1' }}><Editor p={ed} fechar={() => setEd(null)} salvo={salvo} /></div> :
         <button key={p.id} className="op" style={{ textAlign: 'left', cursor: 'pointer', font: 'inherit', opacity: p.ativo === false ? .5 : 1 }} onClick={() => setEd(p)}>
           <b style={{ color: 'var(--azul)' }}>{p.nome}</b>

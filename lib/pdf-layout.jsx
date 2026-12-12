@@ -2,6 +2,9 @@
 import { brl, faixaTxt, dataBR, lista } from './format.js';
 import { COPART_CURTO } from './opcoes.js';
 import { numeroTxt } from './dados.js';
+import { logoDe } from './operadoras.js';
+
+const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
 import { idadesDe, vidasDe, temCrianca } from './mensagem.js';
 
 const CAP_1 = 158, CAP_N = 226; // mm úteis: primeira página (cabeçalho grande) e demais
@@ -40,8 +43,8 @@ export function montarPaginas(c, modo) {
     const comV = os.filter(o => o.mods.length);
     chunk(comV, 4).forEach((g, gi) => {
       const nm = Math.max(...g.map(o => o.mods.length));
-      add((gi === 0 ? 10 : 0) + 14 + (3 + nm) * 8.4 + (nm ? nm * 4 : 0) + 8, <div key={'cmp' + gi}>{gi === 0 && <h2>Comparativo das opções</h2>}<table><thead><tr><th></th>{g.map(o => <th key={o.key}>{titOp(o)}</th>)}</tr></thead><tbody>
-        <tr><td className="l">Operadora</td>{g.map(o => <td key={o.key}>{o.operadora}</td>)}</tr>
+      add((gi === 0 ? 10 : 0) + 18 + (3 + nm) * 8.4 + (nm ? nm * 4 : 0) + 8, <div key={'cmp' + gi}>{gi === 0 && <h2>Comparativo das opções</h2>}<table><thead><tr><th></th>{g.map(o => <th key={o.key}>{titOp(o)}</th>)}</tr></thead><tbody>
+        <tr><td className="l">Operadora</td>{g.map(o => <td key={o.key} style={{ verticalAlign: 'middle' }}><Logo op={o.operadora} /></td>)}</tr>
         <tr><td className="l">Acomodação</td>{g.map(o => <td key={o.key}>{o.acomodacao || '—'}</td>)}</tr>
         <tr><td className="l">Abrangência</td>{g.map(o => <td key={o.key}>{o.abrangencia ? (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : '—'}</td>)}</tr>
         {Array.from({ length: nm }, (_, j) => <tr key={j}><td className="l">Mensalidade{nm > 1 ? ' ' + (j + 1) : ''}</td>{g.map(o => <td key={o.key}>{o.mods[j] ? <><span className="v">{brl(o.mods[j].total)}</span><br />{COPART_CURTO[o.mods[j].tipo]}</> : ''}</td>)}</tr>)}
@@ -58,7 +61,8 @@ export function montarPaginas(c, modo) {
     const faixas = cols[0]?.m.faixas || [];
     chunk(cols, 4).forEach((g, gi) => {
       const nomes = [...new Set(g.map(x => x.o.nome))];
-      add(linhas(lista(nomes), 62) * 8 + 8 + 16 + (faixas.length + 1) * 11.2, <div key={'fx' + gi}><h2>{lista(nomes)}</h2><table><thead><tr><th>Faixa etária</th>{g.map((x, k) => <th key={k}>{x.o.acomodacao || titOp(x.o)}{nomes.length > 1 && x.o.acomodacao ? <><br />{titOp(x.o)}</> : null}<br /><span style={{ fontWeight: 500 }}>{COPART_CURTO[x.m.tipo]}</span></th>)}</tr></thead><tbody>
+      add(linhas(lista(nomes), 62) * 8 + 8 + 16 + (faixas.length + 1) * 11.2 + 12, <div key={'fx' + gi}><h2>{lista(nomes)}</h2><table><thead><tr><th>Faixa etária</th>{g.map((x, k) => <th key={k}>{x.o.acomodacao || titOp(x.o)}{nomes.length > 1 && x.o.acomodacao ? <><br />{titOp(x.o)}</> : null}<br /><span style={{ fontWeight: 500 }}>{COPART_CURTO[x.m.tipo]}</span></th>)}</tr></thead><tbody>
+        <tr><td className="l">Operadora</td>{g.map((x, k) => <td key={k} style={{ verticalAlign: 'middle' }}><Logo op={x.o.operadora} h="6mm" /></td>)}</tr>
         {faixas.map((f, i) => <tr key={i}><td className="l">{faixaTxt(f.faixa)}<br /><span style={{ fontWeight: 500 }}>{f.vidas || 1} {f.vidas > 1 ? 'vidas' : 'vida'}</span></td>{g.map((x, k) => <td key={k}>{brl(x.m.faixas[i]?.valor)}{f.vidas > 1 ? ' cada' : ''}</td>)}</tr>)}
         <tr><td className="l">Total mensal</td>{g.map((x, k) => <td key={k}><span className="v">{brl(x.m.total)}</span></td>)}</tr>
       </tbody></table></div>);
@@ -91,10 +95,10 @@ function addRede(add, os, destaque, comAvisoTitulo) {
   chunk(cards, 2).forEach((par, i) => {
     const n = Math.max(...par.map(o => Math.min(o.rede.length, MAX_HOSP) + (o.rede.length > MAX_HOSP ? 1 : 0)));
     const dif = Math.max(...par.map(o => linhas(o.diferencial || '', 50)));
-    add((i === 0 ? 30 : 0) + 18 + n * 4.7 + (dif ? dif * 4.2 + 4 : 0), <div key={'rede' + i}>
+    add((i === 0 ? 30 : 0) + 24 + n * 4.7 + (dif ? dif * 4.2 + 4 : 0), <div key={'rede' + i}>
       {i === 0 && <><h2>Rede credenciada – principais hospitais</h2>{nota}</>}
       <div className="cards">{par.map(o => <div key={o.key} className={`card${o.key === destaque ? ' best' : ''}`}>
-        <div className="opl">{[o.operadora, o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</div>
+        <div className="opl" style={{ display: 'flex', alignItems: 'center', gap: '3mm' }}>{logoDe(o.operadora) && <Logo op={o.operadora} h="6.5mm" />}<span>{[logoDe(o.operadora) ? null : o.operadora, o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</span></div>
         <h3>{o.nome}</h3>
         <ul>{o.rede.slice(0, MAX_HOSP).map(h => <li key={h} className={h.startsWith('⭐') ? 'st' : ''}>{h}</li>)}{o.rede.length > MAX_HOSP && <li>e mais {o.rede.length - MAX_HOSP} prestadores</li>}</ul>
         {o.diferencial && <div className="dif">{o.diferencial}</div>}
