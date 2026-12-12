@@ -16,7 +16,7 @@ function Admin() {
   return <>
     <div className="entre"><h1 style={{ margin: 0 }}>Visão geral</h1><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div>
     <AvisoBanco erro={erro} />
-    {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Em <Link href="/admin/config">Configurações</Link> você importa a planilha FINANCEIRO SELETTO com um clique.</div>}
+    {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Em <Link href="/admin/config">Configurações</Link> você traz a planilha FINANCEIRO SELETTO uma única vez. Depois é só usar "+ Novo cliente".</div>}
     <div className="kpis">
       <div><b>{brl(cx.saldo)}</b><span>saldo em conta{cfg.saldo?.data ? ` (${dataTxt(cfg.saldo.data)})` : ''} · <Link href="/admin/config">atualizar</Link></span></div>
       <div><b>{brl(cx.recebidas)}</b><span>comissões já recebidas</span></div>

@@ -39,10 +39,11 @@ function Config() {
         <div><label htmlFor="sv">Saldo atual em conta</label><Dinheiro id="sv" value={k.saldo?.valor} onChange={v => muda({ saldo: { valor: v ?? 0, data: hojeISO() } })} /></div>
         <div><label htmlFor="sd">Saldo conferido em</label><input id="sd" type="date" value={k.saldo?.data || ''} onChange={e => muda({ saldo: { ...k.saldo, data: e.target.value } })} /></div>
       </div><p className="nota" style={{ marginBottom: 0 }}>O imposto padrão vale para clientes novos. Em cada cliente, e em cada parcela, dá para usar outro valor.</p></div>
-      <div className="card"><h2>Planilha e relatórios</h2>
-        <p className="nota" style={{ marginTop: 0 }}>Importa os clientes, as parcelas, as despesas e o saldo da planilha FINANCEIRO SELETTO (versão de {PLANILHA_DATA.split('-').reverse().join('/')}). Pode clicar de novo sem medo: quem já existe não é duplicado.</p>
-        <div className="acoes"><button className="btn pq" onClick={importar}>Importar planilha</button><span className="nota" role="status">{imp}</span></div>
-        <p className="nota">Relatórios (abrem no Excel ou no Google Planilhas):</p>
+      <div className="card"><h2>Relatórios</h2>
+        {!contratos.length && <><p className="nota" style={{ marginTop: 0 }}>Primeiro uso: traga os clientes, as parcelas, as despesas e o saldo da planilha FINANCEIRO SELETTO (versão de {PLANILHA_DATA.split('-').reverse().join('/')}). Isso só é feito uma vez. Depois, os clientes novos são cadastrados direto no sistema.</p>
+        <div className="acoes" style={{ marginBottom: 12 }}><button className="btn pq" onClick={importar}>Importar planilha</button></div></>}
+        {imp && <p className="nota" role="status">{imp}</p>}
+        <p className="nota" style={{ marginTop: 0 }}>Baixe os relatórios para abrir no Excel ou no Google Planilhas:</p>
         <div className="acoes"><button className="btn sec pq" onClick={() => baixarCsv('Seletto - clientes.csv', relatorioContratos(contratos))}>Clientes</button><button className="btn sec pq" onClick={() => baixarCsv('Seletto - comissões.csv', relatorioParcelas(contratos))}>Comissões (parcelas)</button></div>
       </div>
     </div>
