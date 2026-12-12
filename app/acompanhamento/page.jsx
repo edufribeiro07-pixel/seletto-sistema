@@ -10,12 +10,14 @@ import { menorTotal } from '@/lib/opcoes';
 
 const ABERTAS = ['enviada', 'negociacao', 'aguardando_cnpj'];
 const DIA = 864e5;
-const hojeISO = () => new Date().toISOString().slice(0, 10);
-const maisDias = n => new Date(Date.now() + n * DIA).toISOString().slice(0, 10);
-const diasDesde = iso => Math.floor((Date.now() - new Date(iso).getTime()) / DIA);
+// datas no fuso do navegador (em Salvador, depois das 21h o UTC já é o dia seguinte)
+const isoLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const hojeISO = () => isoLocal(new Date());
+const maisDias = n => isoLocal(new Date(Date.now() + n * DIA));
+const diasDesde = iso => Math.round((Date.parse(hojeISO()) - Date.parse(isoLocal(new Date(iso)))) / DIA);
 const dataCurta = d => d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
 // cotação enviada sem data de retorno: sugere retorno 2 dias depois do último contato
-const retornoDe = c => c.acomp?.proximoRetorno || (c.status === 'aguardando_cnpj' ? null : new Date(new Date(c.acomp?.ultimoContato || c.criadaEm).getTime() + 2 * DIA).toISOString().slice(0, 10));
+const retornoDe = c => c.acomp?.proximoRetorno || (c.status === 'aguardando_cnpj' ? null : isoLocal(new Date(new Date(c.acomp?.ultimoContato || c.criadaEm).getTime() + 2 * DIA)));
 
 function Linha({ c, muda }) {
   const [msg, setMsg] = useState(false), [nota, setNota] = useState('');

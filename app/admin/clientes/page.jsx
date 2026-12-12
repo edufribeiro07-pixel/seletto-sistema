@@ -12,14 +12,14 @@ function Clientes() {
   const [q, setQ] = useState(''), [sit, setSit] = useState('');
   if (!ok) return null;
   const l = contratos.map(c => ({ c, r: resumoContrato(c), a: reajusteDe(c, hojeISO(), cfg.avisoReajusteDias) }))
-    .filter(({ c, r }) => (!q || norm([c.empresa, c.cnpj, c.responsavel, c.plano, c.operadora].join(' ')).includes(norm(q))) && (!sit || r.situacao === sit))
+    .filter(({ c, r }) => (!q || norm([c.empresa, c.cnpj, c.responsavel, c.plano, c.operadora, c.telefone, c.cidade, c.proposta, c.indicadoPor, ...(c.beneficiarios || []).map(b => b.nome + ' ' + b.cpf)].join(' ')).includes(norm(q))) && (!sit || r.situacao === sit))
     .sort((a, b) => a.c.empresa.localeCompare(b.c.empresa, 'pt-BR'));
   const tot = l.reduce((a, x) => ({ rec: a.rec + x.r.recebido, falta: a.falta + x.r.falta, fat: a.fat + (x.c.cancelado ? 0 : Number(x.c.fatura) || 0) }), { rec: 0, falta: 0, fat: 0 });
   return <>
     <div className="entre"><h1 style={{ margin: 0 }}>Clientes</h1><div className="acoes"><Exportar tipo="clientes" dados={fin} /><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div></div>
     <AvisoBanco erro={erro} />
     <div className="card" style={{ marginBottom: 14 }}><div className="campos">
-      <div><label htmlFor="bq">Buscar</label><input id="bq" value={q} onChange={e => setQ(e.target.value)} placeholder="Empresa, CNPJ, responsável ou plano" /></div>
+      <div><label htmlFor="bq">Buscar</label><input id="bq" value={q} onChange={e => setQ(e.target.value)} placeholder="Nome, CNPJ, beneficiário, telefone ou plano" /></div>
       <div><label htmlFor="bs">Situação</label><select id="bs" value={sit} onChange={e => setSit(e.target.value)}><option value="">Todas</option>{['A receber', 'Quitada', 'Cancelado'].map(s => <option key={s}>{s}</option>)}</select></div>
     </div><div className="totais" style={{ marginTop: 12 }}><span>{l.length} {l.length === 1 ? 'cliente' : 'clientes'}</span><span>Faturas: <b>{brl(tot.fat)}</b>/mês</span><span>Recebido: <b>{brl(tot.rec)}</b></span><span>A receber: <b>{brl(tot.falta)}</b></span></div></div>
     {!l.length ? <div className="vazio">Nenhum cliente encontrado.</div> : <div className="lista-c">{l.map(({ c, r, a }) => <Link key={c.id} href={`/admin/clientes/${c.id}`} className="item-c">

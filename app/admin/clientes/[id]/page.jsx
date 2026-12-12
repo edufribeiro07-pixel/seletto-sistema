@@ -7,9 +7,11 @@ import { Pct, Dinheiro, SITUACAO_CLS } from '@/components/fin';
 import { lerContrato, salvarContrato, excluirContrato, lerConfigFin, lerCotacao } from '@/lib/dados';
 import { vidasDe } from '@/lib/mensagem';
 import { brl } from '@/lib/format';
+import { linkWhats, whatsCliente } from '@/lib/contato';
+import { ORIGENS, PARENTESCOS, ACOMODACOES, COPARTS, ETAPAS, BENEF_VAZIO, idade } from '@/lib/ficha';
 import { CONFIG_PADRAO, MODALIDADES, OPERADORAS_FIN, regraDe, gerarParcelas, resumoContrato, reajusteDe, dataTxt, pctTxt, hojeISO, addMeses, r2 } from '@/lib/financeiro';
 
-const VAZIO = { empresa: '', cnpj: '', responsavel: '', telefone: '', email: '', modalidade: 'pme', operadora: '', plano: '', vidas: null, fatura: null, base: null, imposto: null, vigencia: '', parcelas: [], reajustes: [], obs: '', cancelado: false };
+const VAZIO = { empresa: '', cnpj: '', responsavel: '', telefone: '', email: '', nascimento: '', cidade: '', endereco: '', origem: '', indicadoPor: '', aberturaCnpj: '', proposta: '', acomodacao: '', copart: '', diaVencimento: null, beneficiarios: [], etapas: {}, modalidade: 'pme', operadora: '', plano: '', vidas: null, fatura: null, base: null, imposto: null, vigencia: '', parcelas: [], reajustes: [], obs: '', cancelado: false };
 
 function Contrato() {
   const { id } = useParams(), q = useSearchParams(), r = useRouter(), novo = id === 'novo';
@@ -23,7 +25,7 @@ function Contrato() {
       const cot = q.get('cot') && await lerCotacao(q.get('cot'));
       if (cot) {
         const o = cot.opcoes.find(o => o.nome === cot.produtoFechado) || cot.opcoes.find(o => o.key === cot.destaque);
-        n = { ...n, empresa: cot.perfil.empresa || cot.perfil.nome || '', responsavel: cot.perfil.nome || '', telefone: cot.perfil.telefone || '', operadora: o?.operadora || '', plano: [cot.produtoFechado || o?.nome, o?.acomodacao].filter(Boolean).join(', '), fatura: cot.valorFechado ?? null, vidas: vidasDe(cot.opcoes).total || null, cotacaoId: cot.id };
+        n = { ...n, empresa: cot.perfil.empresa || cot.perfil.nome || '', responsavel: cot.perfil.nome || '', telefone: cot.perfil.telefone || '', operadora: o?.operadora || '', plano: cot.produtoFechado || o?.nome || '', acomodacao: /apart/i.test(o?.acomodacao || '') ? 'Apartamento' : /enferm/i.test(o?.acomodacao || '') ? 'Enfermaria' : '', fatura: cot.valorFechado ?? null, vidas: vidasDe(cot.opcoes).total || null, cotacaoId: cot.id };
       }
       setC(n);
     } catch (e) { setErro(e.message); }
@@ -44,11 +46,14 @@ function Contrato() {
     if (!c.empresa.trim()) return setErro('Preencha o nome da empresa ou do cliente.');
     try { const n = await salvarContrato({ ...c, parcelas: c.parcelas.length ? c.parcelas : gerarParcelas(regra, c.vigencia) }); r.replace(`/admin/clientes/${n.id}`); } catch (e) { setErro(e.message); }
   }
+  const mudaB = (i, p) => setC(x => ({ ...x, beneficiarios: x.beneficiarios.map((y, j) => j === i ? { ...y, ...p } : y) }));
+  const benef = c.beneficiarios || [], tel = whatsCliente(c.telefone);
+  const Sel = (k, rot, ops) => <div><label htmlFor={k}>{rot}</label><select id={k} value={c[k] || ''} onChange={e => muda({ [k]: e.target.value })}><option value="">—</option>{ops.map(o => <option key={o}>{o}</option>)}</select></div>;
   const F = (k, rot, tipo = 'text', extra = {}) => <div><label htmlFor={k}>{rot}</label><input id={k} type={tipo} value={c[k] ?? ''} onChange={e => muda({ [k]: tipo === 'number' ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value })} {...extra} /></div>;
   return <>
     <p className="nota" style={{ margin: '0 0 6px' }}><Link href="/admin/clientes">‹ Clientes</Link></p>
     <div className="entre"><div><h1 style={{ margin: 0 }}>{novo ? 'Novo cliente' : c.empresa || 'Sem nome'}</h1>{!novo && <span className={`pill ${SITUACAO_CLS[res.situacao] || ''}`}>{res.situacao}</span>} <span className="nota" role="status">{salvo}</span></div>
-      <div className="acoes">{c.cotacaoId && <Link className="nota" href={`/cotacao/${c.cotacaoId}`}>Ver a cotação de origem ›</Link>}{!novo && <Link className="btn sec pq" href={`/admin/relatorio?r=cliente&c=${c.id}`}>Relatório do cliente</Link>}</div></div>
+      <div className="acoes">{c.cotacaoId && <Link className="nota" href={`/cotacao/${c.cotacaoId}`}>Ver a cotação de origem ›</Link>}{!novo && <Link className="btn sec pq" href={`/nova?cliente=${c.id}`}>Nova cotação</Link>}{!novo && <Link className="btn sec pq" href={`/admin/relatorio?r=cliente&c=${c.id}`}>Relatório do cliente</Link>}</div></div>
 
     {!novo && <div className="kpis">
       <div><b>{brl(res.liquido)}</b><span>comissão líquida total ({pctTxt(res.totalPct)})</span></div>
@@ -60,17 +65,41 @@ function Contrato() {
     <div className="grid g2" style={{ alignItems: 'start' }}>
       <div className="card"><h2>Cliente</h2><div className="campos">
         {F('empresa', 'Empresa ou cliente')}{F('cnpj', 'CNPJ ou CPF', 'text', { inputMode: 'numeric' })}
-        {F('responsavel', 'Responsável')}{F('telefone', 'Telefone', 'tel')}{F('email', 'E-mail', 'email')}
+        {c.modalidade === 'pme' && F('aberturaCnpj', 'Abertura do CNPJ', 'date')}
+        {F('responsavel', 'Responsável')}{F('nascimento', 'Nascimento do responsável', 'date')}
+        <div><label htmlFor="telefone">WhatsApp</label><div className="tel-wa"><input id="telefone" type="tel" inputMode="tel" value={c.telefone || ''} onChange={e => muda({ telefone: e.target.value })} placeholder="(71) 99999-9999" />{tel && <a className="btn verde pq" href={linkWhats(tel)} target="_blank" rel="noreferrer" aria-label="Abrir conversa no WhatsApp">WhatsApp</a>}</div></div>
+        {F('email', 'E-mail', 'email')}{F('cidade', 'Cidade')}
+        <div style={{ gridColumn: '1/-1' }}>{F('endereco', 'Endereço (opcional)')}</div>
+        {Sel('origem', 'Como chegou', ORIGENS)}{(c.origem === 'Indicação' || c.indicadoPor) && F('indicadoPor', 'Indicado por')}
       </div></div>
       <div className="card"><h2>Contrato</h2><div className="campos">
         <div><label htmlFor="md">Modalidade</label><select id="md" value={c.modalidade} onChange={e => muda({ modalidade: e.target.value })}>{MODALIDADES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
         <div><label htmlFor="op">Operadora ou administradora</label><input id="op" list="ops" value={c.operadora} onChange={e => muda({ operadora: e.target.value })} /><datalist id="ops">{OPERADORAS_FIN.map(o => <option key={o} value={o} />)}</datalist></div>
-        {F('plano', 'Plano')}{F('vidas', 'Vidas', 'number', { min: 1 })}
+        {F('plano', 'Plano')}{Sel('acomodacao', 'Acomodação', ACOMODACOES)}{Sel('copart', 'Coparticipação', COPARTS)}
+        {F('vidas', 'Vidas', 'number', { min: 1, placeholder: benef.length ? String(benef.length) : '' })}{F('proposta', 'Nº da proposta ou contrato')}
+        {F('diaVencimento', 'Dia do vencimento da fatura', 'number', { min: 1, max: 31 })}
         <div><label htmlFor="ft">Valor da fatura (mensal)</label><Dinheiro id="ft" value={c.fatura} onChange={v => muda({ fatura: v })} /></div>
         <div><label htmlFor="vg">Vigência (1º pagamento)</label><input id="vg" type="date" value={c.vigencia || ''} onChange={e => muda({ vigencia: e.target.value })} /></div>
         <div><label htmlFor="bs">Base da comissão</label><Dinheiro id="bs" value={c.base} onChange={v => muda({ base: v })} placeholder={c.fatura != null ? Number(c.fatura).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' (a fatura)' : 'igual à fatura'} /></div>
         <div><label htmlFor="im">Imposto</label><Pct id="im" value={c.imposto} onChange={v => muda({ imposto: v })} placeholder={pctTxt(cfg.imposto)} /></div>
       </div></div>
+    </div>
+
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="entre" style={{ marginBottom: 10 }}><h2 style={{ margin: 0 }}>Beneficiários {benef.length > 0 && <span className="nota">({benef.length})</span>}</h2><button className="btn sec pq" onClick={() => muda({ beneficiarios: [...benef, { ...BENEF_VAZIO(), parentesco: benef.length ? 'Cônjuge' : 'Titular', nome: benef.length ? '' : c.responsavel || '', nascimento: benef.length ? '' : c.nascimento || '' }] })}>+ Beneficiário</button></div>
+      {!benef.length ? <p className="nota" style={{ margin: 0 }}>Cadastre as vidas do plano. Com as datas de nascimento, o sistema mostra os aniversariantes do mês e já preenche as idades na próxima cotação.</p> : <div className="benef">{benef.map((b, i) => <div key={i} className="b">
+        <div><label htmlFor={'bn' + i}>Nome</label><input id={'bn' + i} value={b.nome} onChange={e => mudaB(i, { nome: e.target.value })} /></div>
+        <div><label htmlFor={'bp' + i}>Parentesco</label><select id={'bp' + i} value={b.parentesco} onChange={e => mudaB(i, { parentesco: e.target.value })}>{PARENTESCOS.map(o => <option key={o}>{o}</option>)}</select></div>
+        <div><label htmlFor={'bd' + i}>Nascimento{idade(b.nascimento) != null ? ` (${idade(b.nascimento)} anos)` : ''}</label><input id={'bd' + i} type="date" value={b.nascimento} onChange={e => mudaB(i, { nascimento: e.target.value })} /></div>
+        <div><label htmlFor={'bc' + i}>CPF</label><input id={'bc' + i} inputMode="numeric" value={b.cpf} onChange={e => mudaB(i, { cpf: e.target.value })} /></div>
+        <div><label htmlFor={'bk' + i}>Carteirinha</label><input id={'bk' + i} value={b.carteirinha} onChange={e => mudaB(i, { carteirinha: e.target.value })} /></div>
+        <button className="btn perigo pq" aria-label={'Remover ' + (b.nome || 'beneficiário')} onClick={() => confirm('Remover este beneficiário?') && muda({ beneficiarios: benef.filter((_, j) => j !== i) })}>×</button>
+      </div>)}</div>}
+    </div>
+
+    <div className="card" style={{ marginTop: 16 }}><h2>Implantação</h2>
+      <div className="etapas">{ETAPAS.map(([k, t]) => { const on = !!c.etapas?.[k]; return <button key={k} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => muda({ etapas: { ...(c.etapas || {}), [k]: on ? null : hojeISO() } })}>{t}{on && <span className="nota" style={{ fontWeight: 500 }}>{dataTxt(c.etapas[k])}</span>}</button>; })}</div>
+      <p className="nota" style={{ marginBottom: 0 }}>Marque cada passo quando acontecer. A data fica registrada.</p>
     </div>
 
     {novo ? <div className="card" style={{ marginTop: 16 }}>
@@ -110,7 +139,7 @@ function Contrato() {
         </div>}
         <div className="acoes" style={{ marginTop: 10 }}>
           {aniv && !aniv.feito && (aniv.alerta || verR) && <button className="btn pq" disabled={reaj.pct == null} onClick={() => { const nf = reaj.novaFatura ?? (c.fatura ? r2(c.fatura * (1 + reaj.pct)) : null); muda({ reajustes: [...(c.reajustes || []), { ano: aniv.ano, data: aniv.data, pct: reaj.pct, faturaAntes: c.fatura, novaFatura: nf, obs: reaj.obs }], fatura: nf ?? c.fatura }); setReaj({ pct: null, novaFatura: null, obs: '' }); }}>Registrar reajuste</button>}
-          <Link className="btn sec pq" href="/nova">Nova cotação para este cliente</Link></div>
+          <Link className="btn sec pq" href={`/nova?cliente=${c.id}`}>Nova cotação para este cliente</Link></div>
         {(c.reajustes || []).length > 0 && <table className="tabela" style={{ marginTop: 14 }}><thead><tr><th>Ano</th><th>Data</th><th>Reajuste</th><th>Fatura</th><th></th></tr></thead><tbody>
           {c.reajustes.map((x, i) => <tr key={i}><td>{x.ano}º</td><td>{dataTxt(x.data)}</td><td>{pctTxt(x.pct)}</td><td>{brl(x.faturaAntes)} → {brl(x.novaFatura)}{x.obs && <><br /><span className="nota">{x.obs}</span></>}</td><td><button className="btn perigo pq" onClick={() => confirm('Apagar este reajuste?') && muda({ reajustes: c.reajustes.filter((_, j) => j !== i) })}>Apagar</button></td></tr>)}
         </tbody></table>}
