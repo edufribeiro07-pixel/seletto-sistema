@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Moldura from '@/components/Moldura';
 import { useFin, AvisoBanco, Pct, Dinheiro } from '@/components/fin';
-import { salvarConfigFin } from '@/lib/dados';
+import { salvarConfigFin, copiaDeSeguranca } from '@/lib/dados';
 import { MODALIDADES, OPERADORAS_FIN, REGRAS_PADRAO, pctTxt, hojeISO } from '@/lib/financeiro';
 
 const item = p => typeof p === 'number' ? { pct: p } : p;
 
 function Config() {
   const fin = useFin(), { ok, contratos, despesas, cfg, erro, recarregar } = fin;
-  const [k, setK] = useState(null), [msg, setMsg] = useState('');
+  const [k, setK] = useState(null), [msg, setMsg] = useState(''), [bk, setBk] = useState('');
   useEffect(() => { if (ok) setK(cfg); }, [ok, cfg]);
   if (!ok || !k) return null;
   const muda = p => setK({ ...k, ...p });
@@ -27,6 +27,8 @@ function Config() {
         <div><label htmlFor="sv">Saldo atual em conta</label><Dinheiro id="sv" value={k.saldo?.valor} onChange={v => muda({ saldo: { valor: v ?? 0, data: hojeISO() } })} /></div>
         <div><label htmlFor="sd">Saldo conferido em</label><input id="sd" type="date" value={k.saldo?.data || ''} onChange={e => muda({ saldo: { ...k.saldo, data: e.target.value } })} /></div>
       </div><p className="nota" style={{ marginBottom: 0 }}>O imposto padrão vale para clientes novos. Em cada cliente, e em cada parcela, dá para usar outro valor.</p></div>
+      <div className="card"><h2>Cópia de segurança</h2><p className="nota" style={{ marginTop: 0 }}>Baixa um arquivo com tudo do sistema: cotações, produtos, clientes, comissões, despesas, retiradas e configurações. Guarde no Drive de vez em quando (uma vez por mês, por exemplo).</p>
+        <div className="acoes"><button className="btn sec pq" disabled={bk === '…'} onClick={async () => { setBk('…'); try { const d = await copiaDeSeguranca(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); a.download = `Seletto - copia de seguranca - ${hojeISO().split('-').reverse().join('-')}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); setBk(`Pronto: ${d.cotacoes.length} cotações e ${d.contratos.length} clientes.`); } catch (e) { setBk('Erro: ' + e.message); } }}>{bk === '…' ? 'Gerando…' : 'Baixar cópia de segurança'}</button><span className="nota" role="status">{bk !== '…' && bk}</span></div></div>
       <div className="card"><h2>Usuários</h2><p className="nota" style={{ marginTop: 0 }}>Quem tem login e o nível de acesso de cada um (Administrador ou Comercial) ficam em <Link href="/admin/usuarios">Usuários</Link>, no menu.</p></div>
     </div>
     <div className="card" style={{ marginTop: 16 }}>

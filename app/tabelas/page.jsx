@@ -2,11 +2,12 @@
 import '@/components/pdf.css';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Moldura from '@/components/Moldura';
+import Moldura, { useAcesso } from '@/components/Moldura';
 import { montarTabelas } from '@/lib/pdf-layout.jsx';
 import { TABELAS_COPART, TABELAS_CARENCIA } from '@/lib/coparticipacao';
 import { logoDe } from '@/lib/operadoras';
-import { CONSULTOR, linkWhats } from '@/lib/contato';
+import { consultorDe, linkWhats } from '@/lib/contato';
+import { contatosEquipe } from '@/lib/dados';
 import PaginasPdf from '@/components/PaginasPdf';
 import BotaoPdf from '@/components/BotaoPdf';
 import { nomeArquivo } from '@/lib/gerar-pdf';
@@ -16,7 +17,9 @@ const TIPOS = [['ambos', 'As duas'], ['cop', 'Coparticipação'], ['car', 'Carê
 
 // Material avulso (sem cliente): coparticipação e/ou carências de uma ou de todas as operadoras
 function Doc() {
-  const q = useSearchParams();
+  const q = useSearchParams(), eu = useAcesso(), [eq, setEq] = useState({});
+  useEffect(() => { contatosEquipe().then(setEq); }, []);
+  const k = consultorDe(eq[eu.id]);
   const [conteudo, setConteudo] = useState(q.get('c') || 'ambos'), [op, setOp] = useState(q.get('op') || '');
   const lista = conteudo === 'cop' ? TABELAS_COPART : conteudo === 'car' ? TABELAS_CARENCIA : [...TABELAS_COPART, ...TABELAS_CARENCIA];
   const todas = [...new Set([...TABELAS_COPART, ...TABELAS_CARENCIA].map(t => t.operadora))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -28,7 +31,7 @@ function Doc() {
   }, [conteudo, opValida]);
   const nome = nomeArquivo('Seletto', { cop: 'Tabela de coparticipação', car: 'Tabela de carências', ambos: 'Coparticipação e carências' }[conteudo], opValida || 'Todas as operadoras');
   const paginas = montarTabelas({ conteudo, operadora: opValida });
-  const wa = linkWhats(CONSULTOR.whatsapp, `Olá, ${CONSULTOR.nome.split(' ')[0]}! Vi as tabelas da Seletto e quero tirar uma dúvida sobre plano de saúde.`);
+  const wa = linkWhats(k.whatsapp, `Olá, ${k.nome.split(' ')[0]}! Vi as tabelas da Seletto e quero tirar uma dúvida sobre plano de saúde.`);
   return <>
     <div className="nao-imprime">
       <h1>Tabelas</h1>
@@ -46,7 +49,7 @@ function Doc() {
       </div>
       <p className="rot">Prévia</p>
     </div>
-    <PaginasPdf paginas={paginas} wa={wa} disc={DISC_TAB} />
+    <PaginasPdf paginas={paginas} wa={wa} disc={DISC_TAB} consultor={k} />
     <div className="fixo-mob nao-imprime"><BotaoPdf nome={nome} chave={conteudo + opValida} /></div>
   </>;
 }

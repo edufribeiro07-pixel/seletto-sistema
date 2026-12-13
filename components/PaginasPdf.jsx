@@ -7,7 +7,7 @@ const ICONE = <svg viewBox="0 0 32 32" fill="#fff" aria-hidden="true"><path d="M
 export const DISC = 'Valores e rede credenciada são estabelecidos pelas operadoras e podem mudar a qualquer momento. Os preços dependem da análise cadastral e da validação da operadora no momento da proposta.';
 
 // Páginas A4 com o cabeçalho e o rodapé da Seletto
-export default function PaginasPdf({ paginas, wa, disc = DISC }) {
+export default function PaginasPdf({ paginas, wa, disc = DISC, consultor = CONSULTOR }) {
   const ref = useRef(null), vp = useRef(null);
   // no celular a página A4 é reduzida (transform) para ocupar toda a largura da tela, igual ao PDF
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function PaginasPdf({ paginas, wa, disc = DISC }) {
         : <div className="hd pq"><img className="sym" src="/simbolo-claro.svg" alt="" /><img className="wm" src="/logotipo-branco.svg" alt="Seletto Seguros" /></div>}
       <div className="in">{p.blocos}</div>
       <div className="ft"><div className="dc">{disc}</div>
-        <span style={{ whiteSpace: 'nowrap' }}><b>{CONSULTOR.nome}</b> · {CONSULTOR.cargo}<br /><a className="wa" href={wa}><i>{ICONE}</i>WhatsApp {whatsTxt(CONSULTOR.whatsapp)}</a></span></div>
+        <span style={{ whiteSpace: 'nowrap' }}><b>{consultor.nome}</b> · {consultor.cargo}<br /><a className="wa" href={wa}><i>{ICONE}</i>WhatsApp {whatsTxt(consultor.whatsapp)}</a></span></div>
     </section>)}
   </div></div>;
 }
