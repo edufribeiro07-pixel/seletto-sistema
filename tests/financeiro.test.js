@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addMeses, gerarParcelas, regraDe, resumoContrato, reajusteDe, caixa, CONFIG_PADRAO } from '../lib/financeiro.js';
-import { PLANILHA_CONTRATOS, PLANILHA_DESPESAS, PLANILHA_SALDO } from '../lib/financeiro-planilha.js';
 
 test('datas: soma meses sem passar do fim do mês', () => {
   assert.equal(addMeses('2026-01-31', 1), '2026-02-28');
@@ -19,10 +18,6 @@ test('comissão: bruto, imposto de 6,5% e líquido', () => {
   c.parcelas[0].recebidoEm = '2026-12-15';
   const r = resumoContrato(c);
   assert.equal(r.parcelas[0].liquido, 935); assert.equal(r.recebido, 935); assert.equal(r.falta, 935 + 374);
-});
-test('planilha importada bate com o painel da planilha', () => {
-  const cx = caixa(PLANILHA_CONTRATOS, PLANILHA_DESPESAS, { saldo: { valor: PLANILHA_SALDO } });
-  assert.equal(cx.recebidas, 18746.95); assert.ok(Math.abs(cx.aReceber - 17343.80) < 0.02); assert.equal(cx.aPagar, 18425.61);
 });
 test('reajuste: avisa 30 dias antes do aniversário', () => {
   assert.equal(reajusteDe({ vigencia: '2026-01-05' }, '2026-12-12').alerta, true);

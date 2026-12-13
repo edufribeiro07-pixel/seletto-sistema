@@ -1,18 +1,24 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Moldura from '@/components/Moldura';
 import Perfil from '@/components/Perfil';
 import Opcoes from '@/components/Opcoes';
-import { listarProdutos, criarCotacao } from '@/lib/dados';
+import { listarProdutos, criarCotacao, lerContrato } from '@/lib/dados';
+import { idadesTexto } from '@/lib/ficha';
 import { montaOpcoes, opcoesSoRede, hospitaisDe } from '@/lib/opcoes';
 import { PERFIL_PADRAO, CFG_PADRAO, idadesDe } from '@/lib/mensagem';
 
 function Nova() {
   const [cat, setCat] = useState([]), [koter, setKoter] = useState(null), [ops, setOps] = useState([]), [dest, setDest] = useState(null);
   const [perfil, setPerfil] = useState(PERFIL_PADRAO), [lendo, setLendo] = useState(false), [erro, setErro] = useState(''), [arq, setArq] = useState(''), [on, setOn] = useState(false), [salvando, setS] = useState(false);
-  const inp = useRef(), r = useRouter();
-  useEffect(() => { listarProdutos().then(setCat); }, []);
+  const inp = useRef(), r = useRouter(), q = useSearchParams(), [cli, setCli] = useState(null);
+  useEffect(() => { listarProdutos().then(setCat).catch(e => setErro(e.message)); }, []);
+  // nova cotação a partir da ficha do cliente: já vem com nome, empresa, WhatsApp e idades
+  useEffect(() => {
+    const id = q.get('cliente'); if (!id) return;
+    lerContrato(id).then(c => { if (!c) return; setCli(c); setPerfil(p => ({ ...p, nome: (c.responsavel || '').split(' ')[0], empresa: c.empresa || '', telefone: c.telefone || '', idades: idadesTexto(c.beneficiarios) || p.idades })); }).catch(() => {});
+  }, [q]);
 
   async function ler(file) {
     if (!file) return; setErro(''); setLendo(true); setArq(file.name);
@@ -35,7 +41,7 @@ function Nova() {
   }
   const n = ops.filter(o => o.incluir !== false).length;
   return <>
-    <h1>Nova cotação</h1>
+    <h1>Nova cotação{cli && <span className="nota" style={{ fontSize: 16, fontFamily: 'var(--f-corpo)' }}> para {cli.empresa}</span>}</h1>
     <div className="passos"><span className={!koter ? 'on' : ''}>1. PDF do Koter</span><span className={koter ? 'on' : ''}>2. Opções e cliente</span><span>3. Mensagem e PDF</span></div>
     <div className={`drop${on ? ' on' : ''}`} onClick={() => inp.current.click()} onDragOver={e => { e.preventDefault(); setOn(true); }} onDragLeave={() => setOn(false)} onDrop={e => { e.preventDefault(); setOn(false); ler(e.dataTransfer.files[0]); }} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && inp.current.click()}>
       <b>{lendo ? 'Lendo o PDF…' : koter ? `${arq} lido` : 'Arraste aqui o PDF que você baixou do Koter'}</b>
@@ -57,4 +63,4 @@ function Nova() {
     </>}
   </>;
 }
-export default function Page() { return <Moldura><Nova /></Moldura>; }
+export default function Page() { return <Moldura><Suspense><Nova /></Suspense></Moldura>; }

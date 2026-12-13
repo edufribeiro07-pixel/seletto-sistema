@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import Moldura from '@/components/Moldura';
+import Moldura, { useAcesso, ehAdmin } from '@/components/Moldura';
 import Perfil from '@/components/Perfil';
 import Opcoes from '@/components/Opcoes';
-import { lerCotacao, atualizarCotacao, excluirCotacao, STATUS, numeroTxt } from '@/lib/dados';
+import { lerCotacao, atualizarCotacao, excluirCotacao, listarContratos, STATUS, numeroTxt } from '@/lib/dados';
 import { gerarMensagem, CFG_PADRAO, PERFIL_PADRAO } from '@/lib/mensagem';
 import { hospitaisDe, menorTotal } from '@/lib/opcoes';
 import { linkWhats, whatsCliente } from '@/lib/contato';
@@ -18,7 +18,8 @@ const S = (id, lab, v, set, o) => <div><label htmlFor={id}>{lab}</label><select 
 function Cotacao() {
   const { id } = useParams(), r = useRouter();
   const [c, setC] = useState(null), [erro, setErro] = useState(''), [salvo, setSalvo] = useState(''), [copiado, setCop] = useState(''), [modo, setModo] = useState('vr'), [pTab, setPTab] = useState(true), [pCar, setPCar] = useState(false), [texto, setTexto] = useState(null);
-  const tm = useRef();
+  const tm = useRef(), admin = ehAdmin(useAcesso()), [contrato, setContrato] = useState(null);
+  useEffect(() => { if (admin) listarContratos().then(l => setContrato(l.find(x => x.cotacaoId === id) || null)).catch(() => {}); }, [admin, id]);
   useEffect(() => { lerCotacao(id).then(x => x ? setC({ ...x, perfil: { ...PERFIL_PADRAO, ...x.perfil }, cfg: { ...CFG_PADRAO, ...x.cfg } }) : setErro('Cotação não encontrada.')).catch(e => setErro(e.message)); }, [id]);
   function muda(patch) {
     setC(x => ({ ...x, ...patch })); setTexto(null); setSalvo('Salvando…');
@@ -44,7 +45,7 @@ function Cotacao() {
       <div><label htmlFor="pf">Plano fechado</label><select id="pf" value={c.produtoFechado || ''} onChange={e => { const o = c.opcoes.find(o => o.nome === e.target.value); muda({ produtoFechado: e.target.value, valorFechado: o?.mods.length ? menorTotal(o) : c.valorFechado }); }}><option value="">—</option>{c.opcoes.map(o => <option key={o.key} value={o.nome}>{o.nome}{o.acomodacao ? ' – ' + o.acomodacao : ''}</option>)}</select></div>
       <div><label htmlFor="vf">Mensalidade fechada (R$)</label><input id="vf" type="number" step="0.01" min="0" value={c.valorFechado ?? ''} onChange={e => muda({ valorFechado: e.target.value === '' ? null : Number(e.target.value) })} /><span className="nota">{brl(c.valorFechado)}</span></div>
     </div>
-      <div className="acoes" style={{ marginTop: 12 }}><Link className="btn sec pq" href={`/admin/clientes/novo?cot=${c.id}`}>Cadastrar no financeiro (comissões e reajuste)</Link></div>
+      {admin && <div className="acoes" style={{ marginTop: 12 }}>{contrato ? <Link className="btn sec pq" href={`/admin/clientes/${contrato.id}`}>Ver a ficha de {contrato.empresa} no financeiro</Link> : <Link className="btn sec pq" href={`/admin/clientes/novo?cot=${c.id}`}>Cadastrar no financeiro (ficha, comissões e reajuste)</Link>}</div>}
       {(() => { const o = c.opcoes.find(o => o.nome === c.produtoFechado); const l = o && linksDe(o.operadora); if (!l?.posVenda) return null; const t = mensagemBoasVindas({ perfil: c.perfil, plano: o.nome, link: l.posVenda }); return <div style={{ marginTop: 14 }}>
         <label>Mensagem de boas-vindas, com a página de pós-venda da {o.operadora}</label><div className="wa">{t}</div>
         <div className="acoes" style={{ marginTop: 8 }}><button className="btn pq" onClick={() => navigator.clipboard?.writeText(t)}>Copiar</button><a className="btn verde pq" href={tel ? linkWhats(tel, t) : 'https://wa.me/?text=' + encodeURIComponent(t)} target="_blank" rel="noreferrer">Abrir no WhatsApp</a></div></div>; })()}
