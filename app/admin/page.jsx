@@ -20,7 +20,7 @@ function Admin() {
     <Saudacao acoes={<div className="acoes"><Link className="btn sec" href="/admin/relatorio">Relatórios</Link><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div>}>Este é o resumo do financeiro da Seletto{aniv.some(x => x.dia === diaHoje) ? '. Hoje tem cliente fazendo aniversário 🎉' : '.'}</Saudacao>
     <div style={{ height: 16 }} />
     <AvisoBanco erro={erro} />
-    {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Em <Link href="/admin/config">Configurações</Link> você traz a planilha FINANCEIRO SELETTO uma única vez. Depois é só usar "+ Novo cliente".</div>}
+    {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Use "+ Novo cliente" ou, numa cotação fechada, "Cadastrar no financeiro".</div>}
     <div className="kpis">
       <div><b>{brl(cx.saldo)}</b><span>saldo em conta{cfg.saldo?.data ? ` (${dataTxt(cfg.saldo.data)})` : ''} · <Link href="/admin/config">atualizar</Link></span></div>
       <div><b>{brl(cx.recebidas)}</b><span>comissões já recebidas</span></div>
