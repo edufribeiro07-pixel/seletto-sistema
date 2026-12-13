@@ -41,4 +41,12 @@ npm test
 - `lib/mensagem.js`: gerador da mensagem de WhatsApp.
 - `lib/pdf-layout.jsx` e `app/cotacao/[id]/pdf`: PDF da Seletto.
 - `lib/catalogo-inicial.js`: cadastro inicial de produtos. Os marcados com `conferir: true` ainda não têm rede preenchida e usam a rede do PDF do Koter.
-- `supabase/`: banco de dados.
+- `supabase/`: banco de dados. As migrações em `supabase/migracoes/` rodam em ordem (002 acompanhamento, 003 financeiro, 004 níveis de acesso, 005 contato de cada vendedor no PDF).
+- `lib/ficha.js`: beneficiários, origem, implantação e aniversariantes.
+- `lib/frases.js`: frases da saudação do Painel e da Visão geral.
+
+## Níveis de acesso
+
+- **Administrador**: vê tudo, inclusive o financeiro.
+- **Comercial**: Painel, Acompanhamento, Nova cotação, Produtos e Tabelas.
+- Login novo entra como Comercial. O administrador muda em *Administrativo › Usuários*, onde também ficam o nome, o cargo e o WhatsApp que vão no PDF.

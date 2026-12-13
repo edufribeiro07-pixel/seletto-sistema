@@ -24,6 +24,6 @@ test('fechamento guarda a data e some se a venda reabrir', () => {
   const p = comDataFechamento({ status: 'negociacao', acomp: { ultimoContato: 'x' } }, { status: 'fechada' });
   assert.ok(p.acomp.fechadaEm); assert.equal(p.acomp.ultimoContato, 'x');
   const q = comDataFechamento({ status: 'fechada', acomp: p.acomp }, { status: 'negociacao' });
-  assert.equal(q.acomp.fechadaEm, undefined);
+  assert.equal(q.acomp.fechadaEm, null);
   assert.deepEqual(comDataFechamento({ status: 'fechada' }, { observacao: 'a' }), { observacao: 'a' });
 });

@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Moldura, { useAcesso, ehAdmin } from '@/components/Moldura';
 import Perfil from '@/components/Perfil';
 import Opcoes from '@/components/Opcoes';
-import { lerCotacao, atualizarCotacao, excluirCotacao, listarContratos, STATUS, numeroTxt } from '@/lib/dados';
+import { lerCotacao, atualizarCotacao, excluirCotacao, listarContratos, STATUS, MOTIVOS_PERDA, numeroTxt } from '@/lib/dados';
 import { gerarMensagem, CFG_PADRAO, PERFIL_PADRAO } from '@/lib/mensagem';
 import { hospitaisDe, menorTotal } from '@/lib/opcoes';
 import { linkWhats, whatsCliente } from '@/lib/contato';
@@ -41,6 +41,10 @@ function Cotacao() {
         <select id="sts" value={c.status} onChange={e => { const s = e.target.value, p = { status: s }; if (s === 'fechada' && !c.valorFechado) { const o = c.opcoes.find(o => o.key === c.destaque) || c.opcoes.find(o => o.mods.length); if (o) { p.valorFechado = menorTotal(o); p.produtoFechado = o.nome; } } muda(p); }} style={{ width: 'auto' }}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select>
       </div>
     </div>
+    {c.status === 'perdida' && <div className="card" style={{ marginBottom: 16 }}><div className="campos">
+      <div><label htmlFor="mp">Por que perdemos?</label><select id="mp" value={c.acomp?.motivoPerda || ''} onChange={e => muda({ acomp: { ...c.acomp, motivoPerda: e.target.value } })}><option value="">Escolha o motivo…</option>{MOTIVOS_PERDA.map(m => <option key={m}>{m}</option>)}</select></div>
+      <div><label htmlFor="mo">Detalhe (opcional)</label><input id="mo" value={c.acomp?.obsPerda || ''} onChange={e => muda({ acomp: { ...c.acomp, obsPerda: e.target.value } })} placeholder="Ex.: achou caro, vai esperar o reajuste" /></div>
+    </div><p className="nota" style={{ marginBottom: 0 }}>O motivo entra no relatório de vendas e mostra onde dá para melhorar.</p></div>}
     {c.status === 'fechada' && <div className="card" style={{ marginBottom: 16 }}><div className="campos">
       <div><label htmlFor="pf">Plano fechado</label><select id="pf" value={c.produtoFechado || ''} onChange={e => { const o = c.opcoes.find(o => o.nome === e.target.value); muda({ produtoFechado: e.target.value, valorFechado: o?.mods.length ? menorTotal(o) : c.valorFechado }); }}><option value="">—</option>{c.opcoes.map(o => <option key={o.key} value={o.nome}>{o.nome}{o.acomodacao ? ' – ' + o.acomodacao : ''}</option>)}</select></div>
       <div><label htmlFor="vf">Mensalidade fechada (R$)</label><input id="vf" type="number" step="0.01" min="0" value={c.valorFechado ?? ''} onChange={e => muda({ valorFechado: e.target.value === '' ? null : Number(e.target.value) })} /><span className="nota">{brl(c.valorFechado)}</span></div>
