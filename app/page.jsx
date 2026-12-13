@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Moldura, { useAcesso, Saudacao, ehAdmin } from '@/components/Moldura';
+import Moldura, { useAcesso, Saudacao } from '@/components/Moldura';
 import { listarCotacoes, atualizarCotacao, excluirCotacao, nomesEquipe, STATUS, numeroTxt } from '@/lib/dados';
 import { brl, dataBR, norm } from '@/lib/format';
 import { menorTotal } from '@/lib/opcoes';
+import { fraseDoMomento } from '@/lib/frases';
 
 function Painel() {
   const eu = useAcesso();
@@ -15,7 +16,10 @@ function Painel() {
     const d = new Date(), ini = new Date(d.getFullYear(), d.getMonth(), 1);
     // fechadas no mês contam pela data do fechamento (cotações antigas sem essa data usam a data da cotação)
     const l = (cots || []).filter(c => new Date(c.criadaEm) >= ini), f = (cots || []).filter(c => c.status === 'fechada' && new Date(c.acomp?.fechadaEm || c.criadaEm) >= ini);
-    return { n: l.length, f: f.length, v: f.reduce((a, c) => a + (Number(c.valorFechado) || 0), 0), ab: (cots || []).filter(c => ['enviada', 'negociacao', 'aguardando_cnpj'].includes(c.status)).length };
+    const ab = (cots || []).filter(c => ['enviada', 'negociacao', 'aguardando_cnpj'].includes(c.status));
+    const fimHoje = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    const retorno = c => c.acomp?.proximoRetorno ? new Date(c.acomp.proximoRetorno + 'T12:00') : c.status === 'aguardando_cnpj' ? null : new Date(new Date(c.acomp?.ultimoContato || c.criadaEm).getTime() + 2 * 864e5);
+    return { n: l.length, f: f.length, v: f.reduce((a, c) => a + (Number(c.valorFechado) || 0), 0), ab: ab.length, ret: ab.filter(c => { const r = retorno(c); return r && r < fimHoje; }).length };
   }, [cots]);
   const lista = (cots || []).filter(c => (!filtro || c.status === filtro) && (!minhas || c.criadoPor === eu.id) && (!busca || norm(`${c.perfil.nome} ${c.perfil.empresa} ${c.perfil.telefone} ${numeroTxt(c.numero)}`).includes(norm(busca))));
   async function mudaStatus(c, status) {
@@ -33,7 +37,7 @@ function Painel() {
   }
   const marca = id => setSel(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   return <>
-    <Saudacao acoes={<Link className="btn" href="/nova">+ Nova cotação</Link>}>{cots === null ? 'Carregando as cotações…' : mes.ab ? `Tem ${mes.ab} ${mes.ab === 1 ? 'cotação' : 'cotações'} em aberto${ehAdmin(eu) && variosVendedores ? ' na equipe' : ''}. Vamos fechar negócio!` : 'Nenhuma cotação em aberto. Que tal começar uma nova?'}</Saudacao>
+    <Saudacao acoes={<Link className="btn" href="/nova">+ Nova cotação</Link>}>{cots === null ? 'Carregando as cotações…' : fraseDoMomento({ tela: 'comercial', abertas: mes.ab, fechadasMes: mes.f, valorMes: mes.v, retornosHoje: mes.ret }, eu.id)}</Saudacao>
     <div style={{ height: 16 }} />
     {erro && <p className="erro">{erro}</p>}
     <div className="kpis">

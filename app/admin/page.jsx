@@ -4,6 +4,7 @@ import Moldura, { Saudacao } from '@/components/Moldura';
 import { useFin, AvisoBanco } from '@/components/fin';
 import { brl } from '@/lib/format';
 import { aniversariantes, mensagemAniversario } from '@/lib/ficha';
+import { fraseDoMomento } from '@/lib/frases';
 import { linkWhats, whatsCliente } from '@/lib/contato';
 import { caixa, resumoContrato, reajusteDe, dataTxt, diasEntre, hojeISO, resultadoMes, mesNome } from '@/lib/financeiro';
 
@@ -17,7 +18,7 @@ function Admin() {
   const desp = despesas.filter(d => !d.pagoEm).sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)));
   const quando = iso => { if (!iso) return 'sem data'; const d = diasEntre(hoje, iso); return d < 0 ? `atrasada ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'hoje' : `em ${d} ${d === 1 ? 'dia' : 'dias'}`; };
   return <>
-    <Saudacao acoes={<div className="acoes"><Link className="btn sec" href="/admin/relatorio">Relatórios</Link><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div>}>Este é o resumo do financeiro da Seletto{aniv.some(x => x.dia === diaHoje) ? '. Hoje tem cliente fazendo aniversário 🎉' : '.'}</Saudacao>
+    <Saudacao acoes={<div className="acoes"><Link className="btn sec" href="/admin/relatorio">Relatórios</Link><Link className="btn" href="/admin/clientes/novo">+ Novo cliente</Link></div>}>{fraseDoMomento({ tela: 'admin', aniversarioHoje: aniv.some(x => x.dia === diaHoje), atrasadas: parcelas.filter(x => x.p.previsao && x.p.previsao < hoje).length, aReceberMes: parcelas.filter(x => x.p.previsao && x.p.previsao.slice(0, 7) === hoje.slice(0, 7) && x.p.previsao >= hoje).reduce((a, x) => a + x.p.liquido, 0) })}</Saudacao>
     <div style={{ height: 16 }} />
     <AvisoBanco erro={erro} />
     {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Use "+ Novo cliente" ou, numa cotação fechada, "Cadastrar no financeiro".</div>}

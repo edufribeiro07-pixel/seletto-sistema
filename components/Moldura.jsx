@@ -20,7 +20,7 @@ export function Saudacao({ children, acoes }) {
   const a = useAcesso(), nome = (a.nome || '').trim().split(/\s+/)[0];
   const [ola, setOla] = useState(null);
   useEffect(() => { setOla(periodoDoDia()); }, []);
-  return <div className="entre saudacao"><div><h1 style={{ margin: 0 }}>{ola || '\u00a0'}{ola && nome ? `, ${nome}!` : ola ? '!' : ''}</h1>
+  return <div className="entre saudacao"><div><h1 style={{ margin: 0 }}>{ola || '\u00a0'}{ola && nome ? `, ${nome}!` : ola ? '!' : ''}{ola && <span aria-hidden="true" style={{ marginLeft: 8 }}>{{ 'Bom dia': '☀️', 'Boa tarde': '🌤️', 'Boa noite': '🌙' }[ola]}</span>}</h1>
     <p className="nota" style={{ margin: '2px 0 0' }}>{children}{a.papel && !a.semMigracao && <span className={`pill ${a.papel === 'admin' ? 's-enviada' : 's-aguardando_cnpj'}` } style={{ marginLeft: 8 }}>{a.papel === 'admin' ? 'Administrador' : 'Comercial'}</span>}</p></div>{acoes}</div>;
 }
 
