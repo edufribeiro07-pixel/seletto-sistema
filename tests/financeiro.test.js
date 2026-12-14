@@ -33,6 +33,17 @@ test('retiradas: saem do saldo projetado e do resultado do mês, sem virar despe
   const cx = caixa([c], [], { saldo: { valor: 5000, data: '2026-12-08' } }, ret);
   assert.equal(cx.projetado, 4700); assert.equal(cx.aPagar, 0);
 });
+test('saldo em conta: soma recebimentos depois da conferência e volta ao desfazer', () => {
+  const cfg = { saldo: { valor: 5000, data: '2026-12-08' } };
+  const c = { fatura: 1000, imposto: 0, parcelas: [{ pct: 1, recebidoEm: '2026-12-01', recebido: 1000 }, { pct: 1, recebidoEm: null, recebido: null }] };
+  const antes = caixa([c], [], cfg);
+  assert.equal(antes.saldo, 5000); assert.equal(antes.aReceber, 1000); assert.equal(antes.projetado, 6000);
+  const recebida = { ...c, parcelas: c.parcelas.map((p, i) => i === 1 ? { ...p, recebidoEm: '2026-12-14', recebido: 950 } : p) };
+  const dep = caixa([recebida], [{ valor: 200, pagoEm: '2026-12-10' }, { valor: 80, pagoEm: '2026-12-01' }], cfg, [{ valor: 100, data: '2026-12-12' }]);
+  assert.equal(dep.entradas, 950); assert.equal(dep.saldo, 5000 + 950 - 200 - 100); assert.equal(dep.projetado, dep.saldo);
+  const desfeita = { ...recebida, parcelas: recebida.parcelas.map((p, i) => i === 1 ? { ...p, recebidoEm: null, recebido: null } : p) };
+  assert.equal(caixa([desfeita], [], cfg).saldo, 5000);
+});
 
 import { aReceber, comissoesVencidas, limiteReceber, aniversariosPlanos, cotacoesNoPeriodo, resumoVendas } from '../lib/relatorios-dados.js';
 test('central: a receber por período inclui atrasadas e corta no limite', () => {
