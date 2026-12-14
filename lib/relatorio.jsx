@@ -190,7 +190,7 @@ export function montarRelatorio(tipo, dados, o = {}) {
     const meses = porMes(contratos, hoje), ops = porOperadora(contratos);
     const bruto = r2(parc.reduce((a, x) => a + x.p.brutoCalc, 0)), imp = r2(parc.reduce((a, x) => a + x.p.impR, 0));
     add(26, <Kpis key="k" itens={tipo === 'geral'
-      ? [[brl(cx.saldo), 'saldo em conta' + (cfg.saldo?.data ? ' em ' + dataTxt(cfg.saldo.data) : '')], [brl(cx.recebidas), 'comissões recebidas'], [brl(cx.aReceber), 'comissões a receber'], [brl(cx.aPagar), 'despesas a pagar'], [brl(cx.projetado), 'saldo projetado', true]]
+      ? [[brl(cx.saldo), 'saldo em conta hoje'], [brl(cx.recebidas), 'comissões recebidas'], [brl(cx.aReceber), 'comissões a receber'], [brl(cx.aPagar), 'despesas a pagar'], [brl(cx.projetado), 'saldo projetado', true]]
       : [[brl(cx.recebidas), 'líquido recebido'], [brl(cx.aReceber), 'líquido a receber'], [brl(bruto), 'comissão bruta total'], [brl(imp), 'impostos'], [String(parc.filter(x => !x.p.paga && !x.c.cancelado).length), 'parcelas a receber', true]]} />);
     if (meses.length) add(14 + 62 + 8, <div key="gm"><h2>Comissões por mês</h2><Legenda /><GraficoMeses meses={meses} /><p className="rnota">Parcelas atrasadas aparecem no mês atual. As previsões futuras são estimadas pela data de vigência.</p></div>);
     if (ops.length) add(14 + ops.length * 9.5, <div key="go"><h2>Comissão líquida por operadora</h2><Barras itens={ops.map(o => ({ nome: o.nome, v: r2(o.v), sub: `${o.n} ${o.n === 1 ? 'cliente' : 'clientes'} · falta ${brl(r2(o.pend))}` }))} /></div>);

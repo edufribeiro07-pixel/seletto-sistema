@@ -23,11 +23,11 @@ function Admin() {
     <AvisoBanco erro={erro} />
     {!contratos.length && !erro && <div className="aviso" style={{ marginBottom: 16 }}>Ainda não há clientes no financeiro. Use "+ Novo cliente" ou, numa cotação fechada, "Cadastrar no financeiro".</div>}
     <div className="kpis">
-      <div><b>{brl(cx.saldo)}</b><span>saldo em conta{cfg.saldo?.data ? ` (${dataTxt(cfg.saldo.data)})` : ''} · <Link href="/admin/config">atualizar</Link></span></div>
+      <div><b>{brl(cx.saldo)}</b><span>saldo em conta{cx.entradas || cx.saidasDesp || cx.retPend ? ` (conferido ${brl(cx.saldoBase)}${cx.dataSaldo ? ` em ${dataTxt(cx.dataSaldo)}` : ''}${cx.entradas ? ` + ${brl(cx.entradas)} recebidos` : ''}${cx.saidasDesp ? ` − ${brl(cx.saidasDesp)} despesas` : ''}${cx.retPend ? ` − ${brl(cx.retPend)} retiradas` : ''})` : cx.dataSaldo ? ` (${dataTxt(cx.dataSaldo)})` : ''} · <Link href="/admin/config">atualizar</Link></span></div>
       <div><b>{brl(cx.recebidas)}</b><span>comissões já recebidas</span></div>
       <div><b>{brl(cx.aReceber)}</b><span>comissões a receber</span></div>
       <div><b>{brl(cx.aPagar)}</b><span>despesas a pagar</span></div>
-      <div><b style={{ color: cx.projetado < 0 ? 'var(--vermelho)' : undefined }}>{brl(cx.projetado)}</b><span>saldo projetado{cx.retPend ? ` (já descontadas ${brl(cx.retPend)} de retiradas)` : ''}</span></div>
+      <div><b style={{ color: cx.projetado < 0 ? 'var(--vermelho)' : undefined }}>{brl(cx.projetado)}</b><span>saldo projetado (saldo + a receber − a pagar)</span></div>
     </div>
     <div className="card" style={{ marginBottom: 16 }}><div className="entre" style={{ marginBottom: 6 }}><h2 style={{ margin: 0 }}>Resultado de {mesNome(res.mes)}</h2><Link href="/admin/retiradas" className="nota">retiradas ›</Link></div>
       <div className="totais"><span>Comissões recebidas: <b>{brl(res.recebido)}</b></span><span>Despesas pagas: <b>{brl(res.despesas)}</b></span><span>Lucro: <b>{brl(res.lucro)}</b></span><span>Retiradas dos sócios: <b>{brl(res.retiradas)}</b></span><span>Ficou na empresa: <b style={{ color: res.sobra < 0 ? 'var(--vermelho)' : undefined }}>{brl(res.sobra)}</b></span></div></div>
