@@ -164,3 +164,12 @@ test('numeroParaEnvio coloca o 9 nos celulares do Brasil', async () => {
   assert.equal(numeroParaEnvio('557133334444'), '557133334444'); // fixo fica igual
   assert.equal(numeroParaEnvio('15556413203'), '15556413203');
 });
+
+test('somarUso acumula tokens e calcula o custo', async () => {
+  const { somarUso } = await import('../lib/agente/agente.js');
+  let u = somarUso({}, { input_tokens: 1000, cache_creation_input_tokens: 10000, cache_read_input_tokens: 0, output_tokens: 200 });
+  u = somarUso(u, { input_tokens: 500, cache_creation_input_tokens: 0, cache_read_input_tokens: 10000, output_tokens: 100 });
+  assert.equal(u.chamadas, 2);
+  assert.equal(u.cache_lido, 10000);
+  assert.equal(u.custo_usd, 0.064); // 1500*4 + 10000*5 + 10000*0.2 + 300*20 = 64000 / 1e6
+});
