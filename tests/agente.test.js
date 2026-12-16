@@ -150,3 +150,9 @@ test('não passa para o Eduardo se falta dado e não houve último pedido', asyn
   assert.deepEqual(faltando(f, { nomeConhecido: true }), ['idades']);
   assert.deepEqual(faltando(atualizarFicha(FICHA_VAZIA, { cnpj: '11222333000181', vidas: 2, idades: [30, 31] }), { nomeConhecido: true }), []);
 });
+
+test('conta quantas vezes cada dado foi pedido', async () => {
+  const { vezesPerguntado } = await import('../lib/agente/agente.js');
+  assert.equal(vezesPerguntado(['vidas', 'idades', 'cnpj', 'idades'], 'idades'), 2);
+  assert.equal(vezesPerguntado([], 'nome'), 0);
+});
