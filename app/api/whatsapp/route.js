@@ -19,14 +19,19 @@ export function GET(req) {
 
 export async function POST(req) {
   const bruto = await req.text();
-  if (!assinaturaValida(bruto, req.headers.get('x-hub-signature-256'))) return new Response('assinatura inválida', { status: 401 });
+  if (!assinaturaValida(bruto, req.headers.get('x-hub-signature-256'))) {
+    console.warn('[sdr] webhook com assinatura inválida (confira WHATSAPP_APP_SECRET)');
+    return new Response('assinatura inválida', { status: 401 });
+  }
   let corpo;
   try { corpo = JSON.parse(bruto); } catch { return new Response('ok'); }
   if (process.env.SDR_LIGADO !== 'sim') return new Response('ok'); // chave geral: desligado = não responde ninguém
 
+  const eventos = lerWebhook(corpo);
+  console.log(`[sdr] webhook recebido: ${eventos.length} evento(s)`);
   const db = bancoServidor();
   const trabalhos = [];
-  for (const ev of lerWebhook(corpo)) {
+  for (const ev of eventos) {
     try {
       const t = await registrarEvento(db, ev);
       if (t) trabalhos.push(t);
