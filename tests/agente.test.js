@@ -134,3 +134,12 @@ test('depois de passar para o Eduardo a IA não responde mais', async () => {
     assert.deepEqual(r.mensagens, []);
   }
 });
+
+test('ficha de quem não tem CNPJ mostra formação e caminho', () => {
+  let f = atualizarFicha(FICHA_VAZIA, { sem_cnpj: true, formacao: 'enfermeira', vidas: 2, idades: [34, 36] });
+  assert.match(resumoFicha(f), /Formação\/profissão: enfermeira/);
+  assert.match(resumoFicha(f), /coletivo por adesão/);
+  f = atualizarFicha(FICHA_VAZIA, { sem_cnpj: true, sem_formacao: true });
+  assert.match(resumoFicha(f), /individual \(Hapvida\)/);
+  assert.doesNotMatch(resumoFicha(atualizarFicha(FICHA_VAZIA, { cnpj: '11222333000181' })), /Formação/);
+});
