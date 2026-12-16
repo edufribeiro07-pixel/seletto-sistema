@@ -45,6 +45,18 @@ npm test
 - `lib/ficha.js`: beneficiários, origem, implantação e aniversariantes.
 - `lib/frases.js`: frases da saudação do Painel e da Visão geral.
 
+## Agente SDR no WhatsApp (Selena)
+
+A Selena atende o WhatsApp da Seletto pela API oficial da Meta, coleta CNPJ, vidas, idades, plano atual e hospitais, e passa o lead para o Eduardo com um resumo no WhatsApp pessoal dele.
+
+- `lib/agente/prompt.js`: instruções da Selena (o que pode e o que nunca faz).
+- `lib/agente/agente.js`: conversa com o Claude e as ferramentas da ficha.
+- `lib/agente/ficha.js`, `cnpj.js`, `nome.js`, `horario.js`: ficha do lead, consulta de CNPJ, nome do perfil e horário comercial.
+- `app/api/whatsapp`: webhook da Meta. `app/api/sdr/lembretes`: rotina diária às 9h (de hora em hora no plano Pro da Vercel) (cashback depois de 24 horas, depois conclui).
+- `supabase/migracoes/006-agente-sdr.sql`: tabelas das conversas.
+- Para testar no terminal sem WhatsApp: `node scripts/simular-sdr.mjs` (precisa de `ANTHROPIC_API_KEY`).
+- Nada responde enquanto `SDR_LIGADO` não for `sim`.
+
 ## Níveis de acesso
 
 - **Administrador**: vê tudo, inclusive o financeiro.
