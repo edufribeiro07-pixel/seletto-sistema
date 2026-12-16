@@ -34,6 +34,6 @@ export async function GET(req) {
     }
     linhas.push('');
   }
-  linhas.push(`Status: ${conversa.status}`, resumoFicha(conversa.ficha, { perfil: conversa.perfil }), `Tempo total: ${((Date.now() - inicio) / 1000).toFixed(0)}s`);
+  linhas.push(`Status: ${conversa.status}`, resumoFicha(conversa.ficha, { perfil: conversa.perfil }), `Tempo total: ${((Date.now() - inicio) / 1000).toFixed(0)}s`, `Uso: ${JSON.stringify(conversa.uso ?? {})}`);
   return new Response(linhas.join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
