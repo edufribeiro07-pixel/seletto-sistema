@@ -143,3 +143,10 @@ test('ficha de quem não tem CNPJ mostra formação e caminho', () => {
   assert.match(resumoFicha(f), /individual \(Hapvida\)/);
   assert.doesNotMatch(resumoFicha(atualizarFicha(FICHA_VAZIA, { cnpj: '11222333000181' })), /Formação/);
 });
+
+test('não passa para o Eduardo se falta dado e não houve último pedido', async () => {
+  const { faltando } = await import('../lib/agente/ficha.js');
+  const f = atualizarFicha(FICHA_VAZIA, { sem_cnpj: true, formacao: 'estudante', vidas: 12 });
+  assert.deepEqual(faltando(f, { nomeConhecido: true }), ['idades']);
+  assert.deepEqual(faltando(atualizarFicha(FICHA_VAZIA, { cnpj: '11222333000181', vidas: 2, idades: [30, 31] }), { nomeConhecido: true }), []);
+});
