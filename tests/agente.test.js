@@ -156,3 +156,11 @@ test('conta quantas vezes cada dado foi pedido', async () => {
   assert.equal(vezesPerguntado(['vidas', 'idades', 'cnpj', 'idades'], 'idades'), 2);
   assert.equal(vezesPerguntado([], 'nome'), 0);
 });
+
+test('numeroParaEnvio coloca o 9 nos celulares do Brasil', async () => {
+  const { numeroParaEnvio } = await import('../lib/agente/whatsapp.js');
+  assert.equal(numeroParaEnvio('557182757876'), '5571982757876');
+  assert.equal(numeroParaEnvio('5571982757876'), '5571982757876');
+  assert.equal(numeroParaEnvio('557133334444'), '557133334444'); // fixo fica igual
+  assert.equal(numeroParaEnvio('15556413203'), '15556413203');
+});
