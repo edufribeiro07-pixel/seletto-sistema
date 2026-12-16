@@ -124,3 +124,13 @@ test('Agente: grava a ficha pelas ferramentas e passa para o Eduardo', async () 
 test('Agente: divide em no máximo 3 mensagens', () => {
   assert.deepEqual(dividirMensagens('a\n---\nb\n---\nc\n---\nd'), ['a', 'b', 'c']);
 });
+
+test('depois de passar para o Eduardo a IA não responde mais', async () => {
+  const { responder, novaConversa } = await import('../lib/agente/agente.js');
+  for (const status of ['passado', 'encerrado', 'humano']) {
+    const conversa = { ...novaConversa({ telefone: '1' }), status };
+    const client = { beta: { messages: { create: () => { throw new Error('não devia chamar o Claude'); } } } };
+    const r = await responder({ conversa, conteudoCliente: [{ type: 'text', text: 'oi' }], client });
+    assert.deepEqual(r.mensagens, []);
+  }
+});

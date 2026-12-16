@@ -13,7 +13,13 @@ export default function TesteSelena() {
   const [carregando, setCarregando] = useState(false);
   const [resumo, setResumo] = useState('');
   const fim = useRef(null);
+  const status = conversa?.status;
   useEffect(() => { fim.current?.scrollIntoView({ behavior: 'smooth' }); }, [itens, carregando]);
+
+  function inativar() {
+    setConversa((c) => c && { ...c, status: 'humano' });
+    setItens((x) => [...x, { de: 'info', t: 'IA inativada. A partir daqui só o Eduardo responde.' }]);
+  }
 
   function reiniciar() { setConversa(null); setItens([]); setResumo(''); setTexto(''); }
 
@@ -30,14 +36,14 @@ export default function TesteSelena() {
       if (!r.ok) throw new Error(d.erro || `Erro ${r.status}`);
       setConversa(d.conversa);
       setResumo(d.resumo);
-      setItens((x) => [...x, ...d.mensagens.map((m) => ({ de: 'selena', t: m })), ...d.avisos.map((a) => ({ de: 'aviso', t: a }))]);
+      const extra = d.mensagens.length === 0 && d.ferramentas.includes('ia_inativa') ? [{ de: 'info', t: 'A Selena não responde mais nesta conversa: o atendimento já está com o Eduardo.' }] : [];
+      setItens((x) => [...x, ...d.mensagens.map((m) => ({ de: 'selena', t: m })), ...d.avisos.map((a) => ({ de: 'aviso', t: a })), ...extra]);
     } catch (err) {
       setItens((x) => [...x, { de: 'erro', t: err.message }]);
     }
     setCarregando(false);
   }
 
-  const status = conversa?.status;
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#efeae2', fontFamily: 'system-ui, sans-serif' }}>
       <div style={{ background: verde, color: '#fff', padding: '12px 16px' }}>
@@ -49,12 +55,14 @@ export default function TesteSelena() {
           <input value={perfil} onChange={(e) => setPerfil(e.target.value)} disabled={!!conversa} style={{ padding: 4, width: 170 }} />
         </label>
         <label><input type="checkbox" checked={anuncio} onChange={(e) => setAnuncio(e.target.checked)} disabled={!!conversa} /> veio do anúncio</label>
-        <button onClick={reiniciar} style={{ marginLeft: 'auto', padding: '4px 10px' }}>Nova conversa</button>
+        <button onClick={inativar} disabled={!conversa || status === 'humano'} style={{ marginLeft: 'auto', padding: '4px 10px' }}>Inativar IA</button>
+        <button onClick={reiniciar} style={{ padding: '4px 10px' }}>Nova conversa</button>
       </div>
       <div style={{ flex: 1, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {itens.length === 0 && <div style={{ textAlign: 'center', color: '#555', fontSize: 13, marginTop: 20 }}>Escreva como se fosse um cliente. Ex.: “Olá! Vi o anúncio e gostaria de fazer uma cotação”.</div>}
         {itens.map((m, i) => {
           if (m.de === 'aviso') return <div key={i} style={{ background: '#fff3c4', border: '1px solid #e0c060', borderRadius: 8, padding: 8, fontSize: 13 }}><b>Aviso que iria pro Eduardo</b><br />{m.t}</div>;
+          if (m.de === 'info') return <div key={i} style={{ alignSelf: 'center', background: '#e1f3fb', borderRadius: 8, padding: '4px 10px', fontSize: 12, color: '#333' }}>{m.t}</div>;
           if (m.de === 'erro') return <div key={i} style={{ background: '#fdd', borderRadius: 8, padding: 8, fontSize: 13 }}>Erro: {m.t}</div>;
           const cli = m.de === 'cliente';
           return <div key={i} style={{ alignSelf: cli ? 'flex-end' : 'flex-start', background: cli ? '#d9fdd3' : '#fff', borderRadius: 8, padding: '6px 10px', maxWidth: '85%', whiteSpace: 'pre-wrap', fontSize: 15, boxShadow: '0 1px 1px rgba(0,0,0,.1)' }}>{m.t}</div>;
