@@ -63,11 +63,20 @@ test('Horário comercial da Bahia', () => {
 test('Lembretes: 1 cashback depois de 24h, depois conclui', () => {
   const base = { status: 'coletando', ultima_msg_cliente: '2026-12-10T10:00:00Z', ultima_msg_agente: '2026-12-10T10:01:00Z', ficha: { vidas: 2, idades: [30] }, perguntados: [] };
   assert.equal(proximoPasso(base, new Date('2026-12-10T20:00:00Z')), null);
-  assert.equal(proximoPasso(base, new Date('2026-12-11T11:00:00Z')), 'cashback');
-  const depois = { ...base, cashback_enviado_em: '2026-12-11T11:00:00Z' };
-  assert.equal(proximoPasso(depois, new Date('2026-12-11T20:00:00Z')), null);
-  assert.equal(proximoPasso(depois, new Date('2026-12-12T12:00:00Z')), 'concluir');
-  assert.equal(proximoPasso({ ...depois, ficha: {} }, new Date('2026-12-12T12:00:00Z')), 'encerrar');
+  // 1º follow-up com 1 dia, 2º com 3 dias, 3º com 7 dias da última mensagem da Selena
+  assert.equal(proximoPasso(base, new Date('2026-12-11T11:00:00Z')), 'followup');
+  const f1 = { ...base, followups: 1, ultimo_followup_em: '2026-12-11T11:00:00Z' };
+  assert.equal(proximoPasso(f1, new Date('2026-12-12T12:00:00Z')), null);
+  assert.equal(proximoPasso(f1, new Date('2026-12-13T10:00:00Z')), 'followup');
+  const f2 = { ...base, followups: 2, ultimo_followup_em: '2026-12-13T10:00:00Z' };
+  assert.equal(proximoPasso(f2, new Date('2026-12-15T10:00:00Z')), null);
+  assert.equal(proximoPasso(f2, new Date('2026-12-17T10:00:00Z')), 'followup');
+  const f3 = { ...base, followups: 3, ultimo_followup_em: '2026-12-17T10:00:00Z' };
+  assert.equal(proximoPasso(f3, new Date('2026-12-17T20:00:00Z')), null);
+  assert.equal(proximoPasso(f3, new Date('2026-12-18T10:00:00Z')), 'concluir');
+  assert.equal(proximoPasso({ ...f3, ficha: {} }, new Date('2026-12-18T10:00:00Z')), 'encerrar');
+  // conversas antigas, só com cashback_enviado_em, contam como 1 follow-up já enviado
+  assert.equal(proximoPasso({ ...base, cashback_enviado_em: '2026-12-11T11:00:00Z' }, new Date('2026-12-13T10:00:00Z')), 'followup');
   const resumo = { ...base, ficha: { cnpj: '1', vidas: 1, idades: [30] }, perguntados: ['confirmacao_resumo'] };
   assert.equal(proximoPasso(resumo, new Date('2026-12-10T11:30:00Z')), 'concluir');
   assert.equal(proximoPasso({ ...base, ultima_msg_cliente: '2026-12-10T10:05:00Z' }, new Date('2026-12-12T00:00:00Z')), null);
