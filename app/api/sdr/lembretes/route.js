@@ -1,4 +1,4 @@
-// Rodado de hora em hora pela Vercel (vercel.json). Manda o lembrete de cashback e conclui SDRs parados.
+// Rodado pela Vercel (vercel.json): 1 vez por dia, às 9h da Bahia, no plano gratuito. No plano Pro, trocar para "0 * * * *" (de hora em hora). Manda o lembrete de cashback e conclui SDRs parados.
 import { bancoServidor } from '@/lib/agente/db';
 import { rodarLembretes } from '@/lib/agente/lembretes';
 
