@@ -1,0 +1,5 @@
+-- Proasa (coletivo por adesão): ADV 300 (enfermaria) e ADV 400 (apartamento), mesma rede.
+insert into produtos (id,nome,operadora,abrangencia,apelidos,rede,diferencial,curto,cnpj_min_meses,conferir) values
+('proasa-adv300','Proasa ADV 300','Proasa','regional',array['ADV 300','ADV300']::text[],'["Hospital Agenor Paiva","Hospital da Bahia","Hospital Português","Hospital Santa Izabel","Hospital Santo Amaro"]'::jsonb,'Opção de custo-benefício em plano coletivo por adesão, com abrangência regional e acesso aos principais hospitais de Salvador, como Hospital da Bahia, Português e Santa Izabel.','custo-benefício com os principais hospitais de Salvador',0,false),
+('proasa-adv400','Proasa ADV 400','Proasa','regional',array['ADV 400','ADV400']::text[],'["Hospital Agenor Paiva","Hospital da Bahia","Hospital Português","Hospital Santa Izabel","Hospital Santo Amaro"]'::jsonb,'Opção de custo-benefício em plano coletivo por adesão, com abrangência regional e acesso aos principais hospitais de Salvador, como Hospital da Bahia, Português e Santa Izabel.','custo-benefício com os principais hospitais de Salvador',0,false)
+on conflict (id) do nothing;
