@@ -1,7 +1,7 @@
 'use client';
 // Formulário com o perfil do cliente: muda saudação, avisos e argumentos da mensagem
 export const TRAT = [['amigo', 'Meu amigo'], ['amiga', 'Minha amiga'], ['nome', 'Só pelo nome'], ['sr', 'Senhor'], ['sra', 'Senhora'], ['dr', 'Doutor'], ['dra', 'Doutora']];
-export const PLANOS = [['nao', 'Não informou'], ['nenhum', 'Não tem plano'], ['sulamerica', 'SulAmérica'], ['panserv', 'Panserv'], ['hapvida', 'Hapvida'], ['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['unimed', 'Unimed'], ['outro', 'Outro plano']];
+export const PLANOS = [['nao', 'Não informou'], ['nenhum', 'Não tem plano'], ['sulamerica', 'SulAmérica'], ['panserv', 'Panserv'], ['hapvida', 'Hapvida'], ['proasa', 'Proasa'], ['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['unimed', 'Unimed'], ['outro', 'Outro plano']];
 
 export default function Perfil({ perfil, set, hospitais = [] }) {
   const u = (k, v) => set({ ...perfil, [k]: v });

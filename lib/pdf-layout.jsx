@@ -1,6 +1,6 @@
 // Monta as páginas A4 do PDF da Seletto: estima a altura de cada bloco e distribui nas páginas.
 import { brl, faixaTxt, dataBR, lista } from './format.js';
-import { COPART_CURTO } from './opcoes.js';
+import { COPART_CURTO, redeUnica } from './opcoes.js';
 import { numeroTxt } from './dados.js';
 import { logoDe } from './operadoras.js';
 import { copartDe, carenciaDe, TABELAS_COPART, TABELAS_CARENCIA } from './coparticipacao.js';
@@ -82,7 +82,7 @@ export function montarPaginas(c, modo, { tabelaCopart = true, tabelaCarencia = f
     });
     if (new Set(os.map(o => o.acomodacao)).size > 1) add(18, <div className="alert" key="acom"><b>Enfermaria ou apartamento?</b> Enfermaria é a opção mais econômica, com acomodação coletiva em caso de internação. Apartamento oferece acomodação individual, com mais privacidade e conforto.</div>);
     // uma rede por produto (enfermaria e apartamento têm a mesma rede)
-    const porProduto = [...new Map(os.map(o => [o.nome, o])).values()];
+    const porProduto = redeUnica(os);
     addRede(add, porProduto, null, false);
     addCopart(add, os);
     if (tabelaCopart) addTabelasCopart(add, os);
