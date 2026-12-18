@@ -20,7 +20,7 @@ zoom (x, y de 0 a 1): esse ponto fica parado na tela e o resto cresce em volta d
 [0.5, 0.40] (padrão) aproxima mantendo o rosto onde está; [0.5, 1.0] ancora na base
 e sobe o rosto (bom quando a pessoa gravou com o rosto baixo no quadro).
 
-Saídas: o vídeo cortado, o plano usado (plano-usado.json) e a transcrição
+Saídas: o vídeo cortado (.mov quase sem perda + .mp4 para visualizar; use o .mov no finalizar.py), o plano usado (plano-usado.json) e a transcrição
 re-sincronizada com a nova linha do tempo (transcricao-cortada.json).
 
 Uso:
@@ -90,7 +90,7 @@ def render_segmento(args):
         # "foco" é a âncora: o ponto (fx, fy) da imagem fica parado na tela e o resto cresce em volta.
         x = f"{fx * (W - LARGURA):.1f}"
         y = f"{fy * (H - ALTURA):.1f}"
-        vf += f",scale={W}:{H}:flags=lanczos,crop={LARGURA}:{ALTURA}:{x}:{y}"
+        vf += f",scale={W}:{H}:flags=lanczos+accurate_rnd+full_chroma_int,crop={LARGURA}:{ALTURA}:{x}:{y}"
     dur = s["f"] - s["i"]
     vf += f",fps={FPS},format=yuv420p"
     saida = pasta / f"seg{n:04d}.mp4"
@@ -101,7 +101,7 @@ def render_segmento(args):
         cmd += ["-map", "0:a:0", "-af",
                 f"aresample=48000,afade=t=in:d={fade},afade=t=out:st={dur - fade:.3f}:d={fade}",
                 "-c:a", "pcm_s16le"]
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-t", f"{dur:.3f}", str(saida.with_suffix(".mov"))]
+    cmd += ["-c:v", "libx264", "-preset", "fast", "-crf", "8", "-t", f"{dur:.3f}", str(saida.with_suffix(".mov"))]
     rodar(cmd)
     return saida.with_suffix(".mov")
 
@@ -152,10 +152,15 @@ def main():
                                    [(n, s, a.video, filtro, td, info["tem_audio"]) for n, s in enumerate(segs)]))
         lista = td / "lista.txt"
         lista.write_text("".join(f"file '{p}'\n" for p in arquivos))
+        # junta sem recomprimir o vídeo (os trechos já saem em qualidade quase sem perda)
+        saida_mov = saida.with_suffix(".mov") if saida.suffix != ".mov" else saida
         cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lista),
-               "-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS)]
-        cmd += ["-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if info["tem_audio"] else ["-an"]
-        rodar(cmd + [str(saida)])
+               "-c", "copy", str(saida_mov)]
+        rodar(cmd)
+        if saida_mov != saida:
+            # cópia leve em .mp4 (só para visualizar); o finalizar.py usa o .mov
+            rodar(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(saida_mov), "-c:v", "copy",
+                   "-c:a", "aac", "-b:a", "320k", str(saida)])
 
     novas, total = remapear(tr.get("palavras", []), segs)
     salvar_json(saida.parent / "transcricao-cortada.json", {"palavras": novas})

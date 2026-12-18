@@ -51,10 +51,11 @@ def cadeia_video(a, duracao):
     f = [CORES_PRESET[a.cor]]
     if a.lut:
         f.append(f"lut3d=file='{esc_filtro(a.lut)}'")
-    if not a.sem_denoise:
-        f.append("hqdn3d=1.2:1.2:4:4")
-    f.append("unsharp=5:5:0.45:3:3:0")
-    f.append("vignette=angle=PI/6:mode=forward")
+    if a.denoise:
+        f.append("hqdn3d=1:1:3:3")
+    f.append("unsharp=5:5:0.6:5:5:0")
+    if a.vinheta:
+        f.append("vignette=angle=PI/7:mode=forward")
     if a.legendas:
         f.append(f"subtitles=filename='{esc_filtro(a.legendas)}':fontsdir='{esc_filtro(FONTES)}'")
     f.append(f"fps={FPS},format=yuv420p")
@@ -72,10 +73,10 @@ def montar_audio(a, dur_video, dur_total, pasta):
     entradas = ["-i", a.video]
     voz = "[0:a]aresample=48000,aformat=channel_layouts=stereo"
     if not a.sem_limpeza_voz:
-        voz += (",highpass=f=85,lowpass=f=15000,afftdn=nr=10:nf=-42:tn=1,"
-                "deesser=i=0.35,equalizer=f=220:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.5:g=2.5,"
-                "equalizer=f=9000:t=h:w=0.7:g=1.5,"
-                "acompressor=threshold=-21dB:ratio=3.2:attack=6:release=90:makeup=3dB,alimiter=limit=0.95")
+        # cadeia suave: limpar sem deixar a voz metálica ou "de rádio"
+        voz += (",adeclip,highpass=f=80,afftdn=nr=6:nf=-50,"
+                "equalizer=f=250:t=q:w=1.0:g=-2,equalizer=f=3200:t=q:w=1.2:g=2,deesser=i=0.25,"
+                "acompressor=threshold=-20dB:ratio=2.5:attack=10:release=120:makeup=2dB")
     voz += f",apad=whole_dur={dur_total:.3f}[voz]"
     grafo, mix = [voz], ["[voz]"]
     n = 1
@@ -124,10 +125,11 @@ def main():
     ap.add_argument("--efeitos")
     ap.add_argument("--cor", default="natural", choices=list(CORES_PRESET))
     ap.add_argument("--lut")
-    ap.add_argument("--sem-denoise", action="store_true")
+    ap.add_argument("--denoise", action="store_true", help="só para vídeo muito granulado (suaviza detalhes)")
+    ap.add_argument("--vinheta", action="store_true")
     ap.add_argument("--sem-limpeza-voz", action="store_true")
     ap.add_argument("--lufs", type=float, default=-14)
-    ap.add_argument("--crf", type=int, default=17)
+    ap.add_argument("--crf", type=int, default=15)
     a = ap.parse_args()
 
     info = sondar(a.video)
@@ -165,9 +167,9 @@ def main():
             cmd += ["-i", str(audio)]
         cmd += ["-filter_complex", grafo, "-map", saida_v]
         if audio:
-            cmd += ["-map", f"{1 if a.sem_cartela else 2}:a", "-c:a", "aac", "-b:a", "256k", "-ar", "48000"]
+            cmd += ["-map", f"{1 if a.sem_cartela else 2}:a", "-c:a", "aac", "-b:a", "320k", "-ar", "48000"]
         cmd += ["-c:v", "libx264", "-profile:v", "high", "-level", "4.2", "-preset", "slow", "-crf", str(a.crf),
-                "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", str(FPS * 2), "-color_primaries", "bt709",
+                "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", str(FPS * 2), "-tune", "film", "-maxrate", "25M", "-bufsize", "50M", "-color_primaries", "bt709",
                 "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart",
                 "-t", f"{total:.3f}", str(saida)]
         rodar(cmd)

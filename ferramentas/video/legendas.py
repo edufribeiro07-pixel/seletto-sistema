@@ -129,6 +129,75 @@ def eventos_legenda(palavras, destaques):
     return ev
 
 
+# ---------------------------------------------------------------------------
+# Estilo "viral" (padrão): palavra ativa em preto sobre pílula amarela, grupo entra
+# com pop + subida, palavras-chave em amarelo. Posições calculadas com as métricas
+# reais da fonte (PIL/FreeType), então a pílula encaixa certinho na palavra.
+AMARELO = "#ffd84d"
+FONTE_VIRAL = "Inter Black"
+ARQ_VIRAL = "Inter-Black.otf"
+EM_POR_TAMANHO = 2048 / 2478  # em = tamanho ASS * (unitsPerEm / (winAscent + winDescent)) no Inter
+
+
+def _medidor(tam):
+    from PIL import ImageFont
+    from comum import FONTES
+    return ImageFont.truetype(str(FONTES / ARQ_VIRAL), max(1, round(tam * EM_POR_TAMANHO)))
+
+
+def _pilula(w, h, r):
+    r = min(r, h / 2, w / 2)
+    k = r * 0.45
+    return (f"m {r:.1f} 0 l {w - r:.1f} 0 b {w - k:.1f} 0 {w:.1f} {k:.1f} {w:.1f} {r:.1f} "
+            f"l {w:.1f} {h - r:.1f} b {w:.1f} {h - k:.1f} {w - k:.1f} {h:.1f} {w - r:.1f} {h:.1f} "
+            f"l {r:.1f} {h:.1f} b {k:.1f} {h:.1f} 0 {h - k:.1f} 0 {h - r:.1f} "
+            f"l 0 {r:.1f} b 0 {k:.1f} {k:.1f} 0 {r:.1f} 0")
+
+
+def eventos_viral(palavras, destaques, y_centro, tam=86, caixa_alta=False):
+    ev = []
+    amarelo, preto, branco = hex_ass(AMARELO), hex_ass("#000000"), hex_ass("#ffffff")
+    grupos = agrupar(palavras, max_pal=3, max_chars=17)
+    for gi, g in enumerate(grupos):
+        textos = [re.sub(r"[,;:]$", "", w["p"]) for w in g]
+        if caixa_alta:
+            textos = [x.upper() for x in textos]
+        T = tam if len(" ".join(textos)) <= 14 else int(tam * 0.86)
+        f = _medidor(T)
+        esp = f.getlength(" ")
+        larg = [f.getlength(x) for x in textos]
+        total = sum(larg) + esp * (len(textos) - 1)
+        x = 540 - total / 2
+        xs = []
+        for L in larg:
+            xs.append(x)
+            x += L + esp
+        ini = g[0]["i"]
+        prox = grupos[gi + 1][0]["i"] if gi + 1 < len(grupos) else g[-1]["f"] + 0.5
+        fim = prox if prox - g[-1]["f"] < 0.6 else g[-1]["f"] + 0.3
+        topo = y_centro - T / 2
+        for n, (txt, x0, L) in enumerate(zip(textos, xs, larg)):
+            cx = x0 + L / 2
+            cor = amarelo if chave(g[n]["p"]) in destaques else branco
+            base = (f"{{\\an5\\move({cx:.1f},{y_centro + 16:.1f},{cx:.1f},{y_centro:.1f},0,120)\\fad(50,0)"
+                    f"\\fscx86\\fscy86\\t(0,120,\\fscx100\\fscy100)\\fn{FONTE_VIRAL}\\fs{T}\\c{cor}"
+                    f"\\3c{preto}\\bord{max(6, T // 9)}\\shad3\\4a&H80&}}{esc(txt)}")
+            ev.append(f"Dialogue: 1,{t(ini)},{t(fim)},Legenda,,0,0,0,,{base}")
+            a = max(ini, g[n]["i"] - 0.02)
+            b = (g[n + 1]["i"] - 0.02) if n + 1 < len(g) else fim
+            if b - a < 0.04:
+                continue
+            pad, h = T * 0.16, T * 0.86
+            px, py = x0 - pad, topo + T * 0.10
+            ev.append(f"Dialogue: 2,{t(a)},{t(b)},Legenda,,0,0,0,,{{\\an7\\pos({px:.1f},{py:.1f})\\bord0\\shad0"
+                      f"\\c{amarelo}\\org({cx:.1f},{y_centro:.1f})\\fscx92\\fscy92\\t(0,70,\\fscx100\\fscy100)\\p1}}"
+                      f"{_pilula(L + 2 * pad, h, T * 0.22)}{{\\p0}}")
+            ev.append(f"Dialogue: 3,{t(a)},{t(b)},Legenda,,0,0,0,,{{\\an5\\pos({cx:.1f},{y_centro:.1f})\\fn{FONTE_VIRAL}"
+                      f"\\fs{T}\\c{preto}\\bord0\\shad0\\org({cx:.1f},{y_centro:.1f})\\fscx92\\fscy92"
+                      f"\\t(0,70,\\fscx100\\fscy100)}}{esc(txt)}")
+    return ev
+
+
 def eventos_textos(textos):
     ev = []
     for x in textos:
@@ -162,6 +231,9 @@ def main():
     ap.add_argument("--destaques", default="")
     ap.add_argument("--correcoes")
     ap.add_argument("--sem-legenda", action="store_true")
+    ap.add_argument("--estilo-legenda", default="viral", choices=["viral", "classico"],
+                    help="viral: pílula amarela na palavra falada (padrão); classico: Anton caixa alta com ciano")
+    ap.add_argument("--caixa-alta", action="store_true", help="legenda viral em CAIXA ALTA")
     ap.add_argument("--y-legenda", type=int, default=1240,
                     help="altura do centro da legenda; desça (até ~1440) se a boca/queixo estiver nessa linha")
     ap.add_argument("--y-nota", type=int, default=980,
@@ -184,7 +256,12 @@ def main():
     global POS_LEGENDA, POS_NOTA
     POS_LEGENDA = (540, a.y_legenda)
     POS_NOTA = (540, a.y_nota)
-    ev = [] if a.sem_legenda else eventos_legenda(palavras, destaques)
+    if a.sem_legenda:
+        ev = []
+    elif a.estilo_legenda == "viral":
+        ev = eventos_viral(palavras, destaques, a.y_legenda, caixa_alta=a.caixa_alta)
+    else:
+        ev = eventos_legenda(palavras, destaques)
     if a.textos:
         ev += eventos_textos(ler_json(a.textos))
     pathlib.Path(a.saida).write_text(CABECALHO + "\n".join(ev) + "\n", encoding="utf-8")
