@@ -1,0 +1,27 @@
+{
+ "camera": "camera.mov",
+ "palavras": "../legenda-palavras.json",
+ "duracao": 46.2,
+ "cam_topo_fonte": 560,
+ "destaques": ["vendas","melhorou","Seletto","especializada","desperdiçava","leads","Lead.IA","upgrade","suporte","SDR","fantástico","rápido","gratidão","séria","continuar"],
+ "cenas": [
+  {"tipo":"cheia","i":0,"f":4.35,"kicker_titulo":"depoimento real","titulo":"Vendas *melhoraram*"},
+  {"tipo":"painel","i":4.4,"f":7.75,"tema":"noite","painel":{"tipo":"perfil","kicker":"quem fala","nome":"Eduardo Ribeiro","t_nome":4.86,"papel":"Sócio da *Seletto Seguros*","t_papel":6.5,"linha":""}},
+  {"tipo":"painel","i":7.8,"f":11.05,"tema":"clinico","painel":{"tipo":"titulo","kicker":"a Seletto","texto":"Corretora *especializada* em plano de saúde","ritmo":0.28}},
+  {"tipo":"painel","i":11.1,"f":20.15,"tema":"noite","painel":{"tipo":"chat","kicker":"antes · ilustrativo","sigla":"IA","nome":"IA da agência antiga","status":"online",
+    "bolhas":[{"de":"ela","texto":"Oi! Quero cotar um plano de saúde","t":12.3},
+              {"de":"eu","texto":"Não entendi sua mensagem.","erro":true,"t":16.4},
+              {"de":"ela","texto":"Alô? Tem alguém aí?","t":17.98},
+              {"de":"eu","texto":"Lead desperdiçado","erro":true,"t":18.66}]}},
+  {"tipo":"painel","i":20.2,"f":25.15,"tema":"noite","painel":{"tipo":"fluxo","kicker":"a virada",
+    "nos":[{"rot":"Seletto","logo":true,"t":20.4},{"rot":"*Lead.IA*","sigla":"IA","t":21.14}],
+    "rodape":"Parceria com *Ian Duarte* e *Alexandre*","t_rodape":23.8}},
+  {"tipo":"atras","i":25.2,"f":27.45,"palavra":"UPGRADE"},
+  {"tipo":"painel","i":27.5,"f":31.45,"tema":"clinico","painel":{"tipo":"lista","kicker":"o que mudou","titulo":"Com a Lead.IA:",
+    "itens":[{"texto":"Suporte *completo*","t":28.3},{"texto":"SDR *fantástico*","t":30.08}]}},
+  {"tipo":"painel","i":31.5,"f":36.65,"tema":"clinico","painel":{"tipo":"linha_tempo","kicker":"deu problema?","titulo":"Resolvido *rápido*",
+    "marcos":[{"val":"Problema","rot":"operacional","t":32.1},{"val":"Time","rot":"chega junto","t":33.58},{"val":"*Pronto*","rot":"melhoria feita","t":35.18}]}},
+  {"tipo":"cheia","i":36.7,"f":38.55,"kicker_titulo":"Alexandre e Ian","titulo":"Eterna *gratidão*"},
+  {"tipo":"painel","i":38.6,"f":46.2,"tema":"noite","painel":{"tipo":"titulo","kicker":"em resumo","texto":"Empresa *séria.* Parceria que *continua.*","ritmo":0.42}}
+ ]
+}
