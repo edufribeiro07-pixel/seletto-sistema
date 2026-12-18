@@ -259,6 +259,11 @@ def recortar(cfg, base, saida, gerar_novo=True):
         seg = saida / "assets" / f"seg-atras{k}.mp4"
         out = saida / "assets" / f"recorte-atras{k}.webm"
         i0, f0 = float(c["i"]) - .1, float(c["f"]) + .1
+        # o recorte só vale para a mesma câmera e o mesmo trecho; senão fica fora de sincronia
+        carimbo = saida / "assets" / f"recorte-atras{k}.txt"
+        chave_rec = f"{cam.stat().st_mtime_ns}:{i0:.3f}:{f0:.3f}"
+        if out.exists() and gerar_novo and (not carimbo.exists() or carimbo.read_text() != chave_rec):
+            out.unlink()
         if out.exists() or not gerar_novo:
             if out.exists():
                 c["recorte"] = str(out.relative_to(saida))
@@ -269,6 +274,7 @@ def recortar(cfg, base, saida, gerar_novo=True):
         subprocess.run(["npx", "hyperframes", "remove-background", str(seg), "-o", str(out), "--quality", "best"],
                        check=True, cwd=cfg.get("_npm_dir", "/tmp/hf"))
         seg.unlink()
+        carimbo.write_text(chave_rec)
         c["recorte"] = str(out.relative_to(saida))
         c["_recorte_i"] = max(0, i0)
 

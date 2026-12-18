@@ -59,7 +59,7 @@ def main():
     if a.musica:
         entradas += ["-stream_loop", "-1", "-i", a.musica]
         grafo.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{total:.3f},volume={a.musica_db}dB,"
-                     f"afade=t=in:d=.8,afade=t=out:st={total - 1.5:.3f}:d=1.5[mus]")
+                     f"afade=t=in:d=0.8,afade=t=out:st={total - 1.5:.3f}:d=1.5[mus]")
         grafo.append("[voz]asplit=2[voz1][vsc]")
         grafo.append("[mus][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=450[musd]")
         mix = ["[voz1]", "[musd]"]
