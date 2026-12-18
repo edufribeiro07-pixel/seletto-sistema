@@ -43,7 +43,7 @@ COR_CAM = ("colorbalance=rs=-.04:gs=-.01:bs=.05:rm=-.05:bm=.04,"
 PAINEL_ALT = 990                 # altura útil do painel de cima
 CARTAO = dict(left=28, top=1010, width=1024, height=880, radius=44)
 Y_LEG_PAINEL = 1080              # legenda logo abaixo da junção painel/cartão
-Y_LEG_CHEIA = 1390               # legenda na tela cheia (peito)
+Y_LEG_CHEIA = 1195               # tela cheia: borda de baixo do Reels é y=1248 (65%); ajuste por "y_leg_cheia"
 
 
 def e(s):
@@ -304,22 +304,21 @@ def gerar(cfg, saida, base, fazer_recortes=False):
     destaques = {chave(x) for x in cfg.get("destaques", [])}
     cenas = sorted(cfg["cenas"], key=lambda c: float(c["i"]))
     sfx = []
-    js = ["const tl = gsap.timeline({paused:true});"]
+    js = ["gsap.config({nullTargetWarn:false});", "const tl = gsap.timeline({paused:true});", "tl.set('#cambreath', {scale:1}, 0);"]
 
     # ---- câmera: tela cheia x cartão
     s = float(cfg.get("cam_escala", .95))
     topo = float(cfg.get("cam_topo_fonte", 560))
-    cx = (CARTAO["width"] - 1080 * s) / 2
-    CHEIA = "{left:0, top:0, width:1080, height:1920, borderRadius:0}"
-    CART_ = "{left:%d, top:%d, width:%d, height:%d, borderRadius:%d}" % (
-        CARTAO["left"], CARTAO["top"], CARTAO["width"], CARTAO["height"], CARTAO["radius"])
+    # só clip-path + transform (nada de left/top/width/height: isso trava no render quadro a quadro)
+    L, T, W, H, R = CARTAO["left"], CARTAO["top"], CARTAO["width"], CARTAO["height"], CARTAO["radius"]
+    CHEIA = '{clipPath:"inset(0px 0px 0px 0px round 0px)"}'
+    CART_ = '{clipPath:"inset(%dpx %dpx %dpx %dpx round %dpx)"}' % (T, L, 1920 - T - H, 1080 - L - W, R)
     IN_CHEIA = "{x:0, y:0, scale:1}"
-    IN_CART = "{x:%.1f, y:%.1f, scale:%.3f}" % (cx, -topo * s, s)
-
+    IN_CART = "{x:%.1f, y:%.1f, scale:%.3f}" % ((1080 - 1080 * s) / 2, T - topo * s, s)
     def modo(c):
         return "painel" if c.get("painel") else c["tipo"]
 
-    js.append(f'tl.set("#camcard", {CHEIA}, 0); tl.set("#caminner", {IN_CHEIA}, 0);')
+    js.append(f'tl.set("#camcard", {CHEIA}, 0); tl.set("#caminner", {IN_CHEIA}, 0); tl.set("#camsombra", {{opacity:0}}, 0);')
     paineis, temas_bg = [], set()
     ant = None
     for k, c in enumerate(cenas):
@@ -327,15 +326,16 @@ def gerar(cfg, saida, base, fazer_recortes=False):
         m = modo(c)
         if m == "painel":
             if ant != "painel":
-                js.append(f'tl.to("#camcard", {{...{CART_}, duration:.6, ease:"expo.inOut"}}, {i0 - .3:.3f});')
-                js.append(f'tl.to("#caminner", {{...{IN_CART}, duration:.6, ease:"expo.inOut"}}, {i0 - .3:.3f});')
+                js.append(f'tl.to("#camcard", {{...{CART_}, duration:.7, ease:"power2.inOut"}}, {i0 - .4:.3f});')
+                js.append(f'tl.to("#caminner", {{...{IN_CART}, duration:.7, ease:"power2.inOut"}}, {i0 - .4:.3f});')
+                js.append(f'tl.to("#camsombra", {{opacity:1, duration:.4}}, {i0 - .1:.3f});')
                 js.append(f'tl.to("#painelwrap", {{opacity:1, duration:.35}}, {i0 - .3:.3f});')
                 sfx.append({"t": i0 - .3, "tipo": "whoosh", "db": -13})
             tema = c.get("tema", cfg.get("tema", "noite"))
             temas_bg.add(tema)
             js.append(f'tl.to(".bg", {{opacity:0, duration:.5}}, {i0 - .3:.3f}); tl.to("#bg-{tema}", {{opacity:1, duration:.5}}, {i0 - .3:.3f});')
             pid = f"p{k}"
-            paineis.append(f'<div class="painel tema-{tema} t-{c["painel"]["tipo"]}" id="{pid}">{painel_html(c["painel"], pid)}</div>')
+            paineis.append(f'<div class="painel tema-{tema} t-{c["painel"]["tipo"]}" id="{pid}"><div class="pin">{painel_html(c["painel"], pid)}</div></div>')
             js.append(f'tl.fromTo("#{pid}", {{opacity:0, y:50, filter:"blur(12px)"}}, {{opacity:1, y:0, filter:"blur(0px)", duration:.55, ease:"expo.out"}}, {i0 - .15:.3f});')
             js.append(f'tl.fromTo("#{pid} .kicker", {{opacity:0, x:-30}}, {{opacity:1, x:0, duration:.5, ease:"power3.out"}}, {i0 - .1:.3f});')
             js += painel_js(c["painel"], pid, i0, sfx)
@@ -346,12 +346,14 @@ def gerar(cfg, saida, base, fazer_recortes=False):
                 js.append(f'tl.to("#{pid}", {{opacity:0, duration:.25}}, {f0 - .1:.3f});')
         else:
             if ant == "painel":
-                js.append(f'tl.to("#camcard", {{...{CHEIA}, duration:.55, ease:"expo.inOut"}}, {i0 - .25:.3f});')
-                js.append(f'tl.to("#caminner", {{...{IN_CHEIA}, duration:.55, ease:"expo.inOut"}}, {i0 - .25:.3f});')
+                js.append(f'tl.to("#camcard", {{...{CHEIA}, duration:.65, ease:"power2.inOut"}}, {i0 - .35:.3f});')
+                js.append(f'tl.to("#caminner", {{...{IN_CHEIA}, duration:.65, ease:"power2.inOut"}}, {i0 - .35:.3f});')
+                js.append(f'tl.to("#camsombra", {{opacity:0, duration:.2}}, {i0 - .25:.3f});')
                 js.append(f'tl.to("#painelwrap", {{opacity:0, duration:.3}}, {i0 - .1:.3f});')
                 sfx.append({"t": i0 - .25, "tipo": "whoosh", "db": -14})
             # zoom lento de respiração na tela cheia (empurra 6%)
-            js.append(f'tl.fromTo("#caminner", {{scale:1, x:0, y:0}}, {{scale:1.06, x:-32, y:-70, duration:{f0 - i0:.3f}, ease:"none"}}, {i0:.3f});')
+            js.append(f'tl.fromTo("#cambreath", {{scale:1}}, {{scale:1.06, duration:{(f0 - .32) - max(0, i0 - .25):.3f}, ease:"sine.inOut", immediateRender:false}}, {max(0, i0 - .25):.3f});')
+            js.append(f'tl.to("#cambreath", {{scale:1, duration:.55, ease:"expo.inOut"}}, {f0 - .3:.3f});')
         ant = m
     js.append('tl.set("#painelwrap", {opacity:0}, 0);')
 
@@ -378,14 +380,15 @@ def gerar(cfg, saida, base, fazer_recortes=False):
                 dur_r = f0 - ri + .1
                 extras.append(f'<div class="recwrap" id="rw{k}"><div class="recin"><video id="rc{k}" class="clip recorte" data-start="{ri:.3f}" data-duration="{dur_r:.3f}" '
                               f'src="{e(c["recorte"])}" muted playsinline></video></div></div>')
-                js.append(f'tl.fromTo("#rw{k} .recin", {{scale:1, x:0, y:0}}, {{scale:1.06, x:-32, y:-70, duration:{f0 - i0:.3f}, ease:"none"}}, {i0:.3f});')
+                js.append(f'tl.fromTo("#rw{k} .recin", {{scale:1}}, {{scale:1.06, duration:{(f0 - .32) - max(0, i0 - .25):.3f}, ease:"sine.inOut", immediateRender:false}}, {max(0, i0 - .25):.3f});')
+                js.append(f'tl.to("#rw{k} .recin", {{scale:1, duration:.55, ease:"expo.inOut"}}, {f0 - .3:.3f});')
 
     # ---- legendas: grupos de até 3 palavras, acumulando
     def y_leg(t):
         for c in cenas:
             if float(c["i"]) - .05 <= t < float(c["f"]):
-                return Y_LEG_PAINEL if modo(c) == "painel" else Y_LEG_CHEIA
-        return Y_LEG_CHEIA
+                return Y_LEG_PAINEL if modo(c) == "painel" else cfg.get("y_leg_cheia", Y_LEG_CHEIA)
+        return cfg.get("y_leg_cheia", Y_LEG_CHEIA)
     leg = []
     for g, idx in enumerate(grupos_legenda(palavras)):
         a = float(palavras[idx[0]]["i"])
@@ -447,8 +450,9 @@ html,body{{width:1080px;height:1920px;overflow:hidden;background:{FUNDO}}}
 #bg-clinico:after{{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(27,34,167,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(27,34,167,.05) 1px,transparent 1px);
   background-size:60px 60px;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 45%,transparent 70%)}}
 #painelwrap{{position:absolute;left:0;top:0;width:1080px;height:{PAINEL_ALT}px;z-index:3}}
-.painel{{position:absolute;left:70px;right:70px;top:250px;height:{PAINEL_ALT - 270}px;display:flex;flex-direction:column;justify-content:center;opacity:0;
-  --tx:#fff;--sub:rgba(255,255,255,.62);--ac:{CIANO};--card:rgba(255,255,255,.06);--borda:rgba(255,255,255,.12);color:var(--tx);perspective:900px}}
+.painel{{position:absolute;left:80px;right:80px;top:285px;height:{PAINEL_ALT - 300}px;display:flex;flex-direction:column;justify-content:center;opacity:0;
+  --tx:#fff;--sub:rgba(255,255,255,.62);--ac:{CIANO};--card:rgba(255,255,255,.06);--borda:rgba(255,255,255,.12);color:var(--tx);perspective:900px;overflow:hidden}}
+.pin{{width:100%;transform-origin:50% 50%}}
 .tema-clinico{{--tx:{TINTA};--sub:rgba(11,15,58,.55);--ac:{AZUL};--card:#fff;--borda:rgba(11,15,58,.08)}}
 .kicker{{font-size:28px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ac);margin-bottom:28px;display:flex;align-items:center;gap:14px}}
 .kicker:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:0 0 18px var(--ac)}}
@@ -475,7 +479,7 @@ em{{font-style:normal;color:var(--ac)}}
 .chatcab .av{{width:84px;height:84px;border-radius:50%;background:#2a2f55;display:grid;place-items:center;font-weight:900;font-size:30px}}
 .chatcab span{{display:block;font-size:28px;color:var(--sub)}}
 .bolhas{{display:flex;flex-direction:column;gap:24px}}
-.bolha{{max-width:84%;font-size:46px;line-height:1.25;padding:26px 36px;border-radius:32px;position:relative;opacity:0}}
+.bolha{{max-width:84%;font-size:42px;line-height:1.22;padding:22px 32px;border-radius:32px;position:relative;opacity:0}}
 .bolha.ela{{align-self:flex-start;background:rgba(255,255,255,.1);border-bottom-left-radius:8px}}
 .bolha.eu{{align-self:flex-end;background:{NAVY};border-bottom-right-radius:8px}}
 .bolha.erro{{background:#3a1020;box-shadow:inset 0 0 0 2px #ff5a6a}}
@@ -525,11 +529,14 @@ em{{font-style:normal;color:var(--ac)}}
 .foto{{position:relative;height:{PAINEL_ALT - 300}px;border-radius:40px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1.5px var(--borda)}}
 .foto img{{width:100%;height:100%;object-fit:cover}}
 .fotoleg{{position:absolute;left:28px;bottom:28px;background:rgba(5,7,26,.75);backdrop-filter:blur(8px);border-radius:999px;padding:14px 28px;font-size:30px;font-weight:700;color:#fff}}
-#camcard{{position:absolute;overflow:hidden;z-index:2;box-shadow:0 40px 90px -20px rgba(0,0,0,.85),0 0 0 1.5px rgba(255,255,255,.14);background:#000}}
+#camcard{{position:absolute;inset:0;overflow:hidden;z-index:2}}
+#camsombra{{position:absolute;left:{CARTAO["left"]}px;top:{CARTAO["top"]}px;width:{CARTAO["width"]}px;height:{CARTAO["height"]}px;border-radius:{CARTAO["radius"]}px;z-index:1;
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.85),0 0 0 2px rgba(255,255,255,.14);background:#000;opacity:0}}
+#cambreath{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px}}
 #caminner{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}}
 #cam{{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}}
 .recwrap{{position:absolute;inset:0;z-index:5;pointer-events:none}}
-.recin{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}}
+.recin{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px}}
 .recorte{{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}}
 .atras{{position:absolute;left:-40px;right:-40px;top:400px;text-align:center;z-index:4;opacity:0;white-space:nowrap}}
 .atras span{{font-weight:900;font-size:270px;letter-spacing:-.065em;line-height:1;
@@ -545,7 +552,7 @@ em{{font-style:normal;color:var(--ac)}}
   text-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 26px rgba(0,0,0,.7)}}
 .lw{{display:inline-block;opacity:0}}
 .lw.kw{{color:{CIANO};text-shadow:0 0 24px rgba(79,227,240,.55),0 6px 26px rgba(0,0,0,.7)}}
-#cartela{{position:absolute;inset:0;z-index:20;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+#cartela{{position:absolute;inset:0;z-index:20;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-bottom:280px;
   background:radial-gradient(900px 700px at 50% 28%,rgba(79,227,240,.18),transparent 60%),radial-gradient(900px 900px at 0% 100%,rgba(27,34,167,.5),transparent 60%),{FUNDO}}}
 #cartela .tile{{width:200px;height:200px;border-radius:56px}}
 #cartela .tile img{{width:150px;height:150px}}
@@ -567,9 +574,10 @@ MODELO = """<!doctype html>
   <div id="painelwrap">
 {paineis}
   </div>
-  <div id="camcard"><div id="caminner">
+  <div id="camsombra"></div>
+  <div id="camcard"><div id="caminner" data-layout-allow-overflow><div id="cambreath">
     <video id="cam" class="clip" data-start="0" data-duration="{D}" src="assets/{cam}" muted playsinline></video>
-  </div></div>
+  </div></div></div>
 {extras}
   <div id="legendas">
 {legendas}
@@ -583,6 +591,10 @@ MODELO = """<!doctype html>
   </div>
 </div>
 <script>
+// GARANTIA de layout: se um painel não couber na área dele, encolhe o conteúdo (nunca invade o cartão do rosto)
+document.querySelectorAll(".painel").forEach(function(p){{var i=p.firstElementChild;
+  var r=Math.min(1,(p.clientHeight-8)/i.scrollHeight,(p.clientWidth)/i.scrollWidth);
+  if(r<1){{p.style.justifyContent="flex-start";i.style.transformOrigin="50% 0";i.style.transform="scale("+r.toFixed(3)+")";}}}});
 {js}
 </script>
 </body></html>"""

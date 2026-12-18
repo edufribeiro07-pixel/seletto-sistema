@@ -31,3 +31,13 @@ Pré-requisitos: `npm i hyperframes gsap` numa pasta de trabalho (padrão `/tmp/
 - REGRA do Edu: vídeo o mais dinâmico possível e SEMPRE com música de fundo (trilha instrumental gerada na
   ElevenLabs ou enviada por ele) via `montar.py --musica trilha.mp3 --musica-db -22`, abaixando sob a voz.
 - Qualidade: peça o arquivo original em 4K (Google Drive ou app Arquivos); upload pela galeria chega 720p.
+
+## Checklist obrigatório antes de enviar ao Edu (ele exige vídeo 100% fluido)
+1. Antes de editar: mandar ao Edu UMA lista com as dúvidas de transcrição (nomes, termos, grafias) e esperar a resposta.
+2. `npx hyperframes check --safe-zone reels` com ZERO `outside_safe_zone`, `container_overflow` (fora o #caminner) e `overlapping_gsap_tweens`.
+   Área segura do Reels: y 269–1248, x 65–1015. Painel nunca passa de y=990; cartão do rosto começa em 1010.
+3. `python3 motion/fluidez.py final.mp4 --ignorar-depois <início da cartela>`: zero TRAVAS; cada SALTO tem que cair num corte previsto.
+4. Olhar quadro a quadro (8 quadros em ~0,5 s) TODA transição cheia↔painel e a entrada de cada painel.
+5. `checar.py` aprovado (loudness, resolução, etc.). Só então enviar.
+- Transições de câmera: só clip-path + transform, curva power2.inOut ~0,7 s (expo parece "pulo").
+- Vídeo de conversão: gancho com dor/promessa nos 3 s, prova, CTA forte (Diagnóstico Seletto/WhatsApp) e cartela.
