@@ -4,3 +4,6 @@ node_modules
 .env
 public/pdf.worker.min.mjs
 .vercel
+ferramentas/video/trabalho/
+ferramentas/video/marca/sfx/
+__pycache__/
