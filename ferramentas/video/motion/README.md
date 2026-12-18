@@ -28,3 +28,6 @@ Pré-requisitos: `npm i hyperframes gsap` numa pasta de trabalho (padrão `/tmp/
 - Um painel novo a cada 2–5 s; cada elemento entra na palavra exata.
 - Nada de preço, carência ou regra inventada: só o que o Edu falou ou o que tem fonte. Ilustrações fictícias levam "ilustrativo".
 - Imagens/vídeos de IA (ElevenLabs) gastam créditos do Edu: estimar e pedir OK antes.
+- REGRA do Edu: vídeo o mais dinâmico possível e SEMPRE com música de fundo (trilha instrumental gerada na
+  ElevenLabs ou enviada por ele) via `montar.py --musica trilha.mp3 --musica-db -22`, abaixando sob a voz.
+- Qualidade: peça o arquivo original em 4K (Google Drive ou app Arquivos); upload pela galeria chega 720p.
