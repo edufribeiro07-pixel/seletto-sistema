@@ -41,3 +41,11 @@ Pré-requisitos: `npm i hyperframes gsap` numa pasta de trabalho (padrão `/tmp/
 5. `checar.py` aprovado (loudness, resolução, etc.). Só então enviar.
 - Transições de câmera: só clip-path + transform, curva power2.inOut ~0,7 s (expo parece "pulo").
 - Vídeo de conversão: gancho com dor/promessa nos 3 s, prova, CTA forte (Diagnóstico Seletto/WhatsApp) e cartela.
+
+## Vários takes e originais 4K HDR (iPhone)
+- Originais vêm do Drive (o app comprime para 720p). iPhone grava HEVC 10-bit HLG: converta para SDR antes, com
+  `zscale=w=1080:h=1920:filter=lanczos,zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,fps=30`
+  (hable foi o mais fiel à conversão da Apple).
+- `juntar.py plano.json --saida motion/` monta a câmera a partir de trechos de vários takes (`trechos`: arquivo, transcrição, i, f),
+  corta pausas longas, aperta silêncios e gera `camera.mov` + `palavras.json`. Os tempos do original e do arquivo comprimido batem.
+- Zoom em cena cheia: `cam_cheia` (global) ou `zoom` (por cena) com `escala, cx, cy, alvo_y`.

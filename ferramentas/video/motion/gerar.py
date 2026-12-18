@@ -102,7 +102,7 @@ def painel_html(c, pid):
             if i < len(c["nos"]) - 1:
                 nos.append(f'<svg class="seta" viewBox="0 0 120 20"><path id="{pid}s{i}" d="M4 10 H108 M100 3 L110 10 L100 17"/></svg>')
         rod = f'<div class="linha" id="{pid}r">{marcar(c["rodape"])}</div>' if c.get("rodape") else ""
-        return f'{k}<div class="fluxo">{"".join(nos)}</div>{rod}'
+        return f'{k}<div class="fluxo n{len(c["nos"])}">{"".join(nos)}</div>{rod}'
     if t == "lista":
         it = "".join(f'<div class="item" id="{pid}i{i}"><span class="ck">✓</span><span>{marcar(x["texto"])}</span></div>'
                      for i, x in enumerate(c["itens"]))
@@ -314,11 +314,22 @@ def gerar(cfg, saida, base, fazer_recortes=False):
     CHEIA = '{clipPath:"inset(0px 0px 0px 0px round 0px)"}'
     CART_ = '{clipPath:"inset(%dpx %dpx %dpx %dpx round %dpx)"}' % (T, L, 1920 - T - H, 1080 - L - W, R)
     IN_CHEIA = "{x:0, y:0, scale:1}"
+
+    def in_cheia(c):
+        """Enquadramento da tela cheia: "zoom": {"escala": 1.3, "cx": 540, "cy": 950} leva o ponto (cx,cy) da fonte
+        para (540, 820) da tela, sem deixar borda. Sem zoom = quadro inteiro."""
+        z = c.get("zoom", cfg.get("cam_cheia"))
+        if not z:
+            return IN_CHEIA
+        e_ = float(z.get("escala", 1.0))
+        x = min(0, max(1080 - 1080 * e_, 540 - z.get("cx", 540) * e_))
+        y = min(0, max(1920 - 1920 * e_, z.get("alvo_y", 820) - z.get("cy", 960) * e_))
+        return "{x:%.1f, y:%.1f, scale:%.3f}" % (x, y, e_)
     IN_CART = "{x:%.1f, y:%.1f, scale:%.3f}" % ((1080 - 1080 * s) / 2, T - topo * s, s)
     def modo(c):
         return "painel" if c.get("painel") else c["tipo"]
 
-    js.append(f'tl.set("#camcard", {CHEIA}, 0); tl.set("#caminner", {IN_CHEIA}, 0); tl.set("#camsombra", {{opacity:0}}, 0);')
+    js.append(f'tl.set("#camcard", {CHEIA}, 0); tl.set("#caminner", {in_cheia(cenas[0]) if modo(cenas[0]) != "painel" else IN_CHEIA}, 0); tl.set("#camsombra", {{opacity:0}}, 0);')
     paineis, temas_bg = [], set()
     ant = None
     for k, c in enumerate(cenas):
@@ -347,10 +358,14 @@ def gerar(cfg, saida, base, fazer_recortes=False):
         else:
             if ant == "painel":
                 js.append(f'tl.to("#camcard", {{...{CHEIA}, duration:.65, ease:"power2.inOut"}}, {i0 - .35:.3f});')
-                js.append(f'tl.to("#caminner", {{...{IN_CHEIA}, duration:.65, ease:"power2.inOut"}}, {i0 - .35:.3f});')
+                js.append(f'tl.to("#caminner", {{...{in_cheia(c)}, duration:.65, ease:"power2.inOut"}}, {i0 - .35:.3f});')
                 js.append(f'tl.to("#camsombra", {{opacity:0, duration:.2}}, {i0 - .25:.3f});')
                 js.append(f'tl.to("#painelwrap", {{opacity:0, duration:.3}}, {i0 - .1:.3f});')
                 sfx.append({"t": i0 - .25, "tipo": "whoosh", "db": -14})
+            elif ant is not None:
+                # duas cenas cheias seguidas: corte seco de enquadramento (punch-in), dá ritmo
+                js.append(f'tl.set("#caminner", {in_cheia(c)}, {i0:.3f});')
+                sfx.append({"t": i0, "tipo": "whoosh", "db": -18})
             # zoom lento de respiração na tela cheia (empurra 6%)
             js.append(f'tl.fromTo("#cambreath", {{scale:1}}, {{scale:1.06, duration:{(f0 - .32) - max(0, i0 - .25):.3f}, ease:"sine.inOut", immediateRender:false}}, {max(0, i0 - .25):.3f});')
             js.append(f'tl.to("#cambreath", {{scale:1, duration:.55, ease:"expo.inOut"}}, {f0 - .3:.3f});')
@@ -369,7 +384,7 @@ def gerar(cfg, saida, base, fazer_recortes=False):
             js.append(f'tl.to("#tc{k}", {{opacity:0, y:-30, filter:"blur(10px)", duration:.3, ease:"power2.in"}}, {f0 - .3:.3f});')
             sfx.append({"t": i0 + .1, "tipo": "whoosh", "db": -16})
         if c["tipo"] == "atras":
-            tam = min(270, int(1010 / (len(c["palavra"]) * .66)))
+            tam = min(270, int(860 / (len(c["palavra"]) * .66)))
             extras.append(f'<div class="atras" id="at{k}"><span style="font-size:{tam}px">{e(c["palavra"])}</span></div>')
             js.append(f'tl.fromTo("#at{k}", {{opacity:0, scale:1.35, filter:"blur(18px)"}}, {{opacity:1, scale:1, filter:"blur(0px)", duration:.55, ease:"expo.out"}}, {i0 + .05:.3f});')
             js.append(f'tl.to("#at{k} span", {{backgroundPosition:"100% 0%", duration:{f0 - i0:.3f}, ease:"none"}}, {i0:.3f});')
@@ -378,8 +393,9 @@ def gerar(cfg, saida, base, fazer_recortes=False):
             if c.get("recorte"):
                 ri = float(c.get("_recorte_i", c.get("recorte_i", i0)))
                 dur_r = f0 - ri + .1
-                extras.append(f'<div class="recwrap" id="rw{k}"><div class="recin"><video id="rc{k}" class="clip recorte" data-start="{ri:.3f}" data-duration="{dur_r:.3f}" '
-                              f'src="{e(c["recorte"])}" muted playsinline></video></div></div>')
+                extras.append(f'<div class="recwrap" id="rw{k}"><div data-layout-allow-overflow class="recz" id="rz{k}"><div class="recin"><video id="rc{k}" class="clip recorte" data-start="{ri:.3f}" data-duration="{dur_r:.3f}" '
+                              f'src="{e(c["recorte"])}" muted playsinline></video></div></div></div>')
+                js.append(f'tl.set("#rz{k}", {in_cheia(c)}, 0);')
                 js.append(f'tl.fromTo("#rw{k} .recin", {{scale:1}}, {{scale:1.06, duration:{(f0 - .32) - max(0, i0 - .25):.3f}, ease:"sine.inOut", immediateRender:false}}, {max(0, i0 - .25):.3f});')
                 js.append(f'tl.to("#rw{k} .recin", {{scale:1, duration:.55, ease:"expo.inOut"}}, {f0 - .3:.3f});')
 
@@ -496,6 +512,9 @@ em{{font-style:normal;color:var(--ac)}}
 .seta{{width:150px;height:20px;margin-top:100px;overflow:visible;flex:none}}
 .seta path{{fill:none;stroke:var(--ac);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;filter:drop-shadow(0 0 6px var(--ac))}}
 .t-fluxo .linha{{text-align:center}}
+.fluxo.n3 .no,.fluxo.n4 .no{{width:230px}}
+.fluxo.n3 .seta,.fluxo.n4 .seta{{width:70px}}
+.fluxo.n3 .rot,.fluxo.n4 .rot{{font-size:40px}}
 .titulo{{font-size:88px;font-weight:900;letter-spacing:-.04em;line-height:1.02;margin-bottom:40px}}
 .itens{{display:flex;flex-direction:column;gap:6px}}
 .item{{display:flex;gap:30px;align-items:center;font-size:62px;font-weight:800;padding:28px 0;border-top:1px solid var(--borda);letter-spacing:-.02em;opacity:.15}}
@@ -535,7 +554,8 @@ em{{font-style:normal;color:var(--ac)}}
 #cambreath{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px}}
 #caminner{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}}
 #cam{{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}}
-.recwrap{{position:absolute;inset:0;z-index:5;pointer-events:none}}
+.recwrap{{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}}
+.recz{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}}
 .recin{{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px}}
 .recorte{{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}}
 .atras{{position:absolute;left:-40px;right:-40px;top:400px;text-align:center;z-index:4;opacity:0;white-space:nowrap}}
@@ -543,7 +563,8 @@ em{{font-style:normal;color:var(--ac)}}
   background:linear-gradient(100deg,#fff 0%,#fff 35%,{CIANO} 50%,#fff 65%,#fff 100%);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 24px 50px rgba(0,0,0,.45))}}
 .titulo-cheia{{position:absolute;left:50px;right:50px;top:270px;text-align:center;z-index:7}}
-.titulo-cheia .tk{{font-size:34px;font-weight:600;color:rgba(255,255,255,.9);margin-bottom:6px;text-shadow:0 4px 20px rgba(0,0,0,.6)}}
+.titulo-cheia::before{{content:"";position:absolute;left:-140px;right:-140px;top:-170px;bottom:-150px;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(5,9,38,.66),rgba(5,9,38,0) 100%)}}
+.titulo-cheia .tk{{font-size:34px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:{CIANO};margin-bottom:6px;text-shadow:0 4px 20px rgba(0,0,0,.6)}}
 .titulo-cheia .tg{{font-size:120px;font-weight:900;letter-spacing:-.05em;line-height:1;text-transform:uppercase;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55))}}
 .titulo-cheia .tw{{display:inline-block;background:linear-gradient(180deg,#fff 30%,#c9d6ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 .titulo-cheia .tw.kw{{background:linear-gradient(180deg,#b8fbff 10%,{CIANO} 60%,#1fa9c0);-webkit-background-clip:text;background-clip:text}}
