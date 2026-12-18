@@ -8,7 +8,8 @@
       --titulo "SEU PLANO|PODE ESTAR|CARO DEMAIS" [--destaque 3]
 
 Na capa, "|" quebra linha e --destaque N pinta a linha N (1 = primeira) de ciano.
-O título fica entre y=600 e y=1350, a área que aparece no grid 3:4 do perfil.
+O título termina em y=1350 (ajustável com --y-base); mantenha tudo entre y=240 e y=1680,
+a área que aparece no grid 3:4 do perfil.
 """
 import argparse
 import pathlib
@@ -105,7 +106,7 @@ def capa(a):
     linhas = a.titulo.split("|")
     tam = 190 if max(len(x) for x in linhas) <= 10 else 150
     f = ImageFont.truetype(ANTON, tam)
-    y = 1350 - len(linhas) * (tam + 10)
+    y = a.y_base - len(linhas) * (tam + 10)
     for n, ln in enumerate(linhas, 1):
         cor = rgb(CORES["cyan"]) if n == a.destaque else (255, 255, 255)
         w = d.textlength(ln.upper(), font=f)
@@ -114,7 +115,8 @@ def capa(a):
         d.text((x, y), ln.upper(), font=f, fill=cor)
         y += tam + 10
     lg = logo("branco", 300)
-    base.alpha_composite(lg, ((LARGURA - lg.width) // 2, 1400))
+    # logo embaixo do título; se o título desceu (rosto baixo no quadro), o logo vai para o topo do recorte do perfil
+    base.alpha_composite(lg, ((LARGURA - lg.width) // 2, a.y_base + 50 if a.y_base <= 1400 else 290))
     base.convert("RGB").save(a.saida, quality=92)
     print(a.saida)
 
@@ -132,6 +134,8 @@ def main():
     k.add_argument("--tempo", type=float, default=1.0)
     k.add_argument("--titulo", required=True)
     k.add_argument("--destaque", type=int, default=0)
+    k.add_argument("--y-base", type=int, default=1350,
+                   help="onde termina o título; use ~1660 quando o rosto está baixo, para não cobrir olhos e boca")
     k.add_argument("--saida", required=True)
     a = ap.parse_args()
     cartela(a) if a.cmd == "cartela" else capa(a)

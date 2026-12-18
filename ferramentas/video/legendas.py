@@ -6,7 +6,7 @@ Padrão Seletto:
   - Blocos curtos (até 3 palavras / ~16 caracteres), entram com "pop"
   - Palavra falada no momento fica ciano (#4fe3f0) e cresce um pouco
   - Palavras-chave (--destaques) ficam verdes e maiores o tempo todo
-  - Posição: centro-baixo (y≈1240), fora da zona da interface do Instagram
+  - Posição: centro-baixo (y≈1240, ajustável com --y-legenda), fora da zona da interface do Instagram
 
 Textos de tela (--textos textos.json), escritos pelo Diretor de arte:
 [
@@ -162,6 +162,10 @@ def main():
     ap.add_argument("--destaques", default="")
     ap.add_argument("--correcoes")
     ap.add_argument("--sem-legenda", action="store_true")
+    ap.add_argument("--y-legenda", type=int, default=1240,
+                    help="altura do centro da legenda; desça (até ~1440) se a boca/queixo estiver nessa linha")
+    ap.add_argument("--y-nota", type=int, default=980,
+                    help="altura das notas manuscritas; use ~430 (acima da cabeça) quando houver zoom no rosto")
     ap.add_argument("--esconder", default="", help="intervalos sem legenda, ex: '0-2.8,30.5-33'")
     a = ap.parse_args()
 
@@ -177,6 +181,9 @@ def main():
     palavras = [w for w in palavras if not any(i <= w["i"] < f for i, f in esconder)]
     destaques = {chave(d) for d in a.destaques.split(",") if d.strip()}
 
+    global POS_LEGENDA, POS_NOTA
+    POS_LEGENDA = (540, a.y_legenda)
+    POS_NOTA = (540, a.y_nota)
     ev = [] if a.sem_legenda else eventos_legenda(palavras, destaques)
     if a.textos:
         ev += eventos_textos(ler_json(a.textos))

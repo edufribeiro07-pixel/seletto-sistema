@@ -11,12 +11,14 @@ Formato do plano (tempos em segundos do vídeo CRU):
 {
   "segmentos": [
     {"i": 0.42, "f": 3.10, "zoom": 1.0},
-    {"i": 3.55, "f": 6.80, "zoom": 1.15, "foco": [0.5, 0.38]},   # punch-in no rosto
+    {"i": 3.55, "f": 6.80, "zoom": 1.15, "foco": [0.5, 0.40]},   # punch-in no rosto
     {"i": 7.10, "f": 9.00, "zoom": 1.0, "nota": "repetiu a frase, ficou o 2º take"}
   ]
 }
-"zoom" > 1 corta para dentro (1.10 a 1.25 é o normal em fala). "foco" é o ponto
-(x, y de 0 a 1) que fica no centro do zoom; padrão [0.5, 0.40] (rosto).
+"zoom" > 1 corta para dentro (1.10 a 1.25 é o normal em fala). "foco" é a âncora do
+zoom (x, y de 0 a 1): esse ponto fica parado na tela e o resto cresce em volta dele.
+[0.5, 0.40] (padrão) aproxima mantendo o rosto onde está; [0.5, 1.0] ancora na base
+e sobe o rosto (bom quando a pessoa gravou com o rosto baixo no quadro).
 
 Saídas: o vídeo cortado, o plano usado (plano-usado.json) e a transcrição
 re-sincronizada com a nova linha do tempo (transcricao-cortada.json).
@@ -85,8 +87,9 @@ def render_segmento(args):
     vf = filtro_base
     if z > 1.001:
         W, H = int(round(LARGURA * z / 2) * 2), int(round(ALTURA * z / 2) * 2)
-        x = f"min(max({fx}*{W}-{LARGURA}/2\\,0)\\,{W - LARGURA})"
-        y = f"min(max({fy}*{H}-{ALTURA}/2\\,0)\\,{H - ALTURA})"
+        # "foco" é a âncora: o ponto (fx, fy) da imagem fica parado na tela e o resto cresce em volta.
+        x = f"{fx * (W - LARGURA):.1f}"
+        y = f"{fy * (H - ALTURA):.1f}"
         vf += f",scale={W}:{H}:flags=lanczos,crop={LARGURA}:{ALTURA}:{x}:{y}"
     dur = s["f"] - s["i"]
     vf += f",fps={FPS},format=yuv420p"
