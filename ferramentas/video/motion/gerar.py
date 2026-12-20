@@ -390,6 +390,7 @@ def gerar(cfg, saida, base, fazer_recortes=False):
         if c.get("titulo") and modo(c) != "painel":
             kick = f'<div class="tk">{e(c["kicker_titulo"])}</div>' if c.get("kicker_titulo") else ""
             extras.append(f'<div class="titulo-cheia" id="tc{k}">{kick}<div class="tg">{palavras_html(c["titulo"])}</div></div>')
+            js.append(f'tl.fromTo("#tc{k}", {{opacity:0}}, {{opacity:1, duration:.2}}, {i0:.3f});')
             js.append(f'tl.fromTo("#tc{k} .tk", {{opacity:0, y:-10}}, {{opacity:1, y:0, duration:.35}}, {i0:.3f});')
             js.append(f'tl.fromTo("#tc{k} .tw", {{opacity:0, y:60, scale:1.2, filter:"blur(16px)"}}, {{opacity:1, y:0, scale:1, filter:"blur(0px)", duration:.55, stagger:.1, ease:"expo.out"}}, {i0 + .1:.3f});')
             js.append(f'tl.to("#tc{k}", {{opacity:0, y:-30, filter:"blur(10px)", duration:.3, ease:"power2.in"}}, {f0 - .3:.3f});')
@@ -491,6 +492,8 @@ html,body{{width:1080px;height:1920px;overflow:hidden;background:{FUNDO}}}
   --tx:#fff;--sub:rgba(255,255,255,.62);--ac:{CIANO};--card:rgba(255,255,255,.06);--borda:rgba(255,255,255,.12);color:var(--tx);perspective:900px;overflow:hidden}}
 .pin{{width:100%;transform-origin:50% 50%;zoom:{ZOOM_PAINEL}}}
 .t-chat .pin,.t-comparacao .pin,.t-conta .pin{{zoom:1.08}}
+.t-linha_tempo .pin{{zoom:.99}}
+.t-fluxo .pin{{zoom:1.0}}
 .tema-clinico{{--tx:{TINTA};--sub:rgba(11,15,58,.55);--ac:{AZUL};--card:#fff;--borda:rgba(11,15,58,.08)}}
 .kicker{{font-size:28px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ac);margin-bottom:28px;display:flex;align-items:center;gap:14px}}
 .kicker:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:0 0 18px var(--ac)}}
@@ -557,10 +560,10 @@ em{{font-style:normal;color:var(--ac)}}
 .marco .pt{{position:absolute;left:92px;top:147px;width:36px;height:36px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 8px rgba(79,227,240,.18),0 0 24px var(--ac);transform:scale(0)}}
 .marco .rot{{position:absolute;left:-20px;right:-20px;top:212px;font-size:38px;line-height:1.2;color:var(--sub);font-weight:600;opacity:0}}
 .comp{{display:flex;gap:26px;align-items:stretch}}
-.comp .col{{flex:1;background:var(--card);border-radius:36px;padding:36px 32px;box-shadow:inset 0 0 0 1.5px var(--borda);opacity:0;--brilho:0;
+.comp .col{{flex:1;min-width:0;background:var(--card);border-radius:36px;padding:34px 26px;box-shadow:inset 0 0 0 1.5px var(--borda);opacity:0;--brilho:0;
   outline:calc(var(--brilho) * 4px) solid var(--ac);outline-offset:-2px}}
-.comp .ct{{font-size:48px;font-weight:900;letter-spacing:-.03em;margin-bottom:24px}}
-.comp .ci{{font-size:32px;line-height:1.3;padding:14px 0;border-top:1px solid var(--borda);color:var(--sub);font-weight:600}}
+.comp .ct{{font-size:38px;line-height:1.1;overflow-wrap:anywhere;font-weight:900;letter-spacing:-.03em;margin-bottom:24px}}
+.comp .ci{{font-size:36px;line-height:1.3;padding:14px 0;border-top:1px solid var(--borda);color:var(--sub);font-weight:600}}
 .comp .vs{{align-self:center;font-size:30px;font-weight:900;color:var(--sub);text-transform:uppercase}}
 .conta{{background:var(--card);border-radius:40px;padding:20px 40px;box-shadow:inset 0 0 0 1.5px var(--borda)}}
 .conta .cl,.conta .ctot{{display:flex;justify-content:space-between;align-items:baseline;font-size:40px;padding:26px 0;border-bottom:1px solid var(--borda);opacity:0}}
@@ -586,7 +589,7 @@ em{{font-style:normal;color:var(--ac)}}
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 24px 50px rgba(0,0,0,.45))}}
 .atras.escuro span{{background:linear-gradient(100deg,{NAVY} 0%,{NAVY} 35%,{AZUL} 50%,{NAVY} 65%,{NAVY} 100%);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 2px rgba(255,255,255,.6)) drop-shadow(0 18px 40px rgba(0,0,0,.35))}}
-.titulo-cheia{{position:absolute;left:50px;right:50px;top:270px;text-align:center;z-index:7}}
+.titulo-cheia{{position:absolute;left:50px;right:50px;top:300px;text-align:center;z-index:7;opacity:0}}
 .titulo-cheia::before{{content:"";position:absolute;left:-140px;right:-140px;top:-170px;bottom:-150px;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(5,9,38,.66),rgba(5,9,38,0) 100%)}}
 .titulo-cheia .tk{{font-size:34px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:{CIANO};margin-bottom:6px;text-shadow:0 4px 20px rgba(0,0,0,.6)}}
 .titulo-cheia .tg{{font-size:120px;font-weight:900;letter-spacing:-.05em;line-height:1;text-transform:uppercase;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55))}}
