@@ -40,9 +40,10 @@ TINTA = "#0b0f3a"
 # correção suave da câmera: tira o amarelado da luz de casa, contraste e nitidez leves
 COR_CAM = ("colorbalance=rs=-.04:gs=-.01:bs=.05:rm=-.05:bm=.04,"
            "eq=contrast=1.06:saturation=1.05:gamma=.98,unsharp=5:5:.5:5:5:0")
-PAINEL_ALT = 990                 # altura útil do painel de cima
-CARTAO = dict(left=28, top=1010, width=1024, height=880, radius=44)
-Y_LEG_PAINEL = 1080              # legenda logo abaixo da junção painel/cartão
+PAINEL_ALT = 960                 # tela dividida meio a meio (regra do Edu, 20/12): painel 0-960, câmera 960-1920
+CARTAO = dict(left=0, top=960, width=1080, height=960, radius=0)
+Y_LEG_PAINEL = 1030              # legenda logo abaixo da junção, acima da cabeça (área segura do Reels vai até y=1248)
+ZOOM_PAINEL = 1.3                # conteúdo do painel maior, ocupando a metade de cima
 Y_LEG_CHEIA = 1195               # tela cheia: borda de baixo do Reels é y=1248 (65%); ajuste por "y_leg_cheia"
 
 
@@ -135,6 +136,9 @@ def painel_html(c, pid):
   <b>R$ <span id="{pid}tn">0</span></b></div></div>'''
     if t == "imagem":
         leg = f'<div class="fotoleg">{marcar(c["legenda"])}</div>' if c.get("legenda") else ""
+        if str(c["arquivo"]).endswith((".mp4", ".mov", ".webm")):
+            return (f'{k}<div class="foto"><video id="{pid}img" class="clip" data-start="{c["_i"]:.3f}" data-duration="{c["_f"] - c["_i"] + .3:.3f}" '
+                    f'data-media-start="{c.get("inicio", 0)}" src="{e(c["arquivo"])}" muted playsinline></video>{leg}</div>')
         return f'{k}<div class="foto"><img id="{pid}img" src="{e(c["arquivo"])}"/>{leg}</div>'
     raise SystemExit(f"painel desconhecido: {t}")
 
@@ -352,6 +356,7 @@ def gerar(cfg, saida, base, fazer_recortes=False):
             temas_bg.add(tema)
             js.append(f'tl.to(".bg", {{opacity:0, duration:.5}}, {i0 - .3:.3f}); tl.to("#bg-{tema}", {{opacity:1, duration:.5}}, {i0 - .3:.3f});')
             pid = f"p{k}"
+            c["painel"]["_i"], c["painel"]["_f"] = i0 - .3, f0
             paineis.append(f'<div class="painel tema-{tema} t-{c["painel"]["tipo"]}" id="{pid}"><div class="pin">{painel_html(c["painel"], pid)}</div></div>')
             js.append(f'tl.fromTo("#{pid}", {{opacity:0, y:50, filter:"blur(12px)"}}, {{opacity:1, y:0, filter:"blur(0px)", duration:.55, ease:"expo.out"}}, {i0 - .15:.3f});')
             js.append(f'tl.fromTo("#{pid} .kicker", {{opacity:0, x:-30}}, {{opacity:1, x:0, duration:.5, ease:"power3.out"}}, {i0 - .1:.3f});')
@@ -389,12 +394,21 @@ def gerar(cfg, saida, base, fazer_recortes=False):
             js.append(f'tl.fromTo("#tc{k} .tw", {{opacity:0, y:60, scale:1.2, filter:"blur(16px)"}}, {{opacity:1, y:0, scale:1, filter:"blur(0px)", duration:.55, stagger:.1, ease:"expo.out"}}, {i0 + .1:.3f});')
             js.append(f'tl.to("#tc{k}", {{opacity:0, y:-30, filter:"blur(10px)", duration:.3, ease:"power2.in"}}, {f0 - .3:.3f});')
             sfx.append({"t": i0 + .1, "tipo": "whoosh", "db": -16})
+        if c.get("notif"):
+            n = c["notif"]
+            tn = float(n.get("t", i0 + .2))
+            extras.append(f'<div class="notif" id="nt{k}"><div class="nic"></div><div class="ntx"><div class="nap">{e(n.get("app", "Instagram"))}<span>agora</span></div>'
+                          f'<div class="nde">{e(n.get("de", "Seguidor"))}</div><div class="nmsg">{e(n["texto"])}</div></div></div>')
+            js.append(f'tl.fromTo("#nt{k}", {{opacity:0, y:-220, scale:.96}}, {{opacity:1, y:0, scale:1, duration:.55, ease:"back.out(1.4)"}}, {tn:.3f});')
+            js.append(f'tl.to("#nt{k}", {{opacity:0, y:-160, duration:.35, ease:"power2.in"}}, {float(n.get("fim", f0)) - .35:.3f});')
+            sfx.append({"t": tn + .05, "tipo": "ding", "db": -12})
         if c["tipo"] == "atras":
             tam = min(270, int(860 / (len(c["palavra"]) * .66)))
-            extras.append(f'<div class="atras" id="at{k}"><span style="font-size:{tam}px">{e(c["palavra"])}</span></div>')
+            extras.append(f'<div class="atras{" escuro" if c.get("cor") == "escuro" else ""}" id="at{k}"><span style="font-size:{tam}px">{e(c["palavra"])}</span></div>')
             js.append(f'tl.fromTo("#at{k}", {{opacity:0, scale:1.35, filter:"blur(18px)"}}, {{opacity:1, scale:1, filter:"blur(0px)", duration:.55, ease:"expo.out"}}, {i0 + .05:.3f});')
             js.append(f'tl.to("#at{k} span", {{backgroundPosition:"100% 0%", duration:{f0 - i0:.3f}, ease:"none"}}, {i0:.3f});')
-            js.append(f'tl.to("#at{k}", {{opacity:0, duration:.2}}, {f0 - .2:.3f});')
+            # some ANTES da câmera começar a se mover (senão o recorte fica "fantasma" sobre a transição)
+            js.append(f'tl.to("#at{k}", {{opacity:0, duration:.15}}, {f0 - .5:.3f});')
             sfx.append({"t": i0 + .05, "tipo": "impacto", "db": -11})
             if c.get("recorte"):
                 ri = float(c.get("_recorte_i", c.get("recorte_i", i0)))
@@ -402,6 +416,7 @@ def gerar(cfg, saida, base, fazer_recortes=False):
                 extras.append(f'<div class="recwrap" id="rw{k}"><div data-layout-allow-overflow class="recz" id="rz{k}"><div class="recin"><video id="rc{k}" class="clip recorte" data-start="{ri:.3f}" data-duration="{dur_r:.3f}" '
                               f'src="{e(c["recorte"])}" muted playsinline></video></div></div></div>')
                 js.append(f'tl.set("#rz{k}", {in_cheia(c)}, 0);')
+                js.append(f'tl.to("#rw{k}", {{opacity:0, duration:.12}}, {f0 - .5:.3f}); tl.set("#rw{k}", {{opacity:1}}, {ri - .05:.3f});')
                 js.append(f'tl.fromTo("#rw{k} .recin", {{scale:1}}, {{scale:1.06, duration:{(f0 - .32) - max(0, i0 - .25):.3f}, ease:"sine.inOut", immediateRender:false}}, {max(0, i0 - .25):.3f});')
                 js.append(f'tl.to("#rw{k} .recin", {{scale:1, duration:.55, ease:"expo.inOut"}}, {f0 - .3:.3f});')
 
@@ -472,9 +487,10 @@ html,body{{width:1080px;height:1920px;overflow:hidden;background:{FUNDO}}}
 #bg-clinico:after{{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(27,34,167,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(27,34,167,.05) 1px,transparent 1px);
   background-size:60px 60px;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 45%,transparent 70%)}}
 #painelwrap{{position:absolute;left:0;top:0;width:1080px;height:{PAINEL_ALT}px;z-index:3}}
-.painel{{position:absolute;left:80px;right:80px;top:285px;height:{PAINEL_ALT - 300}px;display:flex;flex-direction:column;justify-content:center;opacity:0;
+.painel{{position:absolute;left:72px;right:72px;top:280px;height:{PAINEL_ALT - 295}px;display:flex;flex-direction:column;justify-content:center;opacity:0;
   --tx:#fff;--sub:rgba(255,255,255,.62);--ac:{CIANO};--card:rgba(255,255,255,.06);--borda:rgba(255,255,255,.12);color:var(--tx);perspective:900px;overflow:hidden}}
-.pin{{width:100%;transform-origin:50% 50%}}
+.pin{{width:100%;transform-origin:50% 50%;zoom:{ZOOM_PAINEL}}}
+.t-chat .pin,.t-comparacao .pin,.t-conta .pin{{zoom:1.08}}
 .tema-clinico{{--tx:{TINTA};--sub:rgba(11,15,58,.55);--ac:{AZUL};--card:#fff;--borda:rgba(11,15,58,.08)}}
 .kicker{{font-size:28px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ac);margin-bottom:28px;display:flex;align-items:center;gap:14px}}
 .kicker:before{{content:"";width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:0 0 18px var(--ac)}}
@@ -523,7 +539,7 @@ em{{font-style:normal;color:var(--ac)}}
 .fluxo.n3 .rot,.fluxo.n4 .rot{{font-size:40px}}
 .titulo{{font-size:88px;font-weight:900;letter-spacing:-.04em;line-height:1.02;margin-bottom:40px}}
 .itens{{display:flex;flex-direction:column;gap:6px}}
-.item{{display:flex;gap:30px;align-items:center;font-size:62px;font-weight:800;padding:28px 0;border-top:1px solid var(--borda);letter-spacing:-.02em;opacity:.15}}
+.item{{display:flex;gap:30px;align-items:center;font-size:62px;font-weight:800;padding:28px 0;border-top:1px solid var(--borda);letter-spacing:-.02em;opacity:.15;padding:20px 0}}
 .item .ck{{width:80px;height:80px;border-radius:24px;background:var(--ac);color:{FUNDO};display:grid;place-items:center;font-weight:900;font-size:34px;flex:none}}
 .tema-clinico .item .ck{{color:#fff}}
 .numero{{font-size:220px;font-weight:900;letter-spacing:-.06em;line-height:1;display:flex;align-items:baseline}}
@@ -551,8 +567,8 @@ em{{font-style:normal;color:var(--ac)}}
 .conta .cl span{{color:var(--sub);font-weight:600}}
 .conta .ctot{{border:0;font-size:46px;font-weight:900}}
 .conta .ctot b{{color:var(--ac);font-size:64px}}
-.foto{{position:relative;height:{PAINEL_ALT - 300}px;border-radius:40px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1.5px var(--borda)}}
-.foto img{{width:100%;height:100%;object-fit:cover}}
+.foto{{position:relative;height:{int((PAINEL_ALT - 430) / ZOOM_PAINEL)}px;border-radius:40px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1.5px var(--borda)}}
+.foto img,.foto video{{width:100%;height:100%;object-fit:cover}}
 .fotoleg{{position:absolute;left:28px;bottom:28px;background:rgba(5,7,26,.75);backdrop-filter:blur(8px);border-radius:999px;padding:14px 28px;font-size:30px;font-weight:700;color:#fff}}
 #camcard{{position:absolute;inset:0;overflow:hidden;z-index:2}}
 #camsombra{{position:absolute;left:{CARTAO["left"]}px;top:{CARTAO["top"]}px;width:{CARTAO["width"]}px;height:{CARTAO["height"]}px;border-radius:{CARTAO["radius"]}px;z-index:1;
@@ -568,12 +584,21 @@ em{{font-style:normal;color:var(--ac)}}
 .atras span{{font-weight:900;font-size:270px;letter-spacing:-.065em;line-height:1;
   background:linear-gradient(100deg,#fff 0%,#fff 35%,{CIANO} 50%,#fff 65%,#fff 100%);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 24px 50px rgba(0,0,0,.45))}}
+.atras.escuro span{{background:linear-gradient(100deg,{NAVY} 0%,{NAVY} 35%,{AZUL} 50%,{NAVY} 65%,{NAVY} 100%);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 2px rgba(255,255,255,.6)) drop-shadow(0 18px 40px rgba(0,0,0,.35))}}
 .titulo-cheia{{position:absolute;left:50px;right:50px;top:270px;text-align:center;z-index:7}}
 .titulo-cheia::before{{content:"";position:absolute;left:-140px;right:-140px;top:-170px;bottom:-150px;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(5,9,38,.66),rgba(5,9,38,0) 100%)}}
 .titulo-cheia .tk{{font-size:34px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:{CIANO};margin-bottom:6px;text-shadow:0 4px 20px rgba(0,0,0,.6)}}
 .titulo-cheia .tg{{font-size:120px;font-weight:900;letter-spacing:-.05em;line-height:1;text-transform:uppercase;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55))}}
 .titulo-cheia .tw{{display:inline-block;background:linear-gradient(180deg,#fff 30%,#c9d6ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 .titulo-cheia .tw.kw{{background:linear-gradient(180deg,#b8fbff 10%,{CIANO} 60%,#1fa9c0);-webkit-background-clip:text;background-clip:text}}
+.notif{{position:absolute;left:60px;right:60px;top:280px;z-index:8;opacity:0;display:flex;gap:26px;align-items:center;padding:30px 34px;border-radius:46px;
+  background:rgba(242,243,248,.9);backdrop-filter:blur(20px);color:#111;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}}
+.notif .nic{{width:96px;height:96px;border-radius:26px;flex:none;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}}
+.notif .ntx{{flex:1;min-width:0}}
+.notif .nap{{display:flex;justify-content:space-between;font-size:26px;color:#777;font-weight:600;text-transform:uppercase;letter-spacing:.06em}}
+.notif .nde{{font-size:36px;font-weight:800;margin-top:4px}}
+.notif .nmsg{{font-size:40px;line-height:1.2;font-weight:500;margin-top:2px}}
 #legendas{{position:absolute;inset:0;z-index:9;pointer-events:none}}
 .lg{{position:absolute;left:40px;right:40px;text-align:center;opacity:0;font-weight:800;font-size:62px;letter-spacing:-.02em;line-height:90px;
   text-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 26px rgba(0,0,0,.7)}}
