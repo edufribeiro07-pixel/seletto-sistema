@@ -7,14 +7,14 @@ const CIDADES = [
     desc: 'Compare planos de saúde em Salvador por preço, hospital e carência. Para MEI, empresa, família ou sem CNPJ. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em Salvador. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida'], ['proasa', 'Proasa Saúde']],
-    local: 'Corretora em Salvador, BA, com atendimento online.' },
+    local: 'Salvador, BA, com atendimento online.' },
   { arq: 'sao-paulo.html', id: 'sao-paulo', nome: 'São Paulo', titulo: 'Plano de Saúde em São Paulo: Cotação Online | Seletto',
     desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
     // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Arquivo vazio = o nome entra escrito.
     atuam: [['sp-notredame', 'NotreDame Intermédica', 125], ['sp-porto-seguro-saude', 'Porto Saúde', 104], ['sp-alice', 'Alice', 82], ['sp-omint', 'Omint', 102], ['sp-care-plus', 'Care Plus', 125], ['sp-prevent-senior', 'Prevent Senior', 99], ['sp-blue-med', 'Blue Med', 125], ['sp-medsenior', 'MedSênior', 106], ['sp-sao-cristovao', 'São Cristóvão Saúde', 98], ['sp-trasmontano', 'Trasmontano', 121], ['sp-ameplan', 'Ameplan', 125], ['sp-sao-miguel', 'São Miguel Saúde', 118], ['sp-biovida', 'Biovida', 125], ['sp-go-care', 'Go Care', 105], ['sp-plena-saude', 'Plena Saúde', 72], ['sp-select', 'Select Saúde', 122], ['sp-ampla-saude', 'Ampla Saúde', 104], ['sp-elite-saude', 'Elite Saúde', 88], ['sp-gs-garantia', 'GS Garantia de Saúde', 118], ['sp-sagrada-familia', 'Sagrada Família Saúde', 107], ['proasa', 'Proasa Saúde']],
-    local: 'Corretora de Salvador, BA, com atendimento online em São Paulo.' },
+    local: 'Atendimento online em São Paulo, a partir de Salvador, BA.' },
 ];
 const marca = ([f, n, w]) => f ? `<img src="img/${f}.webp" alt="" width="${w || 150}" height="${w ? 48 : 54}">` : `<b>${n}</b>`;
 const trilho = (ops, vezes, c = '') => `<div class="trilho${c}" aria-hidden="true">${ops.map(marca).join('').repeat(vezes)}</div>`;
@@ -54,14 +54,14 @@ const faq = c => [
   ['MEI pode contratar plano de saúde sozinho?', 'Depende da operadora: algumas pedem um mínimo de pessoas, e nem todas aceitam MEI. A gente mostra quais atendem ao seu caso.'],
   ['Posso trocar de plano sem cumprir carência de novo?', 'Em muitos casos, sim. Pela portabilidade da ANS, em regra é preciso ter o plano ativo, em dia e com pelo menos 2 anos (3, se cumpriu cobertura parcial temporária). Em planos empresariais, algumas operadoras também aproveitam carências.'],
   ['Como funciona o reajuste do plano de saúde?', 'No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Também há mudança por faixa de idade.'],
-  ['A Seletto é uma operadora?', 'Não. É uma corretora: compara planos de várias operadoras, cuida da contratação e continua com você depois.'],
+  ['A Seletto é uma operadora?', 'Não. É uma consultoria em planos de saúde: compara várias operadoras, acompanha a contratação, feita por meio de uma corretora parceira, e continua com você depois.'],
 ];
 const pagina = c => `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <title>${c.titulo}</title>
-<meta name="claude:search" content="Landing page da Seletto Seguros, corretora de planos de saúde. A pessoa responde um diagnóstico rápido, percorre um estudo ilustrativo marcado à caneta, vê os diferenciais e os vídeos e abre o WhatsApp com a mensagem pronta. Visual azul e ciano, com fotos, vídeos e bastante movimento.">
+<meta name="claude:search" content="Landing page da Seletto Seguros, consultoria em planos de saúde. A pessoa responde um diagnóstico rápido, percorre um estudo ilustrativo marcado à caneta, vê os diferenciais e os vídeos e abre o WhatsApp com a mensagem pronta. Visual azul e ciano, com fotos, vídeos e bastante movimento.">
 <meta name="description" content="${c.desc}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10157a">
@@ -72,7 +72,7 @@ const pagina = c => `<!DOCTYPE html>
 <link rel="preload" href="img/edu-foto-cel.webp" as="image" fetchpriority="high">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'InsuranceAgency', name: 'Seletto Seguros', telephone: '+55 71 99376-4292', areaServed: c.nome, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] },
+  { '@type': 'ProfessionalService', name: 'Seletto Seguros', telephone: '+55 71 99376-4292', areaServed: c.nome, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] },
   { '@type': 'FAQPage', mainEntity: faq(c).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })}</script>
 </head>
 <body data-cidade="${c.id}" data-nome="${c.nome}">
@@ -182,7 +182,7 @@ const pagina = c => `<!DOCTYPE html>
 </main>
 <footer><div class="dentro">
   <p><b>Seletto Seguros</b><br>${c.local}<br>WhatsApp (71) 99376-4292<br>selettoseguros@gmail.com<br><a href="https://instagram.com/selettoseg">@selettoseg no Instagram</a></p>
-  <p>A Seletto é corretora de seguros e não é operadora de plano de saúde. Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas pertencem às suas operadoras.<br><a href="privacidade.html">Política de privacidade</a></p>
+  <p>A Seletto é uma consultoria em planos de saúde e não é operadora. A contratação é feita por meio de corretora parceira. Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas pertencem às suas operadoras.<br><a href="privacidade.html">Política de privacidade</a></p>
 </div></footer>
 <div class="fixo some" id="fixo"><a class="zap" href="#diagnostico">Cotação gratuita</a></div>
 <script src="pagina.js"></script>
