@@ -1,6 +1,9 @@
 // Gera index.html (Salvador) e sao-paulo.html a partir deste modelo: node gerar.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BUSCAS } from './buscas.mjs';
+import { OPERADORAS } from './operadoras.mjs';
+const ANS = JSON.parse(readFileSync(new URL('dados-ans.json', import.meta.url), 'utf8'));
+const CSSOP = readFileSync(new URL('operadora.css', import.meta.url), 'utf8');
 const CSS = readFileSync(new URL('estilo.css', import.meta.url), 'utf8');
 const ZAP = '5571993764292';
 const SITE = 'https://selettoseguros.com';
@@ -10,24 +13,28 @@ const CIDADES = [
     h1: 'Plano de saúde em Salvador. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida'], ['proasa', 'Proasa Saúde']],
     local: 'Consultoria especializada em planos de saúde. Salvador, BA, com atendimento online.' },
-  // indexar: false = fora da busca gratuita até o Edu confirmar as operadoras que vende em São Paulo. Os anúncios funcionam igual.
-  { arq: 'sao-paulo.html', url: '/sao-paulo', indexar: false, id: 'sao-paulo', nome: 'São Paulo', titulo: 'Plano de Saúde em São Paulo: Cotação Online | Seletto',
+  { arq: 'sao-paulo.html', url: '/sao-paulo', id: 'sao-paulo', nome: 'São Paulo', titulo: 'Plano de Saúde em São Paulo: Cotação Online | Seletto',
     desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
-    // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Arquivo vazio = o nome entra escrito.
-    atuam: [['sp-notredame', 'NotreDame Intermédica', 125], ['sp-porto-seguro-saude', 'Porto Saúde', 104], ['sp-alice', 'Alice', 82], ['sp-omint', 'Omint', 102], ['sp-care-plus', 'Care Plus', 125], ['sp-prevent-senior', 'Prevent Senior', 99], ['sp-blue-med', 'Blue Med', 125], ['sp-medsenior', 'MedSênior', 106], ['sp-sao-cristovao', 'São Cristóvão Saúde', 98], ['sp-trasmontano', 'Trasmontano', 121], ['sp-ameplan', 'Ameplan', 125], ['sp-sao-miguel', 'São Miguel Saúde', 118], ['sp-biovida', 'Biovida', 125], ['sp-go-care', 'Go Care', 105], ['sp-plena-saude', 'Plena Saúde', 72], ['sp-select', 'Select Saúde', 122], ['sp-ampla-saude', 'Ampla Saúde', 104], ['sp-elite-saude', 'Elite Saúde', 88], ['sp-gs-garantia', 'GS Garantia de Saúde', 118], ['sp-sagrada-familia', 'Sagrada Família Saúde', 107], ['proasa', 'Proasa Saúde']],
+    // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Ampla e Go Care ficam fora: venda suspensa pela ANS (12/2026).
+    atuam: [['sp-notredame', 'NotreDame Intermédica', 125], ['sp-porto-seguro-saude', 'Porto Saúde', 104], ['sp-alice', 'Alice', 82], ['sp-omint', 'Omint', 102], ['sp-care-plus', 'Care Plus', 125], ['sp-prevent-senior', 'Prevent Senior', 99], ['sp-blue-med', 'Blue Med', 125], ['sp-medsenior', 'MedSênior', 106], ['sp-sao-cristovao', 'São Cristóvão Saúde', 98], ['sp-trasmontano', 'Trasmontano', 121], ['sp-ameplan', 'Ameplan', 125], ['sp-sao-miguel', 'São Miguel Saúde', 118], ['sp-biovida', 'Biovida', 125], ['sp-plena-saude', 'Plena Saúde', 72], ['sp-select', 'Select Saúde', 122], ['sp-elite-saude', 'Elite Saúde', 88], ['sp-gs-garantia', 'GS Garantia de Saúde', 118], ['sp-sagrada-familia', 'Sagrada Família Saúde', 107], ['proasa', 'Proasa Saúde']],
     local: 'Consultoria especializada em planos de saúde. Atendimento online em São Paulo, a partir de Salvador, BA.' },
 ];
-const marca = ([f, n, w]) => f ? `<img src="img/${f}.webp" alt="" width="${w || 150}" height="${w ? 48 : 54}">` : `<b>${n}</b>`;
-const trilho = (ops, vezes, c = '') => `<div class="trilho${c}" aria-hidden="true">${ops.map(marca).join('').repeat(vezes)}</div>`;
+const endereco = (o, c) => `/${o.slug}-${c.id}`;
+// Cada logo da faixa abre a página da operadora naquela cidade.
+const marca = ([f, n, w], c, copia) => {
+  const o = OPERADORAS.find(x => x.logo[0] === f);
+  return `<a href="${endereco(o, c)}"${copia ? ' tabindex="-1" aria-hidden="true"' : ''}><img src="img/${f}.webp" alt="${copia ? '' : n}" width="${w || 150}" height="${w ? 48 : 54}"></a>`;
+};
+const trilho = (c, ops, vezes, cl = '') => `<div class="trilho${cl}">${Array.from({ length: vezes }, (_, v) => ops.map(o => marca(o, c, v > 0)).join('')).join('')}</div>`;
 // Com muitas operadoras, a faixa vira duas linhas em sentidos opostos.
 const faixa = c => {
-  if (!c.atuam) return trilho(c.ops, 4);
+  if (!c.atuam) return trilho(c, c.ops, 4);
   const l = [[], []];
   c.ops.forEach((o, i) => l[i % 2].push(o));
   c.atuam.forEach((o, i) => l[(i + c.ops.length) % 2].splice(((i >> 1) * 2) + 1, 0, o));
-  return trilho(l[0], 2) + trilho(l[1], 2, ' oposta');
+  return trilho(c, l[0], 2) + trilho(c, l[1], 2, ' oposta');
 };
 const conta = c => c.atuam ? 'Várias operadoras' : `${c.ops.length} operadoras`;
 const zap = (onde, txt, extra = '') => `<a class="zap" data-zap="${onde}" href="https://wa.me/${ZAP}"${extra}>${txt}</a>`;
@@ -60,7 +67,8 @@ const faq = c => [
   ['A Seletto é uma operadora?', 'Não. É uma consultoria especializada em planos de saúde: compara várias operadoras, acompanha a contratação e continua com você depois.'],
 ];
 const negocio = area => ({ '@type': 'ProfessionalService', '@id': `${SITE}/#seletto`, name: 'Seletto Seguros', description: 'Consultoria especializada em planos de saúde', url: `${SITE}/`, image: `${SITE}/img/compartilhar.jpg`, telephone: '+55 71 99376-4292', email: 'selettoseguros@gmail.com', areaServed: area, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] });
-const guias = atual => `<nav class="guias" aria-label="Planos de saúde em Salvador">${BUSCAS.filter(b => b.arq !== atual).map(b => `<a href="/${b.arq}">${b.curto}</a>`).join('')}</nav>`;
+const HUB = c => `operadoras-de-plano-de-saude-${c.id}`;
+const guias = atual => `<nav class="guias" aria-label="Planos de saúde">${CIDADES.map(c => `<a href="/${HUB(c)}">Operadoras em ${c.nome}</a>`).join('')}${BUSCAS.filter(b => b.arq !== atual).map(b => `<a href="/${b.arq}">${b.curto}</a>`).join('')}</nav>`;
 const pagina = c => `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -71,7 +79,7 @@ const pagina = c => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10157a">
 <meta property="og:title" content="${c.titulo}"><meta property="og:description" content="${c.desc}"><meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="Seletto Seguros"><meta property="og:url" content="${SITE}${c.url}"><meta property="og:image" content="${SITE}/img/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="${SITE}${c.url}">${c.indexar === false ? '\n<meta name="robots" content="noindex">' : ''}
+<link rel="canonical" href="${SITE}${c.url}">
 <link rel="icon" href="img/favicon-32.png">
 <link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -110,6 +118,7 @@ const pagina = c => `<!DOCTYPE html>
 </section>
 
 <section class="faixa" aria-label="${c.atuam ? `Operadoras que atuam em ${c.nome}` : 'Operadoras comparadas'}: ${[...c.ops, ...(c.atuam || [])].map(o => o[1]).join(', ')}">${faixa(c)}</section>
+<p class="vertodas"><a href="/${HUB(c)}">Toque em uma operadora ou compare todas</a></p>
 
 <section class="estudo" id="estudo" aria-label="O que a Seletto faz de diferente">
   <div class="palco">
@@ -189,7 +198,7 @@ const pagina = c => `<!DOCTYPE html>
 <footer><div class="dentro">
   <p><b>Seletto Seguros</b><br>${c.local}<br>WhatsApp (71) 99376-4292<br>selettoseguros@gmail.com<br><a href="https://instagram.com/selettoseg">@selettoseg no Instagram</a></p>
   <p>A Seletto não é operadora de plano de saúde. Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas pertencem às suas operadoras.<br><a href="privacidade.html">Política de privacidade</a></p>
-  ${c.indexar === false ? '' : guias()}
+  ${guias()}
 </div></footer>
 <div class="fixo some" id="fixo"><a class="zap" href="#diagnostico">Cotação gratuita</a></div>
 <script src="pagina.js"></script>
@@ -244,6 +253,7 @@ const busca = b => `<!DOCTYPE html>
   </div>
 </section>
 <section class="faixa" aria-label="Operadoras comparadas: ${S.ops.map(o => o[1]).join(', ')}">${faixa(S)}</section>
+<p class="vertodas"><a href="/${HUB(S)}">Toque em uma operadora ou compare todas</a></p>
 <section class="abre"><div class="dentro lado"><h2>${b.abre[0]}</h2><p class="lead">${b.abre[1]}</p></div></section>
 <section class="regra corte"><div class="dentro"><h2>${b.tabela[0]}</h2>
   <table class="${b.tabela[1][0][0] ? 'duas' : 'varias'}">${b.tabela[1].map(linha).join('')}</table>
@@ -267,5 +277,154 @@ const busca = b => `<!DOCTYPE html>
 </html>
 `;
 for (const b of BUSCAS) writeFileSync(new URL(`${b.arq}.html`, import.meta.url), busca(b));
-const urls = ['/', ...BUSCAS.map(b => `/${b.arq}`)];
+
+// ---- Páginas das operadoras (textos em operadoras.mjs, números oficiais em dados-ans.json) ----
+const mil = n => n.toLocaleString('pt-BR');
+const lista = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a.at(-1)}`;
+const semHtml = t => t.replace(/<[^>]+>/g, '');
+const cabeca = ({ titulo, desc, url, foto, dados }) => `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>${titulo}</title>
+<meta name="description" content="${desc}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10157a">
+<meta property="og:title" content="${titulo}"><meta property="og:description" content="${desc}"><meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="Seletto Seguros"><meta property="og:url" content="${SITE}/${url}"><meta property="og:image" content="${SITE}/img/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}/${url}">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>${foto ? `\n<link rel="preload" as="image" href="img/op-${foto}.webp" imagesrcset="img/op-${foto}-640.webp 640w, img/op-${foto}.webp 1100w" imagesizes="(max-width:960px) 100vw, 56vw" fetchpriority="high">` : ''}
+<style>${CSS}${CSSOP}</style>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': dados })}</script>
+</head>`;
+const migalha = itens => ({ '@type': 'BreadcrumbList', itemListElement: itens.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}/${u}` })) });
+const perguntas = f => ({ '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+const inicio = c => c.url.slice(1);
+const topo = c => `<header>
+  <a class="marca" href="/" aria-label="Seletto Seguros, página inicial"><img src="img/simbolo-claro.svg" alt="" width="46" height="44"><img src="img/logotipo-branco.svg" alt="" width="114" height="43"></a>
+  <nav aria-label="Páginas"><a href="${c.url}">Início</a><a href="/${HUB(c)}">Operadoras</a><a href="#diagnostico">Cotação</a><a href="#perguntas">Perguntas</a></nav>
+  <a class="zap peq" data-zap="topo" href="https://wa.me/${ZAP}"><span>Falar no&nbsp;</span>WhatsApp</a>
+</header>`;
+const rodape = (c, aviso) => `<footer><div class="dentro">
+  <p><b>Seletto Seguros</b><br>${c.local}<br>WhatsApp (71) 99376-4292<br>selettoseguros@gmail.com<br><a href="https://instagram.com/selettoseg">@selettoseg no Instagram</a></p>
+  <p>${aviso} Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas pertencem às suas operadoras.<br><a href="privacidade.html">Política de privacidade</a></p>
+  ${guias()}
+</div></footer>
+<div class="fixo some" id="fixo"><a class="zap" href="#diagnostico">Cotação gratuita</a></div>
+<script src="pagina.js"></script>
+</body>
+</html>
+`;
+const quiz = (c, titulo, texto) => `<section class="cotar corte"><div class="dentro lado"><div class="sobe"><h2>${titulo}</h2><p class="lead">${texto}</p></div>
+  <form id="diagnostico" class="quiz" novalidate aria-label="Diagnóstico Seletto gratuito">
+    <div class="qtopo"><strong>Seu estudo gratuito</strong><span id="qconta">Menos de 1 minuto</span></div>
+    <div class="barra"><i id="qbarra"></i></div>
+    <div id="qpasso"></div>
+    <p class="priv">Suas respostas só vão para a gente quando você envia a mensagem. <a href="privacidade.html">Privacidade</a></p>
+  </form></div></section>`;
+const duvidas = f => `<section id="perguntas" class="faq corte"><div class="dentro lado"><div class="sobe"><h2>Ficou dúvida?</h2>${zap('perguntas', 'Perguntar no WhatsApp')}</div>
+  <div>${f.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>`;
+const daCidade = c => OPERADORAS.filter(o => o[c.id]);
+const grade = (c, atual) => `<div class="logos">${daCidade(c).filter(o => o !== atual && o.alerta !== 'suspensa').map(o => `<a href="${endereco(o, c)}"><img src="img/${o.logo[0]}.webp" alt="${o.nome} em ${c.nome}" width="${o.logo[1]}" height="48" loading="lazy"></a>`).join('')}</div>`;
+const notaTxt = n => n === 'ND' ? 'Sem nota' : (+n.replace(',', '.')).toFixed(2).replace('.', ',');
+const FONTE = 'https://dadosabertos.ans.gov.br/FTP/PDA/';
+const ALT = { mae: 'Mãe e filho rindo na sala de espera de uma clínica', medica: 'Médica conversando com um paciente no consultório', equipe: 'Equipe de uma pequena empresa rindo na hora do café', casal: 'Casal de mais de 60 anos caminhando no parque', tele: 'Pai com a filha no colo em uma consulta por vídeo', gestante: 'Gestante e companheiro andando com a enfermeira no hospital', varanda: 'Avó e filho tomando café da manhã na varanda' };
+
+const operadora = (o, c) => {
+  const t = o[c.id], d = ANS[o.id], n = d.cidades[c.id], fora = o.alerta === 'suspensa', url = endereco(o, c).slice(1);
+  const hosp = [...(o.propria ? [o.propria] : []), ...n.hospitais].slice(0, 10), nota = notaTxt(d.nota);
+  const outra = CIDADES.find(x => x !== c && o[x.id]);
+  const f = [...t.faq,
+    ...(fora ? [] : [
+      ...(hosp.length ? [[`Quais hospitais a ${o.nome} atende em ${c.nome}?`, `Nos planos ativos registrados na ANS, ${hosp.length > 1 ? `os que mais aparecem são ${lista(hosp.slice(0, 5).map(h => h[0]))}` : `o que mais aparece é ${hosp[0][0]}`}. A lista muda conforme o plano: peça a rede completa pelo WhatsApp.`]] : []),
+      [`Quanto custa a ${o.nome} em ${c.nome}?`, 'Depende das idades, do tipo de contrato, do quarto e da coparticipação. As tabelas mudam, então a gente passa o valor do dia na sua cotação, sem custo.'],
+      [`Dá para trocar para a ${o.nome} sem cumprir carência de novo?`, 'Em muitos casos, sim, pela portabilidade da ANS ou por campanhas da operadora. Depende do tempo no plano atual e do tipo de contrato. Não cancele o seu antes de conferir.'],
+    ]),
+    ...(nota === 'Sem nota' ? [] : [[`Qual é a nota da ${o.nome} na ANS?`, `${nota}, numa escala de 0 a 1, no índice de desempenho divulgado em 2025. Ele olha atenção à saúde, acesso, finanças e gestão da operadora.`]])];
+  const titulo = fora ? `${o.nome} em ${c.nome}: Venda Suspensa pela ANS | Seletto` : (/Saúde/.test(o.nome) ? `${o.nome} em ${c.nome}: Planos e Rede | Seletto` : `Plano de Saúde ${o.nome} em ${c.nome} | Seletto`);
+  const desc = fora ? `A ANS suspendeu a venda da ${o.nome}. Se você é cliente em ${c.nome}, veja o que fazer antes de cancelar e como levar a carência para outro plano.`
+    : `Plano de saúde ${o.nome} em ${c.nome}: diferenciais, quem pode contratar e hospitais da rede credenciada. Compare com outras operadoras, sem custo.`;
+  return cabeca({ titulo, desc, url, foto: t.foto, dados: [negocio(c.nome),
+    { '@type': 'WebPage', name: titulo, description: desc, url: `${SITE}/${url}`, inLanguage: 'pt-BR', about: { '@type': 'Organization', name: o.nome }, publisher: { '@id': `${SITE}/#seletto` } },
+    migalha([[`Plano de saúde em ${c.nome}`, inicio(c)], ['Operadoras', HUB(c)], [o.nome, url]]), perguntas(f)] }) + `
+<body data-cidade="${c.id}" data-nome="${c.nome}" data-operadora="${o.nome}"${fora ? ' data-foco-pagina="trocar"' : ''}>
+<a class="pular" href="#diagnostico">Ir para a cotação</a>
+${topo(c)}
+<main>
+<section id="topo" class="hero op">
+  <div class="opfoto"><img src="img/op-${t.foto}.webp" srcset="img/op-${t.foto}-640.webp 640w, img/op-${t.foto}.webp 1100w" sizes="(max-width:960px) 100vw, 56vw" alt="${ALT[t.foto]}" width="1100" height="800" fetchpriority="high"></div>
+  <div class="opgrade">
+    <div class="opfala">
+      <p class="migas"><a href="${c.url}">${c.nome}</a> / <a href="/${HUB(c)}">Operadoras</a></p>
+      <h1 id="titulo">${o.nome} <mark>em ${c.nome}</mark></h1>
+      <p id="sub">${t.sub}</p>
+      <div class="acoes">${fora ? zap('cliente', 'Ver minhas opções') : zap('rede', 'Pedir a rede credenciada')}<a class="linhaz" href="#diagnostico">${fora ? 'Comparar outros planos' : 'Quero comparar preços'}</a></div>
+    </div>
+    <div class="ficha">
+      <div class="flogo"><img src="img/${o.logo[0]}.webp" alt="Logo ${o.nome}" width="${o.logo[1]}" height="48"></div>
+      <dl><div class="fnota"><dt>Nota na ANS</dt><dd>${nota}${nota === 'Sem nota' ? '' : ' <small>de 1</small>'}</dd>${risco()}</div>
+      <div><dt>Clientes em ${c.nome}</dt><dd>${mil(n.clientes)}</dd></div>
+      <div><dt>Registro na ANS</dt><dd>${d.reg}</dd></div>
+      <div><dt>Registrada desde</dt><dd>${d.desde}</dd></div></dl>
+      <p class="mao">conferido na ANS</p>
+    </div>
+  </div>
+</section>
+<section class="faixa" aria-label="Outras operadoras em ${c.nome}">${faixa(c)}</section>
+${t.aviso ? `<section class="aviso"><div class="dentro"><h2>${t.aviso[0]}</h2><div><p>${t.aviso[1]}</p><p class="fonte">Fonte: ${o.fontes.map(([a, u]) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`).join(' e ')}. Consultado em 21/12/2026.</p></div></div></section>` : ''}
+<section class="difs"><div class="dentro">
+  <div class="dsobre"><h2>${fora ? 'O que fazer agora' : `Por que olhar a ${o.nome}`}</h2><p class="lead">${t.sobre}</p>${fora ? zap('cliente', 'Falar com a Seletto') : zap('operadora', 'Comparar com outras')}</div>
+  <ul class="dif">${t.dif.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>
+</div></section>
+${t.linhas.length ? `<section class="regra corte" id="planos"><div class="dentro"><h2>Os planos, em uma linha cada</h2>
+  <table class="duas">${t.linhas.map(l => `<tr><th scope="row">${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</table>
+  <p class="fonte">Nomes, rede e venda mudam ao longo do ano. A gente confirma na sua cotação.</p></div></section>` : ''}
+${!fora && hosp.length ? `<section class="rede corte" id="rede"><img class="tampo" src="img/op-hospital.webp" srcset="img/op-hospital-640.webp 640w, img/op-hospital.webp 1280w" sizes="100vw" alt="" width="1280" height="720" loading="lazy">
+  <div class="dentro lado"><div><h2>Rede credenciada da ${o.nome}</h2><p class="lead">Estes são os hospitais de ${c.nome} que mais aparecem nos planos ativos dela. A porcentagem mostra em quantos desses planos cada um está.</p>${zap('rede', 'Receber a rede completa')}<p class="fonte">Fonte: <a href="${FONTE}" target="_blank" rel="noopener">dados abertos da ANS</a>, nov. 2026. A rede do seu plano pode ser menor.</p></div>
+  <ol class="hosp">${hosp.map(([h, p], i) => `<li style="--p:${p};--n:${i}"><span>${h}</span><b>${p}%</b><i></i></li>`).join('')}</ol></div></section>` : ''}
+${t.quem.length ? `<section class="quem corte"><div class="dentro"><h2>Quem pode contratar</h2><ul class="quemp">${t.quem.map(q => `<li>${q}</li>`).join('')}</ul>
+  <div class="folhas"><div class="folha"><h3>Combina com você se...</h3><ul>${t.sim.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  <div class="folha miuda"><h3>A letra miúda</h3><ul>${t.calma.map(x => `<li>${x}</li>`).join('')}</ul></div></div></div></section>` : ''}
+${quiz(c, fora ? 'Veja para onde dá para ir.' : `${o.nome} ou outra?`, fora ? 'Conte seu caso. A gente compara outras operadoras e confere a carência que você já cumpriu.' : 'Conte seu caso em 4 toques. A gente coloca lado a lado com outras operadoras e diz qual escolheria.')}
+${duvidas(f)}
+<section class="outras corte"><div class="dentro"><h2>Outras operadoras em ${c.nome}</h2>${grade(c, o)}<p class="links"><a href="/${HUB(c)}">Comparar todas em uma tabela</a>${outra ? `<a href="${endereco(o, outra)}">${o.nome} em ${outra.nome}</a>` : ''}${c.id === 'salvador' ? '<a href="/plano-de-saude-mei-salvador">Plano para MEI</a><a href="/trocar-de-plano-de-saude-salvador">Trocar de plano</a>' : ''}</p></div></section>
+</main>
+${rodape(c, `Este site é da Seletto e não é o site oficial da ${o.nome}. A Seletto não é operadora de plano de saúde.`)}`;
+};
+
+const contrata = q => { if (/^Confirme/.test(q[0])) return ''; const t = q.join(' '); const r = []; if (/Pessoa física, /.test(t)) r.push('CPF'); if (/Empresa|CNPJ/.test(t)) r.push('CNPJ'); if (/[Pp]or adesão/.test(t) && !/nem por adesão/.test(t)) r.push('Adesão'); return r.join(', '); };
+const hub = c => {
+  const ops = daCidade(c).filter(o => o.alerta !== 'suspensa').sort((a, b) => ANS[b.id].cidades[c.id].clientes - ANS[a.id].cidades[c.id].clientes), susp = daCidade(c).filter(o => o.alerta === 'suspensa');
+  const comNota = ops.filter(o => ANS[o.id].nota !== 'ND').sort((a, b) => parseFloat(ANS[b.id].nota.replace(',', '.')) - parseFloat(ANS[a.id].nota.replace(',', '.')));
+  const cpf = ops.filter(o => /CPF/.test(contrata(o[c.id].quem)));
+  const f = [
+    [`Qual operadora tem mais clientes em ${c.nome}?`, `Entre as que a gente compara, a ${ops[0].nome}, com ${mil(ANS[ops[0].id].cidades[c.id].clientes)} clientes de plano médico em outubro de 2026, segundo a ANS.`],
+    ['Qual tem a melhor nota na ANS?', `Entre as que a gente compara, a ${comNota[0].nome}, com ${notaTxt(ANS[comNota[0].id].nota)} de 1. Em seguida vêm ${lista(comNota.slice(1, 3).map(o => `${o.nome} (${notaTxt(ANS[o.id].nota)})`))}.`],
+    ['Quais aceitam contratar no CPF?', `Pelo que a gente encontrou, ${lista(cpf.map(o => o.nome))}. A venda de plano individual abre e fecha, então confirme na cotação.`],
+    ['A nota da ANS basta para escolher?', 'Não. Ela mostra a saúde da operadora como um todo. O hospital que você usa, a carência e o tipo de contrato pesam tanto quanto.'],
+  ];
+  const titulo = `Operadoras de Plano de Saúde em ${c.nome} | Seletto`, desc = `Compare ${ops.length} operadoras de plano de saúde em ${c.nome}: nota na ANS, número de clientes e como contratar. Veja a rede credenciada de cada uma.`;
+  return cabeca({ titulo, desc, url: HUB(c), dados: [negocio(c.nome), migalha([[`Plano de saúde em ${c.nome}`, inicio(c)], ['Operadoras', HUB(c)]]),
+    { '@type': 'ItemList', name: titulo, itemListElement: ops.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.nome, url: `${SITE}${endereco(o, c)}` })) }, perguntas(f)] }) + `
+<body data-cidade="${c.id}" data-nome="${c.nome}">
+<a class="pular" href="#diagnostico">Ir para a cotação</a>
+${topo(c)}
+<main>
+<section id="topo" class="hero op curto"><div class="opgrade"><div class="opfala"><p class="migas"><a href="${c.url}">${c.nome}</a> / Operadoras</p><h1 id="titulo">Operadoras de plano de saúde <mark>em ${c.nome}</mark></h1><p id="sub">Nota oficial, tamanho e forma de contratar, lado a lado. Toque em uma para ver planos, diferenciais e hospitais.</p></div></div></section>
+<section class="faixa" aria-label="Operadoras em ${c.nome}">${faixa(c)}</section>
+<section class="compara"><div class="dentro"><table><thead><tr><th scope="col">Operadora</th><th scope="col">Nota na ANS</th><th scope="col">Clientes em ${c.nome}</th><th scope="col">Contrata com</th></tr></thead>
+<tbody>${ops.map(o => { const d = ANS[o.id], nt = notaTxt(d.nota), v = parseFloat(d.nota.replace(',', '.')) || 0; return `<tr><th scope="row"><a href="${endereco(o, c)}"><img src="img/${o.logo[0]}.webp" alt="" width="${o.logo[1]}" height="48" loading="lazy"><span>${o.nome}</span></a>${o.alerta ? '<em>sob acompanhamento da ANS</em>' : ''}</th><td data-c="Nota na ANS"><b>${nt}</b><i class="medida" style="--v:${v}"></i></td><td data-c="Clientes">${mil(d.cidades[c.id].clientes)}</td><td data-c="Contrata com">${contrata(o[c.id].quem) || 'Confirmar'}</td></tr>`; }).join('')}</tbody></table>
+<p class="fonte">Nota: índice de desempenho da ANS divulgado em 2025, de 0 a 1. Clientes: planos médicos, out. 2026. Fonte: <a href="${FONTE}" target="_blank" rel="noopener">dados abertos da ANS</a>.${susp.length ? ` Com venda suspensa pela ANS: ${lista(susp.map(o => `<a href="${endereco(o, c)}">${o.nome}</a>`))}.` : ''}</p></div></section>
+${quiz(c, 'Não sabe por qual começar?', 'Conte seu caso em 4 toques. A gente separa as que fazem sentido para você e explica o motivo.')}
+${duvidas(f)}
+</main>
+${rodape(c, 'A Seletto não é operadora de plano de saúde.')}`;
+};
+const novas = [];
+for (const c of CIDADES) {
+  novas.push(`/${HUB(c)}`); writeFileSync(new URL(`${HUB(c)}.html`, import.meta.url), hub(c));
+  for (const o of daCidade(c)) { novas.push(endereco(o, c)); writeFileSync(new URL(`.${endereco(o, c)}.html`, import.meta.url), operadora(o, c)); }
+}
+const urls = [...CIDADES.map(c => c.url), ...BUSCAS.map(b => `/${b.arq}`), ...novas];
 writeFileSync(new URL('sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
