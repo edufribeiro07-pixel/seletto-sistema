@@ -5,14 +5,14 @@ import { useAcesso, Saudacao } from '@/components/Moldura';
 import { listarCotacoes, atualizarCotacao, excluirCotacao, nomesEquipe, STATUS, numeroTxt } from '@/lib/dados';
 import { avisar, avisarErro, confirmar } from '@/lib/avisos';
 import { brl, dataBR, norm } from '@/lib/format';
-import { menorTotal } from '@/lib/opcoes';
+import { menorTotal, incluidas, opcaoDaVenda } from '@/lib/opcoes';
 import { fraseDoMomento } from '@/lib/frases';
 import { FileText, Hourglass, Handshake, Wallet, List, Columns3, Trash2, Plus } from 'lucide-react';
 import { Kpi, Iniciais, Logos, Carregando, Vazio, Seg } from '@/components/ui';
 
 const COR_ST = { enviada: '#5b67e8', negociacao: '#e9a52b', aguardando_cnpj: '#9a63dd', fechada: '#1f9d5b', perdida: '#a3abc2' };
 const dataCurta = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
-const valorDe = c => { const v = c.opcoes.filter(o => o.mods.length).map(menorTotal); return c.status === 'fechada' && c.valorFechado ? c.valorFechado : v.length ? Math.min(...v) : null; };
+const valorDe = c => { const v = incluidas(c.opcoes).filter(o => o.mods.length).map(menorTotal); return c.status === 'fechada' && c.valorFechado ? c.valorFechado : v.length ? Math.min(...v) : null; };
 const Situacao = ({ c, muda }) => <select className={`sit s-${c.status}`} aria-label={`Situação de ${numeroTxt(c.numero)}`} value={c.status} onChange={e => muda(c, e.target.value)}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select>;
 
 // Quadro de vendas: uma coluna por situação. No computador dá para arrastar; no celular, troca pela lista de cada cartão.
@@ -24,7 +24,7 @@ function Quadro({ lista, muda }) {
     {l.map(c => <article key={c.id} className={`ficha${indo === c.id ? ' indo' : ''}`} draggable onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.id); setIndo(c.id); }} onDragEnd={() => { setIndo(null); setAlvo(null); }}>
       <Link className="quem" draggable={false} href={`/cotacao/${c.id}`}><span><b>{c.perfil.nome || 'Sem nome'}</b><small>{c.perfil.empresa || numeroTxt(c.numero)}</small></span></Link>
       <div className="pe"><span className="val">{brl(valorDe(c))}</span><small className="nota">{dataCurta(c.criadaEm)}</small></div>
-      <div className="pe"><Logos ops={c.opcoes.map(o => o.operadora)} /></div><Situacao c={c} muda={muda} /></article>)}</section>; })}</div>;
+      <div className="pe"><Logos ops={incluidas(c.opcoes).map(o => o.operadora)} /></div><Situacao c={c} muda={muda} /></article>)}</section>; })}</div>;
 }
 
 function Painel() {
@@ -47,7 +47,7 @@ function Painel() {
   const lista = base.filter(c => ver === 'quadro' || !filtro || c.status === filtro);
   async function mudaStatus(c, status) {
     const patch = { status };
-    if (status === 'fechada' && !c.valorFechado) { const o = c.opcoes.find(o => o.key === c.destaque) || c.opcoes[0]; if (o?.mods.length) { patch.valorFechado = menorTotal(o); patch.produtoFechado = o.nome; } }
+    if (status === 'fechada' && !c.valorFechado) { const o = opcaoDaVenda(c); if (o) { patch.valorFechado = menorTotal(o); patch.produtoFechado = o.nome; } }
     try { const n = await atualizarCotacao(c.id, patch); setCots(cs => cs.map(x => x.id === c.id ? n : x)); setErro(''); avisar(`${c.perfil.nome || numeroTxt(c.numero)}: ${STATUS.find(s => s[0] === status)[1]}`); }
     catch (e) { setErro('Não consegui mudar a situação: ' + e.message); }
   }
@@ -93,7 +93,7 @@ function Painel() {
           {lista.map(c => <tr key={c.id} className={sel?.has(c.id) ? 'marcada' : ''}>
             <td><div style={{ display: 'flex', alignItems: 'center' }}>{sel && <input type="checkbox" className="ck-sel" aria-label={'Selecionar ' + numeroTxt(c.numero)} checked={sel.has(c.id)} onChange={() => marca(c.id)} />}
               <Link className="quem" href={`/cotacao/${c.id}`}><Iniciais nome={c.perfil.nome || c.perfil.empresa} /><span><b>{c.perfil.nome || 'Sem nome'}</b><small>{[numeroTxt(c.numero), c.perfil.empresa, variosVendedores && equipe[c.criadoPor] && 'por ' + equipe[c.criadoPor]].filter(Boolean).join(' · ')}</small></span></Link></div></td>
-            <td className="some"><Logos ops={c.opcoes.map(o => o.operadora)} /></td>
+            <td className="some"><Logos ops={incluidas(c.opcoes).map(o => o.operadora)} /></td>
             <td className="some">{dataBR(c.criadaEm)}</td>
             <td className="val" style={{ textAlign: 'right' }}><b>{brl(valorDe(c))}</b>{c.status === 'fechada' && c.produtoFechado && <><br /><span className="nota">{c.produtoFechado}</span></>}</td>
             <td><Situacao c={c} muda={mudaStatus} /></td>
