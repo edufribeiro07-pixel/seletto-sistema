@@ -14,7 +14,7 @@ const CIDADES = [
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida'], ['proasa', 'Proasa Saúde']],
     local: 'Consultoria especializada em planos de saúde. Salvador, BA, com atendimento online.' },
   { arq: 'sao-paulo.html', url: '/sao-paulo', id: 'sao-paulo', nome: 'São Paulo', titulo: 'Plano de Saúde em São Paulo: Cotação Online | Seletto',
-    desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.',
+    desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Compare hospitais, carência e tipo de contrato. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
     // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Ampla e Go Care ficam fora: venda suspensa pela ANS (12/2026).
@@ -66,7 +66,7 @@ const faq = c => [
   ['Como funciona o reajuste do plano de saúde?', 'No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Também há mudança por faixa de idade.'],
   ['A Seletto é uma operadora?', 'Não. É uma consultoria especializada em planos de saúde: compara várias operadoras, acompanha a contratação e continua com você depois.'],
 ];
-const negocio = area => ({ '@type': 'ProfessionalService', '@id': `${SITE}/#seletto`, name: 'Seletto Seguros', description: 'Consultoria especializada em planos de saúde', url: `${SITE}/`, image: `${SITE}/img/compartilhar.jpg`, telephone: '+55 71 99376-4292', email: 'selettoseguros@gmail.com', areaServed: area, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] });
+const negocio = area => ({ '@type': 'ProfessionalService', '@id': `${SITE}/#seletto`, name: 'Seletto Seguros', description: 'Consultoria especializada em planos de saúde', url: `${SITE}/`, image: `${SITE}/img/compartilhar.jpg`, telephone: '+55 71 99376-4292', email: 'selettoseguros@gmail.com', areaServed: ['Salvador', 'São Paulo'], address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] });
 const HUB = c => `operadoras-de-plano-de-saude-${c.id}`;
 const guias = atual => `<nav class="guias" aria-label="Planos de saúde">${CIDADES.map(c => `<a href="/${HUB(c)}">Operadoras em ${c.nome}</a>`).join('')}${BUSCAS.filter(b => b.arq !== atual).map(b => `<a href="/${b.arq}">${b.curto}</a>`).join('')}</nav>`;
 const pagina = c => `<!DOCTYPE html>
@@ -333,7 +333,7 @@ const ALT = { mae: 'Mãe e filho rindo na sala de espera de uma clínica', medic
 
 const operadora = (o, c) => {
   const t = o[c.id], d = ANS[o.id], n = d.cidades[c.id], fora = o.alerta === 'suspensa', url = endereco(o, c).slice(1);
-  const hosp = [...(o.propria ? [o.propria] : []), ...n.hospitais].slice(0, 10), nota = notaTxt(d.nota);
+  const hosp = n.hospitais.slice(0, 10), nota = notaTxt(d.nota);
   const outra = CIDADES.find(x => x !== c && o[x.id]);
   const f = [...t.faq,
     ...(fora ? [] : [
@@ -344,7 +344,7 @@ const operadora = (o, c) => {
     ...(nota === 'Sem nota' ? [] : [[`Qual é a nota da ${o.nome} na ANS?`, `${nota}, numa escala de 0 a 1, no índice de desempenho divulgado em 2025. Ele olha atenção à saúde, acesso, finanças e gestão da operadora.`]])];
   const titulo = fora ? `${o.nome} em ${c.nome}: Venda Suspensa pela ANS | Seletto` : (/Saúde/.test(o.nome) ? `${o.nome} em ${c.nome}: Planos e Rede | Seletto` : `Plano de Saúde ${o.nome} em ${c.nome} | Seletto`);
   const desc = fora ? `A ANS suspendeu a venda da ${o.nome}. Se você é cliente em ${c.nome}, veja o que fazer antes de cancelar e como levar a carência para outro plano.`
-    : `Plano de saúde ${o.nome} em ${c.nome}: diferenciais, quem pode contratar e hospitais da rede credenciada. Compare com outras operadoras, sem custo.`;
+    : `${/Saúde/.test(o.nome) ? o.nome : `Plano de saúde ${o.nome}`} em ${c.nome}: ${nota === 'Sem nota' ? `${mil(n.clientes)} clientes` : `nota ${nota} na ANS`}${hosp.length ? `, ${lista(hosp.slice(0, o.nome.length > 9 ? 1 : 2).map(h => h[0].replace(/ \(.*/, '')))} na rede` : ''}. Veja diferenciais, quem pode contratar e compare sem custo.`;
   return cabeca({ titulo, desc, url, foto: t.foto, dados: [negocio(c.nome),
     { '@type': 'WebPage', name: titulo, description: desc, url: `${SITE}/${url}`, inLanguage: 'pt-BR', about: { '@type': 'Organization', name: o.nome }, publisher: { '@id': `${SITE}/#seletto` } },
     migalha([[`Plano de saúde em ${c.nome}`, inicio(c)], ['Operadoras', HUB(c)], [o.nome, url]]), perguntas(f)] }) + `
@@ -357,13 +357,13 @@ ${topo(c)}
   <div class="opgrade">
     <div class="opfala">
       <p class="migas"><a href="${c.url}">${c.nome}</a> / <a href="/${HUB(c)}">Operadoras</a></p>
-      <h1 id="titulo">${o.nome} <mark>em ${c.nome}</mark></h1>
+      <h1 id="titulo">${fora ? '' : `<small>${/Saúde/.test(o.nome) ? 'Planos' : 'Plano de saúde'}</small> `}${o.nome} <mark>em ${c.nome}</mark></h1>
       <p id="sub">${t.sub}</p>
       <div class="acoes">${fora ? zap('cliente', 'Ver minhas opções') : zap('rede', 'Pedir a rede credenciada')}<a class="linhaz" href="#diagnostico">${fora ? 'Comparar outros planos' : 'Quero comparar preços'}</a></div>
     </div>
     <div class="ficha">
       <div class="flogo"><img src="img/${o.logo[0]}.webp" alt="Logo ${o.nome}" width="${o.logo[1]}" height="48"></div>
-      <dl><div class="fnota"><dt>Nota na ANS</dt><dd>${nota}${nota === 'Sem nota' ? '' : ' <small>de 1</small>'}</dd>${risco()}</div>
+      <dl><div class="fnota${nota === 'Sem nota' ? ' semnota' : ''}"><dt>Nota na ANS</dt><dd>${nota}${nota === 'Sem nota' ? '' : ' <small>de 1</small>'}</dd>${risco()}</div>
       <div><dt>Clientes em ${c.nome}</dt><dd>${mil(n.clientes)}</dd></div>
       <div><dt>Registro na ANS</dt><dd>${d.reg}</dd></div>
       <div><dt>Registrada desde</dt><dd>${d.desde}</dd></div></dl>
@@ -381,7 +381,7 @@ ${t.linhas.length ? `<section class="regra corte" id="planos"><div class="dentro
   <table class="duas">${t.linhas.map(l => `<tr><th scope="row">${l[0]}</th><td>${l[1]}</td></tr>`).join('')}</table>
   <p class="fonte">Nomes, rede e venda mudam ao longo do ano. A gente confirma na sua cotação.</p></div></section>` : ''}
 ${!fora && hosp.length ? `<section class="rede corte" id="rede"><img class="tampo" src="img/op-hospital.webp" srcset="img/op-hospital-640.webp 640w, img/op-hospital.webp 1280w" sizes="100vw" alt="" width="1280" height="720" loading="lazy">
-  <div class="dentro lado"><div><h2>Rede credenciada da ${o.nome}</h2><p class="lead">Estes são os hospitais de ${c.nome} que mais aparecem nos planos ativos dela. A porcentagem mostra em quantos desses planos cada um está.</p>${zap('rede', 'Receber a rede completa')}<p class="fonte">Fonte: <a href="${FONTE}" target="_blank" rel="noopener">dados abertos da ANS</a>, nov. 2026. A rede do seu plano pode ser menor.</p></div>
+  <div class="dentro lado"><div><h2>Rede credenciada da ${o.nome}</h2><p class="lead">${hosp.length > 1 ? `Estes são os hospitais de ${c.nome} que mais aparecem nos planos ativos dela. A porcentagem mostra em quantos desses planos cada um está.` : `Este é o hospital de ${c.nome} que mais aparece nos planos ativos dela, e a porcentagem mostra em quantos. Clínicas, laboratórios e prontos atendimentos vêm na rede completa.`}</p>${zap('rede', 'Receber a rede completa')}<p class="fonte">Fonte: <a href="${FONTE}" target="_blank" rel="noopener">dados abertos da ANS</a>, nov. 2026. A rede do seu plano pode ser menor.</p></div>
   <ol class="hosp">${hosp.map(([h, p], i) => `<li style="--p:${p};--n:${i}"><span>${h}</span><b>${p}%</b><i></i></li>`).join('')}</ol></div></section>` : ''}
 ${t.quem.length ? `<section class="quem corte"><div class="dentro"><h2>Quem pode contratar</h2><ul class="quemp">${t.quem.map(q => `<li>${q}</li>`).join('')}</ul>
   <div class="folhas"><div class="folha"><h3>Combina com você se...</h3><ul>${t.sim.map(x => `<li>${x}</li>`).join('')}</ul></div>
