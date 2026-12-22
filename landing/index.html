@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plano de saúde em Salvador | Seletto Seguros</title>
+<meta name="claude:search" content="Landing page da Seletto Seguros, corretora de planos de saúde em Salvador. A pessoa responde um diagnóstico rápido e abre o WhatsApp com a mensagem pronta, compara hospitais por plano e assiste a vídeos curtos com respostas. Visual azul e ciano, com movimento.">
+<meta name="description" content="Compare Amil, Bradesco Saúde, SulAmérica, Seguros Unimed, Hapvida e Proasa em uma conversa. Diagnóstico gratuito pelo WhatsApp para MEI, empresa e família.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b22a7">
+<meta property="og:title" content="Compare planos de saúde em Salvador sem sair do WhatsApp">
+<meta property="og:description" content="Diagnóstico gratuito para MEI, empresa e família.">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/eduardo.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#diagnostico">Ir para o diagnóstico</a>
+
+<header>
+  <a class="marca" href="#topo" aria-label="Seletto Seguros"><img src="img/simbolo-claro.svg" alt="" width="50" height="48"><img src="img/logotipo-branco.svg" alt="Seletto Seguros" width="122" height="46"></a>
+  <nav aria-label="Seções"><a href="#hospitais">Hospitais</a><a href="#videos">Dúvidas em vídeo</a><a href="#caminhos">MEI e CNPJ</a><a href="#perguntas">Perguntas</a></nav>
+  <a class="zap peq" data-zap="topo" href="https://wa.me/5571993764292"><span>Falar no&nbsp;</span>WhatsApp</a>
+</header>
+
+<main>
+<section id="topo" class="hero">
+  <div class="disco" aria-hidden="true"></div>
+  <div class="grade">
+    <div class="fala">
+      <h1 id="titulo">Compare planos de saúde em Salvador sem sair do WhatsApp</h1>
+      <p id="sub">Você responde o básico, a gente compara as operadoras e te mostra preço, hospitais e carência lado a lado. O diagnóstico é gratuito e sem compromisso.</p>
+      <ul class="provas">
+        <li>6 operadoras em uma conversa</li>
+        <li>MEI, empresa, família ou só você</li>
+        <li>Do primeiro contato ao pós-venda</li>
+      </ul>
+    </div>
+    <img class="edu" src="img/eduardo.webp" width="720" height="1166" alt="Eduardo Ribeiro, da Seletto Seguros, sorrindo de braços cruzados">
+    <form id="diagnostico" class="quiz" novalidate aria-label="Diagnóstico Seletto gratuito">
+      <div class="qtopo"><strong>Diagnóstico Seletto</strong><span id="qconta">Menos de 1 minuto</span></div>
+      <div class="barra"><i id="qbarra"></i></div>
+      <div id="qpasso">
+        <h2 tabindex="-1">Para quem é o plano?</h2>
+        <p class="dica"><a class="zap" href="https://wa.me/5571993764292">Pedir diagnóstico no WhatsApp</a></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="faixa" aria-label="Operadoras que a Seletto compara"><div class="trilho" id="trilho"></div></section>
+
+<section class="conversa">
+  <div class="grade2">
+    <div class="sobe">
+      <h2>Manda o boleto. A gente faz a conta.</h2>
+      <p class="lead">Já tem plano? Uma foto do boleto ou da carteirinha basta. Ainda não tem? Diga as idades e o hospital que não pode faltar.</p>
+      <ol>
+        <li><b>Você conta o que precisa</b>Quem entra no plano, a cidade, o hospital preferido e quanto cabe no mês.</li>
+        <li><b>A gente compara</b>Preço, rede, coparticipação, carência e abrangência, com os mesmos critérios para todas.</li>
+        <li><b>Você escolhe com calma</b>As diferenças vêm explicadas em português claro. Só contrata se fizer sentido.</li>
+      </ol>
+      <a class="zap" data-zap="conversa" href="https://wa.me/5571993764292">Mandar meu boleto</a>
+    </div>
+    <figure>
+      <div class="celular">
+        <div class="ctopo"><img src="img/simbolo-claro.svg" alt="" width="36" height="34"><span><b>Seletto Seguros</b><small>online</small></span></div>
+        <div class="chat" id="chat">
+          <p class="eu">Oi! Meu plano subiu de novo. Dá pra ver se tem algo melhor?</p>
+          <p class="eu doc">boleto-plano.pdf</p>
+          <p>Claro! Quem usa o plano hoje e qual hospital não pode faltar?</p>
+          <p class="eu">Eu, minha esposa e 2 filhos. Santa Izabel.</p>
+          <div class="comp"><b>Seu comparativo</b><span>Rede com o Santa Izabel<em>3 opções</em></span><span>Carência<em>explicada</em></span><span>Coparticipação<em>com e sem</em></span></div>
+          <p>Quer que eu te explique cada uma?</p>
+        </div>
+      </div>
+      <figcaption>Conversa ilustrativa.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="hospitais" class="hosp">
+  <div class="dentro">
+    <h2>Qual hospital não pode faltar?</h2>
+    <p class="lead">Toque em um ou mais. Os planos que têm todos eles acendem na hora.</p>
+    <div class="chips" id="hchips"></div>
+    <p class="achou" id="hachou" aria-live="polite"></p>
+    <div class="planos" id="hplanos"></div>
+    <div class="fim"><a class="zap" id="hzap" data-zap="hospitais" href="https://wa.me/5571993764292">Cotar planos com esses hospitais</a><small>Rede de referência em Salvador, sujeita a mudança pela operadora. A gente confirma a lista atual do produto na sua cotação. Outros produtos dessas operadoras podem ter rede diferente.</small></div>
+  </div>
+</section>
+
+<section id="videos" class="videos">
+  <div class="dentro">
+    <div class="cab"><div><h2>O Eduardo responde em 30 segundos</h2><p class="lead">As dúvidas que mais chegam para a gente. Toque para ouvir.</p></div>
+    <div class="setas"><button type="button" id="vant" aria-label="Vídeos anteriores">←</button><button type="button" id="vprox" aria-label="Próximos vídeos">→</button></div></div>
+  </div>
+  <div class="rolo" id="rolo" tabindex="0" aria-label="Vídeos de dúvidas"></div>
+</section>
+
+<section id="caminhos" class="cam">
+  <div class="dentro">
+    <h2>Existe um caminho para o seu caso</h2>
+    <div class="tres">
+      <article class="sobe"><h3>Tenho CNPJ ou MEI</h3><p>O plano empresarial costuma sair mais barato que o individual, e dá para incluir a família conforme a regra da operadora.</p><p>Para MEI e empresário individual, a ANS pede pelo menos 6 meses de atividade. Nem toda operadora aceita MEI, e a gente já filtra isso.</p><a data-foco="mei" href="#diagnostico">Ver opções com CNPJ</a></article>
+      <article class="sobe"><h3>Não tenho CNPJ</h3><p>Dá para contratar no CPF ou entrar em um coletivo por adesão, ligado à sua profissão, formação ou entidade de classe.</p><p>Você comprova o vínculo com diploma, registro profissional ou matrícula. A gente encontra a entidade que combina com você.</p><a data-foco="cpf" href="#diagnostico">Ver opções sem CNPJ</a></article>
+      <article class="sobe"><h3>Já tenho plano</h3><p>Antes de cancelar, fale com a gente. A ordem dos passos faz diferença para aproveitar as carências que você já cumpriu.</p><p>Se o seu plano atual ainda for a melhor escolha, a gente fala.</p><a data-foco="trocar" href="#diagnostico">Comparar meu plano atual</a></article>
+    </div>
+  </div>
+</section>
+
+<section id="perguntas" class="faq">
+  <div class="dentro duas">
+    <div><h2>Sem letra miúda</h2><p class="lead">As perguntas que todo mundo faz antes de assinar.</p><a class="zap" data-zap="perguntas" href="https://wa.me/5571993764292">Perguntar no WhatsApp</a></div>
+    <div>
+      <details open><summary>O diagnóstico custa alguma coisa?</summary><p>Não. É gratuito e sem compromisso. Você só contrata se quiser.</p></details>
+      <details><summary>Vou cumprir carência de novo se eu trocar de plano?</summary><p>Depende. Algumas operadoras aproveitam a carência já cumprida em planos empresariais, e existe também a portabilidade de carências da ANS. Por isso é importante não cancelar o plano atual antes de analisar.</p></details>
+      <details><summary>Quais são os prazos máximos de carência?</summary><p>Por lei, até 24 horas para urgência e emergência, até 300 dias para parto a termo e até 180 dias para os demais casos. Doença preexistente declarada pode ter cobertura parcial por até 24 meses.</p></details>
+      <details><summary>Coparticipação vale a pena?</summary><p>A mensalidade costuma ser menor, e você paga uma parte de cada consulta ou exame. Tende a compensar para quem usa pouco. A gente faz a previsão de um ano do seu caso, com e sem, para você comparar.</p></details>
+      <details><summary>Como funciona o reajuste?</summary><p>No plano individual, o reajuste anual tem teto definido pela ANS. No empresarial, o percentual é definido pela operadora, e contratos com menos de 30 vidas recebem um índice único por operadora. Também há mudança de valor por faixa etária.</p></details>
+      <details><summary>Quais documentos vou precisar?</summary><p>Para o plano empresarial, em geral: CNPJ ativo, contrato social ou CCMEI, RG e CPF de quem vai entrar e comprovação do parentesco. A operadora pode pedir outros, e a gente te passa a lista certa.</p></details>
+      <details><summary>Vocês são uma operadora?</summary><p>Não. A Seletto é uma corretora: compara os planos de várias operadoras, cuida da contratação e continua com você depois.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="fecho">
+  <img src="img/simbolo-claro.svg" alt="" width="300" height="286" loading="lazy">
+  <h2>Descubra se existe um plano melhor para você</h2>
+  <p>Leva menos de 1 minuto para pedir.</p>
+  <a class="zap" href="#diagnostico">Fazer meu diagnóstico gratuito</a>
+</section>
+</main>
+
+<footer>
+  <div class="dentro">
+    <p><b>Seletto Seguros</b><br>Salvador, BA. Atendimento online.<br>WhatsApp (71) 99376-4292<br><a href="https://instagram.com/selettoseg">@selettoseg</a></p>
+    <p>A Seletto é corretora de seguros e não é operadora de plano de saúde. Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas das operadoras pertencem aos seus donos.<br><a href="privacidade.html">Política de privacidade</a></p>
+  </div>
+</footer>
+<a class="zap fixo" id="fixo" href="#diagnostico">Fazer diagnóstico gratuito</a>
+<script src="pagina.js"></script>
+</body>
+</html>
