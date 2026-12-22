@@ -12,8 +12,21 @@ const CIDADES = [
     desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
+    // Sem arquivo de logo, o nome entra escrito. Para trocar pelo logo: salve img/<arquivo>.webp e preencha o primeiro campo.
+    atuam: ['NotreDame Intermédica', 'Porto Saúde', 'Alice', 'Omint', 'Care Plus', 'Prevent Senior', 'MedSênior', 'Blue Med', 'São Cristóvão Saúde', 'Trasmontano', 'Ameplan', 'Biovida', 'Plena Saúde', 'São Miguel Saúde', 'Santa Helena', 'Go Care'].map(n => ['', n]),
     local: 'Corretora de Salvador, BA, com atendimento online em São Paulo.' },
 ];
+const marca = ([f, n]) => f ? `<img src="img/${f}.webp" alt="" width="150" height="54">` : `<b>${n}</b>`;
+const trilho = (ops, vezes, c = '') => `<div class="trilho${c}" aria-hidden="true">${ops.map(marca).join('').repeat(vezes)}</div>`;
+// Com muitas operadoras, a faixa vira duas linhas em sentidos opostos.
+const faixa = c => {
+  if (!c.atuam) return trilho(c.ops, 4);
+  const l = [[], []];
+  c.ops.forEach((o, i) => l[i % 2].push(o));
+  c.atuam.forEach((o, i) => l[(i + c.ops.length) % 2].splice(((i >> 1) * 2) + 1, 0, o));
+  return trilho(l[0], 2) + trilho(l[1], 2, ' oposta');
+};
+const conta = c => c.atuam ? 'Várias operadoras' : `${c.ops.length} operadoras`;
 const zap = (onde, txt, extra = '') => `<a class="zap" data-zap="${onde}" href="https://wa.me/${ZAP}"${extra}>${txt}</a>`;
 const seta = (d, c = '') => `<svg class="seta ${c}" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="${d}"/></svg>`;
 const video = (id, nome) => `<div class="tela" data-video="${id}" style="background-image:url(img/capa-${id}.webp)"><button type="button" aria-label="Assistir: ${nome}"></button></div>`;
@@ -76,21 +89,21 @@ const pagina = c => `<!DOCTYPE html>
     <div class="fala">
       <h1 id="titulo">${c.h1}</h1>
       <p id="sub">Conte seu caso em 4 toques. A gente compara as operadoras e te entrega um estudo explicado.</p>
-      <ul><li>Cotação gratuita</li><li>${c.ops.length} operadoras</li></ul>
+      <ul><li>Cotação gratuita</li><li>${conta(c)}</li></ul>
     </div>
     <p class="mao assina">prazer, Edu!</p>
     <form id="diagnostico" class="quiz" novalidate aria-label="Diagnóstico Seletto gratuito">
       <p class="mao comeca">começa por aqui ${seta('M8 12C40 4 84 14 92 56M76 44l16 14 12-18')}</p>
       <div class="qtopo"><strong>Seu estudo gratuito</strong><span id="qconta">Menos de 1 minuto</span></div>
       <div class="barra"><i id="qbarra"></i></div>
-      <p class="linha1">Cotação gratuita · ${c.ops.length} operadoras · no WhatsApp</p>
+      <p class="linha1">Cotação gratuita · ${conta(c).toLowerCase()} · no WhatsApp</p>
       <div id="qpasso"><h2 tabindex="-1">Qual é o seu caso?</h2><div class="opc">${['Tenho MEI', 'Tenho empresa', 'É para minha família', 'Não tenho CNPJ', 'Já tenho plano e quero trocar'].map(o => `<button type="button">${o}</button>`).join('')}</div></div>
       <p class="priv">Suas respostas só vão para a gente quando você envia a mensagem. <a href="privacidade.html">Privacidade</a></p>
     </form>
   </div>
 </section>
 
-<section class="faixa" aria-label="Operadoras comparadas: ${c.ops.map(o => o[1]).join(', ')}"><div class="trilho" aria-hidden="true">${[0, 1, 2, 3].map(() => c.ops.map(([f]) => `<img src="img/${f}.webp" alt="" width="150" height="54">`).join('')).join('')}</div></section>
+<section class="faixa" aria-label="${c.atuam ? `Operadoras que atuam em ${c.nome}` : 'Operadoras comparadas'}: ${[...c.ops, ...(c.atuam || [])].map(o => o[1]).join(', ')}">${faixa(c)}</section>
 
 <section class="estudo" id="estudo" aria-label="O que a Seletto faz de diferente">
   <div class="palco">
