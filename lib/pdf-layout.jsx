@@ -7,7 +7,7 @@ import { copartDe, carenciaDe, TABELAS_COPART, TABELAS_CARENCIA } from './copart
 import { linksDe } from './links.js';
 import { idadesDe, vidasDe, temCrianca } from './mensagem.js';
 
-const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
+export const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
 
 const CAP_1 = 184, CAP_N = 246; // mm úteis: primeira página (cabeçalho grande) e demais
 const MAX_HOSP = 11;
@@ -16,9 +16,9 @@ const tp = m => m.tipo === 'c' ? 't' : m.tipo;
 const oQueE = o => [o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ');
 const COPART_COL = { t: 'Coparticipação total', p: 'Coparticipação parcial', s: 'Sem coparticipação' };
 // marcas de caneta, como no site da Seletto
-const Circulo = () => <svg className="caneta" viewBox="0 0 200 70" width="200" height="70" preserveAspectRatio="none" fill="none" stroke="#17b9cc" strokeWidth="2.6" strokeLinecap="round"><path d="M150 9C104 1 36 4 14 24c-20 19 14 38 78 40 62 2 106-12 102-33C190 12 132 3 70 9" /></svg>;
+export const Circulo = () => <svg className="caneta" viewBox="0 0 200 70" width="200" height="70" preserveAspectRatio="none" fill="none" stroke="#17b9cc" strokeWidth="2.6" strokeLinecap="round"><path d="M150 9C104 1 36 4 14 24c-20 19 14 38 78 40 62 2 106-12 102-33C190 12 132 3 70 9" /></svg>;
 const Traco = () => <svg className="traco" viewBox="0 0 200 12" width="200" height="12" preserveAspectRatio="none" fill="none" stroke="#17b9cc" strokeWidth="4" strokeLinecap="round"><path d="M3 8C50 2 130 2 197 6" /></svg>;
-const Tit = ({ children }) => <h2><span>{children}<Traco /></span></h2>;
+export const Tit = ({ children }) => <h2><span>{children}<Traco /></span></h2>;
 const linhas = (txt, porLinha = 105) => Math.max(1, Math.ceil(String(txt).length / porLinha));
 const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) : r.push([x]), r), []);
 
@@ -141,8 +141,8 @@ function addRede(add, os, destaque) {
 }
 
 // Fecha a cotação dizendo o que acontece depois (o botão leva ao WhatsApp de quem fez a cotação)
-function addPassos(add) {
-  add(72, <div key="passos" className="fim"><div className="foto" /><div className="tx"><h2>Gostou de alguma opção?</h2>
+export function addPassos(add, titulo = 'Gostou de alguma opção?') {
+  add(72, <div key="passos" className="fim"><div className="foto" /><div className="tx"><h2>{titulo}</h2>
     <ol><li><i>1</i><span><b>Me diga qual fez mais sentido.</b> Tiro todas as dúvidas antes de você decidir.</span></li><li><i>2</i><span><b>Envie os documentos.</b> Eu preparo a proposta e acompanho a análise da operadora.</span></li><li><i>3</i><span><b>Comece a usar.</b> Acompanho até as carteirinhas chegarem, e continuo por perto depois.</span></li></ol>
     <a className="cta" data-wa="1">Falar comigo no WhatsApp</a></div></div>);
 }

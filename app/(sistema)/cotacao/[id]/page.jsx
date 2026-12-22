@@ -13,7 +13,7 @@ import { linkWhats, whatsCliente } from '@/lib/contato';
 import { brl, dataBR } from '@/lib/format';
 import { linksDe } from '@/lib/links';
 import { mensagemBoasVindas } from '@/lib/mensagem';
-import { Copy, ChevronLeft, MessageCircle, FileText, ExternalLink, Trash2, Undo2 } from 'lucide-react';
+import { Copy, ChevronLeft, MessageCircle, FileText, ExternalLink, Trash2, Undo2, Scale } from 'lucide-react';
 import { Iniciais, Carregando, Seg } from '@/components/ui';
 import PaginasPdf from '@/components/PaginasPdf';
 import BotaoPdf from '@/components/BotaoPdf';
@@ -51,6 +51,7 @@ function Cotacao() {
       <div style={{ display: 'flex', gap: 15, alignItems: 'center' }}><Iniciais nome={c.perfil.nome || c.perfil.empresa} g /><div><h1>{c.perfil.nome || c.perfil.empresa || 'Cliente'}</h1>
         <p className="nota">{numeroTxt(c.numero)} · {dataBR(c.criadaEm)}{c.koter?.cotacao && <> · Koter nº {c.koter.cotacao}</>}<span role="status">{salvo && ' · ' + salvo}</span></p></div></div>
       <div className="flex">
+        {temValores && <Link className="btn sec pq" href={`/estudo?cot=${id}`}><Scale size={15} />Estudo de coparticipação</Link>}
         <label className="sr" htmlFor="sts">Situação</label>
         <select id="sts" className={`sit s-${c.status}`} value={c.status} onChange={e => { const s = e.target.value, p = { status: s }; if (s === 'fechada' && !c.valorFechado) { const o = opcaoDaVenda(c); if (o) { p.valorFechado = menorTotal(o); p.produtoFechado = o.nome; } } muda(p); }}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select>
       </div>
