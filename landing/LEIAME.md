@@ -1,0 +1,10 @@
+# Landing page da Seletto (Google Ads)
+
+HTML puro. O texto das páginas fica em `gerar.mjs`: edite lá (ou em `estilo.css`, que vai embutido) e rode `node gerar.mjs` para refazer `index.html` (Salvador) e `sao-paulo.html`. Para ver: `python3 -m http.server` nesta pasta.
+
+- **Ajustes** no topo de `pagina.js`: WhatsApp, ID do Google e conversão do Google Ads.
+- **Título por anúncio**: `?foco=mei`, `empresa`, `familia`, `trocar` ou `cpf` muda título e subtítulo e pula a pergunta já respondida.
+- **Diferenciais**: textos em `PASSOS`, no `gerar.mjs`. O papel que aparece na tela imita o PDF do sistema (`lib/pdf-layout.jsx`), sempre com o aviso de exemplo ilustrativo.
+- **Operadoras de São Paulo**: lista `atuam`, no `gerar.mjs`. Para tirar uma da faixa, apague o item e rode `node gerar.mjs`.
+- **Antes de publicar**: incluir razão social e CNPJ no rodapé (a Seletto não tem SUSEP própria: não chamar de corretora); confirmar quais operadoras e produtos podem ser vendidos em São Paulo.
+- **No ar**: https://selettoseguros.com (Salvador) e /sao-paulo, no projeto `seletto-landing` da Vercel, com esta pasta como raiz.
