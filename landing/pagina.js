@@ -19,13 +19,13 @@ const PLANOS = [
 const CIDADE = document.body.dataset.cidade, NOME = document.body.dataset.nome, SALVADOR = CIDADE === 'salvador';
 const HOSPITAIS = (SALVADOR ? [['São Rafael'], ['Aliança'], ['Português'], ['Santa Izabel'], ['Mater Dei'], ['Bahia', 'Hospital da Bahia'], ['Cardiopulmonar'], ['Jorge Valente'], ['Santo Amaro'], ['Agenor Paiva'], ['Cidade', 'Hospital da Cidade'], ['Aeroporto']]
   : [['Albert Einstein'], ['Sírio-Libanês'], ['Oswaldo Cruz'], ['Beneficência Portuguesa'], ['São Luiz'], ['Samaritano'], ['Santa Catarina'], ['HCor'], ['Nove de Julho'], ['Sabará Infantil'], ['Santa Paula'], ['Edmundo Vasconcelos']]).map(([id, nome]) => ({ id, nome: nome || id }));
-// Anúncio: ?foco=mei | empresa | familia | trocar | cpf muda o título, a aba aberta e pula a pergunta já respondida.
+// Anúncio: ?foco=mei | empresa | familia | trocar | cpf muda o título, subtítulo e pula a pergunta já respondida.
 const FOCOS = {
-  mei: { h1: `Plano de saúde para MEI em ${NOME}`, sub: 'Veja quais operadoras aceitam o seu MEI, quem da família pode entrar e quais hospitais cada plano tem.', caso: 'Tenho MEI', aba: 'mei' },
-  empresa: { h1: `Plano de saúde empresarial em ${NOME}`, sub: 'Conte quem entra: sócios, funcionários e dependentes. A gente compara preço, rede e carência.', caso: 'Tenho empresa', aba: 'empresa' },
-  familia: { h1: `Plano de saúde familiar em ${NOME}`, sub: 'Conte as idades e o hospital que a família usa. A gente compara preço, rede e carência.', caso: 'É para minha família', aba: 'familia' },
+  mei: { h1: `Plano de saúde para MEI em ${NOME}`, sub: 'Veja quais operadoras aceitam o seu MEI, quem da família pode entrar e quais hospitais cada plano tem.', caso: 'Tenho MEI' },
+  empresa: { h1: `Plano de saúde empresarial em ${NOME}`, sub: 'Conte quem entra: sócios, funcionários e dependentes. A gente compara preço, rede e carência.', caso: 'Tenho empresa' },
+  familia: { h1: `Plano de saúde familiar em ${NOME}`, sub: 'Conte as idades e o hospital que a família usa. A gente compara preço, rede e carência.', caso: 'É para minha família' },
   trocar: { h1: 'Quer trocar de plano de saúde? Compare antes de cancelar', sub: 'A gente confere carência e portabilidade e compara com o seu plano atual. Não cancele antes disso.', caso: 'Já tenho plano e quero trocar' },
-  cpf: { h1: `Plano de saúde sem CNPJ em ${NOME}`, sub: 'Individual ou coletivo por adesão: conte sua idade e profissão e veja os caminhos para o seu caso.', caso: 'Não tenho CNPJ', aba: 'cpf' },
+  cpf: { h1: `Plano de saúde sem CNPJ em ${NOME}`, sub: 'Individual ou coletivo por adesão: conte sua idade e profissão e veja os caminhos para o seu caso.', caso: 'Não tenho CNPJ' },
 };
 const FAIXAS = ['0 a 18 anos', '19 a 33 anos', '34 a 48 anos', '49 a 58 anos', '59 ou mais'];
 
@@ -114,55 +114,72 @@ $('#diagnostico').addEventListener('submit', e => e.preventDefault());
 $$('[data-foco]').forEach(a => a.addEventListener('click', () => { r.caso = FOCOS[a.dataset.foco].caso || ''; r.atual = ''; sabido = !!r.caso; passo = sabido ? 1 : 0; desenha(); }));
 
 // ---- Hospitais x planos (a rede cadastrada é só de Salvador) ----
+if (SALVADOR) $('#hplanos').append(...PLANOS.map(p => el('article', {}, el('img', { src: `img/${p.op}.webp`, alt: '', width: 92, height: 62 }), el('div', {}, el('b', { textContent: p.nome }), el('small')))));
 function pintaHosp() {
-  const sel = r.hosp, tem = (p, h) => p.rede.some(x => x.replace('*', '') === h);
+  const sel = r.hosp, tem = (p, h) => p.rede.some(x => x.replace('*', '') === h), z = $('#hzap');
   $$('#hchips button').forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.id)));
-  const nomes = sel.map(nomeHosp).join(' + '), caixa = $('#hplanos'), z = $('#hzap');
+  const nomes = sel.map(nomeHosp).join(' + ');
   z.textContent = sel.length ? 'Cotar com esses hospitais' : 'Me ajude a escolher';
   z.href = link(oi + (sel.length ? ` Hospitais: ${sel.map(nomeHosp).join(', ')}.` : ''));
-  if (!SALVADOR) { $('#hachou').textContent = sel.length ? nomes : 'Tem um hospital de confiança? Marque aqui.'; return; }
-  const ok = sel.length ? PLANOS.filter(p => sel.every(h => tem(p, h))) : [];
-  $('#hachou').textContent = !sel.length ? 'Escolha um hospital para ver os planos.' : ok.length ? `${ok.length} ${ok.length > 1 ? 'planos têm' : 'plano tem'} ${nomes}` : `Nenhum plano desta lista tem ${nomes}. Há outros produtos: pergunte para a gente.`;
-  const mais = $('#hmais'); caixa.classList.remove('tudo'); mais.hidden = ok.length < 5; mais.textContent = `Ver os ${ok.length} planos`; mais.onclick = () => { caixa.classList.add('tudo'); mais.hidden = true; };
-  caixa.replaceChildren(...ok.map(p => el('article', {}, el('img', { src: `img/${p.op}.webp`, alt: '' }), el('div', {}, el('b', { textContent: p.nome }), el('small', { textContent: sel.includes('São Rafael') && p.rede.includes('São Rafael*') ? 'São Rafael só para pediatria' : `Abrangência ${p.abr.toLowerCase()}` })))));
+  if (!SALVADOR) { $('#hachou').textContent = nomes; return; }
+  const ok = PLANOS.map(p => sel.every(h => tem(p, h))), n = ok.filter(Boolean).length;
+  $('#hachou').textContent = !sel.length ? 'Escolha um hospital para começar.' : n ? `${n} ${n > 1 ? 'planos têm' : 'plano tem'} ${nomes}` : `Nenhum destes planos tem ${nomes}. Pergunte por outros.`;
+  $$('#hplanos article').forEach((a, i) => {
+    a.className = !sel.length ? '' : ok[i] ? 'sim' : 'nao';
+    a.querySelector('small').textContent = sel.includes('São Rafael') && PLANOS[i].rede.includes('São Rafael*') ? 'São Rafael só para pediatria' : `Abrangência ${PLANOS[i].abr.toLowerCase()}`;
+  });
+  $('#hplanos').classList.toggle('escolheu', sel.length > 0);
 }
 $('#hchips').append(...HOSPITAIS.map(h => { const b = el('button', { type: 'button', textContent: h.nome, onclick: () => { alterna(h.id); if (roteiro()[passo] === 'hosp') desenha(); } }); b.dataset.id = h.id; return b; }));
-if (SALVADOR && !r.hosp.length) { r.hosp = ['Santa Izabel']; pintaHosp(); r.hosp = []; } else pintaHosp();
+pintaHosp();
 desenha();
 
-// ---- Abas de perfil ----
-const abas = $$('[role=tab]');
-function abre(id, foca) {
-  abas.forEach(b => { const s = b.id === 'aba-' + id; b.setAttribute('aria-selected', s); b.tabIndex = s ? 0 : -1; if (s && foca) b.focus(); });
-  $$('.perfil').forEach(p => { const s = p.id === 'p-' + id; p.toggleAttribute('data-fecha', !s); p.classList.toggle('troca', s && !!foca); });
+// ---- Medidor de preço: só a tendência, sem valores ----
+const painel = $('#painel'), NIVEIS = ['Mensalidade menor', 'Abaixo do meio', 'No meio', 'Acima do meio', 'Mensalidade maior'];
+function mede() {
+  const d = new FormData(painel), p = (+d.get('idade') / 3 * 3 + +d.get('quarto') + +d.get('copart') + +d.get('area')) / 6;
+  $('#agulha').style.transform = `rotate(${-82 + p * 164}deg)`; $('#arco').style.strokeDashoffset = 96 - p * 96;
+  $('#nivel').textContent = NIVEIS[Math.min(4, Math.floor(p * 5))];
 }
-abas.forEach((b, i) => { b.onclick = () => abre(b.id.slice(4), true); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); abre(abas[(i + d + abas.length) % abas.length].id.slice(4), true); } }; });
-$('#perfis').classList.add('pronto'); if (foco?.aba) abre(foco.aba);
+painel.addEventListener('change', mede); painel.addEventListener('submit', e => e.preventDefault()); mede();
 
-// ---- Vídeos: prévia muda em movimento; o completo só carrega no toque ----
+// ---- Vídeos: a prévia continua se mexendo até o completo estar pronto para tocar ----
 let tocando;
-$$('.tela').forEach(tela => {
+const previas = $$('.tela').map(tela => {
   const id = tela.dataset.video, bt = tela.querySelector('button');
-  const previa = el('video', { muted: true, loop: true, playsInline: true, preload: 'none', tabIndex: -1 }); previa.setAttribute('aria-hidden', 'true'); tela.prepend(previa);
-  if (!calmo) new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!previa.src) previa.src = `video/${id}-previa.mp4`; previa.play().catch(() => {}); } else previa.pause(); }, { threshold: .3 }).observe(tela);
+  const previa = el('video', { muted: true, loop: true, playsInline: true, preload: 'none', tabIndex: -1 }); previa.setAttribute('aria-hidden', 'true'); previa.dataset.src = `video/${id}-previa.mp4`; tela.prepend(previa);
   bt.onclick = () => {
-    tocando?.pause(); evento('assistir_video', id); previa.remove(); bt.remove();
-    const v = el('video', { src: `video/${id}.mp4`, controls: true, playsInline: true, poster: `img/capa-${id}.webp` }); tela.append(v); tocando = v;
-    v.onplay = () => { if (tocando !== v) tocando?.pause(); tocando = v; }; v.play().catch(() => {}); v.focus();
+    tocando?.pause(); evento('assistir_video', id); tela.classList.add('abrindo'); bt.disabled = true;
+    const v = el('video', { src: `video/${id}.mp4`, controls: true, playsInline: true, preload: 'auto' }); v.style.opacity = 0; tela.append(v); tocando = v;
+    v.onplay = () => { if (tocando !== v) tocando?.pause(); tocando = v; };
+    v.onplaying = () => { v.style.opacity = 1; previa.remove(); bt.remove(); tela.classList.remove('abrindo'); };
+    v.play().catch(() => { v.style.opacity = 1; bt.remove(); tela.classList.remove('abrindo'); });
   };
+  return previa;
 });
-
-// ---- Marca-texto, setas, carimbos, folha e conversa entram uma vez, quando aparecem ----
 if (!calmo) {
-  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('espera'); obs.unobserve(e.target); } }), { threshold: .55, rootMargin: '0px 0px -6% 0px' });
-  $$('h1,h2,.n1,.comeca,.folha,[data-carimbo]').forEach(x => { if (x.closest('#qpasso')) return; x.classList.add('espera'); obs.observe(x); });
-  const msgs = [...$('#chat').children].slice(2); msgs.forEach(m => m.classList.add('falta'));
-  const obsChat = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; obsChat.disconnect(); msgs.forEach((m, i) => setTimeout(() => m.classList.remove('falta'), 300 + i * 650)); }, { threshold: .3 });
-  obsChat.observe($('#chat'));
+  const carrega = v => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } };
+  const perto = new IntersectionObserver(([e]) => { if (e.isIntersecting) { perto.disconnect(); previas.forEach(carrega); } }, { rootMargin: '1800px 0px' }); perto.observe($('#videos'));
+  const toca = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: s }) => { if (s) { carrega(v); v.play().catch(() => {}); } else v.pause(); }), { threshold: .3 }); previas.forEach(v => toca.observe(v));
+}
+const rolo = $('#rolo'), rola = d => rolo.scrollBy({ left: d * ($('.cartao').offsetWidth + 18) * 2, behavior: calmo ? 'auto' : 'smooth' });
+$('#vant').onclick = () => rola(-1); $('#vprox').onclick = () => rola(1);
+rolo.addEventListener('keydown', e => { if (e.target === rolo && /Arrow(Left|Right)/.test(e.key)) { e.preventDefault(); rola(e.key === 'ArrowLeft' ? -1 : 1); } });
+// Depois que o topo está pronto, busca o resto das fotos antes de a pessoa chegar nelas.
+addEventListener('load', () => setTimeout(() => $$('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }), 300));
+
+// ---- Conversa que se escreve sozinha e carimbo ----
+if (!calmo) {
+  const b = [...$('#chat').children]; let i = 2, t;
+  b.slice(2).forEach(x => x.classList.add('falta'));
+  const roda = () => { if (i < b.length) { b[i++].classList.remove('falta'); t = setTimeout(roda, 1100); } else t = setTimeout(() => { b.slice(2).forEach(x => x.classList.add('falta')); i = 2; t = setTimeout(roda, 700); }, 6000); };
+  new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(roda, 350); }, { threshold: .3 }).observe($('#chat'));
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('espera'); obs.unobserve(e.target); } }), { threshold: .6 });
+  $$('h1,[data-carimbo],.comeca').forEach(x => { x.classList.add('espera'); obs.observe(x); });
 }
 
-// ---- Cabeçalho e barra fixa do celular ----
+// ---- Cabeçalho e botão fixo do celular ----
 const topo = () => $('header').classList.toggle('cheio', scrollY > 30); addEventListener('scroll', topo, { passive: true }); topo();
 const visiveis = new Set();
 const obsFixo = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)); $('#fixo').classList.toggle('some', visiveis.size > 0); });
-[$('#diagnostico'), ...$$('main .zap'), $('#hchips'), $('.fecho')].forEach(x => obsFixo.observe(x));
+[$('#diagnostico'), ...$$('main .zap'), $('#hchips'), $('#painel'), $('.fecho')].forEach(x => obsFixo.observe(x));

@@ -3,22 +3,181 @@
 <head>
 <meta charset="utf-8">
 <title>Plano de Saúde em São Paulo: Cotação Online | Seletto</title>
-<meta name="claude:search" content="Landing page da Seletto Seguros, corretora de planos de saúde. A pessoa responde um diagnóstico rápido, compara hospitais e perfis (MEI, empresa, família, sem CNPJ) e abre o WhatsApp com a mensagem pronta. Visual azul, creme e ciano, com letra à mão, fotos e vídeos.">
+<meta name="claude:search" content="Landing page da Seletto Seguros, corretora de planos de saúde. A pessoa responde um diagnóstico rápido, mexe no medidor de preço, compara hospitais, vê vídeos e abre o WhatsApp com a mensagem pronta. Visual azul e ciano, com fotos, vídeos e bastante movimento.">
 <meta name="description" content="Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10157a">
 <meta property="og:title" content="Plano de Saúde em São Paulo: Cotação Online | Seletto"><meta property="og:description" content="Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp."><meta property="og:locale" content="pt_BR">
 <link rel="icon" href="img/favicon-32.png">
+<link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/edu-foto-cel.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="estilo.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","name":"Seletto Seguros","telephone":"+55 71 99376-4292","areaServed":"São Paulo","address":{"@type":"PostalAddress","addressLocality":"Salvador","addressRegion":"BA","addressCountry":"BR"},"sameAs":["https://instagram.com/selettoseg"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quanto custa um plano de saúde em São Paulo?","acceptedAnswer":{"@type":"Answer","text":"Depende da idade de cada pessoa, do tipo de contrato, da rede, do quarto e da coparticipação. As tabelas mudam, então a gente passa o valor do dia, na sua cotação, com a data."}},{"@type":"Question","name":"A cotação custa alguma coisa?","acceptedAnswer":{"@type":"Answer","text":"Não. A cotação e o diagnóstico são gratuitos, e você só contrata se quiser."}},{"@type":"Question","name":"MEI pode contratar plano de saúde sozinho?","acceptedAnswer":{"@type":"Answer","text":"Depende da operadora: algumas pedem um mínimo de pessoas, e nem todas aceitam MEI. A gente mostra quais atendem ao seu caso."}},{"@type":"Question","name":"Posso trocar de plano sem cumprir carência de novo?","acceptedAnswer":{"@type":"Answer","text":"Em muitos casos, sim. Pela portabilidade da ANS, em regra é preciso ter o plano ativo, em dia e com pelo menos 2 anos (3, se cumpriu cobertura parcial temporária). Em planos empresariais, algumas operadoras também aproveitam carências."}},{"@type":"Question","name":"Quais são os prazos máximos de carência?","acceptedAnswer":{"@type":"Answer","text":"Por lei, até 24 horas para urgência e emergência, até 300 dias para parto a termo e até 180 dias para os demais casos. Doença preexistente declarada pode ter cobertura parcial por até 24 meses."}},{"@type":"Question","name":"Como funciona o reajuste do plano de saúde?","acceptedAnswer":{"@type":"Answer","text":"No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Contratos empresariais com menos de 30 pessoas recebem um índice único por operadora. Também há mudança por faixa de idade."}},{"@type":"Question","name":"A Seletto é uma operadora?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma corretora: compara planos de várias operadoras, cuida da contratação e continua com você depois."}}]}]}</script>
+<style>@font-face{font-family:Anton;src:url(fontes/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Caveat;src:url(fontes/caveat.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--azul:#1b22a7;--fundo:#10157a;--noite:#0b0f3a;--ciano:#4fe3f0;--claro:#eceffc;--zap:#25d366;--lado:max(5vw,18px);--dobra:clamp(34px,5vw,72px)}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:#fff;color:var(--noite);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,4.4vw,64px);text-transform:uppercase}h2{font-size:clamp(35px,4.8vw,68px);text-transform:uppercase}h3{font-size:27px}
+p,figure{margin:0}img{max-width:100%;display:block}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}ul{list-style:none;margin:0;padding:0}
+:focus-visible{outline:3px solid var(--ciano);outline-offset:3px;box-shadow:0 0 0 3px var(--azul)}
+section{position:relative;padding:clamp(60px,7.4vw,112px) var(--lado)}
+/* cada bloco sobe por cima do anterior, com cantos redondos */
+.dobra{border-radius:var(--dobra) var(--dobra) 0 0;margin-top:calc(var(--dobra)*-1);z-index:1}
+section:has(+.dobra){padding-bottom:calc(clamp(60px,7.4vw,112px) + var(--dobra))}
+.dentro{max-width:1240px;margin:auto}
+.lado{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(36px,6vw,90px);align-items:center}
+.lead{font-size:clamp(18px,1.6vw,22px);max-width:46ch;margin-top:16px}
+.pular{position:absolute;left:-999px;z-index:20;background:#fff;padding:12px}.pular:focus{left:8px;top:8px}
+mark{color:inherit;background:none}
+.mao{font-family:Caveat,cursive;font-size:clamp(25px,2.2vw,32px);line-height:1.05;rotate:-3deg}
+.seta{width:74px;display:inline-block;vertical-align:middle}.seta path{stroke-dasharray:1;transition:stroke-dashoffset .9s .5s}.espera .seta path{stroke-dashoffset:1}
+.zap{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:14px 30px;border-radius:99px;background:var(--zap);color:#04270f;font-weight:750;font-size:18px;line-height:1.2;text-align:center;text-decoration:none;transition:transform .2s,box-shadow .2s;box-shadow:0 12px 28px -10px #0a5b2a99}
+.zap:hover{transform:translateY(-3px) scale(1.02)}.zap:active{transform:scale(.97)}
+.peq{min-height:44px;padding:9px 20px;font-size:16px}
+.carimbo{display:table;font:400 clamp(26px,2.6vw,38px)/1 Anton,sans-serif;text-transform:uppercase;color:#c9252b;padding:9px 15px 11px;border:5px solid;border-radius:9px;rotate:-6deg;margin-top:40px;transition:transform .32s cubic-bezier(.3,1.7,.5,1),opacity .12s}.carimbo.espera{transform:scale(2.6);opacity:0}
+
+header{position:fixed;z-index:10;inset:0 0 auto;display:flex;align-items:center;gap:28px;padding:11px var(--lado);color:#fff;transition:background .3s}
+header.cheio{background:var(--fundo)}
+.marca{display:flex;align-items:center;gap:8px;margin-right:auto}
+nav{display:flex;gap:26px;font-size:16px;font-weight:600}nav a{text-decoration:none;padding:10px 0}nav a:hover{color:var(--ciano)}
+
+.hero{background:linear-gradient(100deg,var(--azul),var(--fundo) 62%,var(--noite));color:#fff;padding-block:0;overflow:clip}
+.hero mark{--c:#1f6fd0;background-image:linear-gradient(177deg,transparent 62%,#2f7fe0 64%,#2f7fe0 93%,transparent 95%)}
+.grade{position:relative;max-width:1240px;margin:auto;min-height:max(690px,min(100svh,860px));display:grid;grid-template-columns:minmax(0,470px) 1fr 392px;align-items:center;padding:90px 0 44px}
+.fala{position:relative;z-index:2}#sub{font-size:19px;margin-top:20px;max-width:40ch}
+.fala ul{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-weight:650;font-size:16px}
+.fala li::before{content:"";display:inline-block;width:13px;height:7px;border:solid var(--ciano);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(3px,-3px);margin-right:9px}
+.hero .foto{position:absolute;bottom:0;left:calc(50% - 292px);width:min(780px,60vw);height:100%;-webkit-mask:linear-gradient(90deg,transparent 2%,#000 34% 72%,transparent 98%);mask:linear-gradient(90deg,transparent 2%,#000 34% 72%,transparent 98%)}
+.hero .foto img{background:url(data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAABwBQCdASoUABUAPu1krE4ppaSiKA1RMB2JZACdMtDBxG/26e5TbKEXmGBtN53CrFML5ibAAP7sPGeppwHPUUxbMcS3CwXhb6Z3AkxrncOInobRoMBFUFFy0Beupzmnl4v2ZwI5/+0bBzLad/CAP8Kj5beyLy5ouArirAxSYQoQnGSR2NXyAUz+MUlc2vzVp60CyZ4TTwD/dc1eLfr8/Padl5SvfyJE/jwWq0zIDAAAAA==) 52% 40%/cover;width:100%;height:100%;object-fit:cover;object-position:52% 40%;animation:respira 16s ease-in-out infinite alternate}
+@keyframes respira{to{transform:scale(1.045)}}
+.assina{position:absolute;color:var(--ciano);font-size:38px;left:calc(50% - 128px);bottom:64px;z-index:2;text-shadow:0 2px 14px #0b0f3a}
+.quiz{grid-column:3;position:relative;z-index:3;background:#fff;color:var(--noite);border-radius:22px;padding:22px;box-shadow:0 26px 50px -20px #060933;display:flex;flex-direction:column;scroll-margin-top:84px}
+.comeca{position:absolute;right:20px;top:-52px;color:var(--ciano)}.comeca .seta{width:52px;margin-bottom:-22px}
+.qtopo{display:flex;justify-content:space-between;gap:10px;font-size:15px}.qtopo strong{color:var(--azul)}.qtopo span{white-space:nowrap}
+.barra{height:7px;border-radius:9px;background:#e6e8f8;margin:11px 0 18px;overflow:hidden}.barra i{display:block;height:100%;width:6%;border-radius:9px;background:var(--azul);transition:width .45s}
+#qpasso{display:flex;flex-direction:column;gap:12px}
+#qpasso.entra>*{animation:entra .3s backwards}@keyframes entra{from{opacity:0;transform:translateX(22px)}}
+.entra .opc button{animation:entra .35s backwards}.entra .opc button:nth-child(2){animation-delay:.07s}.entra .opc button:nth-child(3){animation-delay:.14s}.entra .opc button:nth-child(4){animation-delay:.21s}.entra .opc button:nth-child(5){animation-delay:.28s}
+#qpasso h2{font-size:28px;outline:0;text-transform:none}.dica{font-size:15px;color:#434a78}
+.opc{display:grid;gap:9px}.opc.em2{grid-template-columns:1fr 1fr}
+.opc button,.chips button{min-height:52px;border:2px solid #cdd2f0;background:#fff;border-radius:12px;padding:9px 15px;text-align:left;font-weight:650;transition:.15s;line-height:1.25}
+.em2 button{font-size:15.5px;padding:8px 11px;min-height:48px}
+.opc button:hover,.chips button:hover{border-color:var(--azul);background:#eef0fb}
+[aria-pressed=true]{background:var(--azul)!important;border-color:var(--azul)!important;color:#fff}
+.sabe{display:flex;justify-content:space-between;align-items:center;background:#e0fafc;border-radius:10px;padding:3px 6px 3px 13px;font-weight:650;font-size:15.5px}
+.idade{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe3f8;padding:3px 0}.idade div{display:flex;align-items:center;gap:5px}
+.idade button{width:44px;height:44px;border-radius:50%;border:2px solid #cdd2f0;background:#fff;font-size:22px;line-height:1}.idade output{width:28px;text-align:center;font-weight:800;font-size:19px}
+.qpe{display:flex;gap:10px;align-items:center;padding-top:4px}
+.vai{flex:1;background:var(--azul);color:#fff;border:0;min-height:54px;border-radius:99px;font-weight:750}.vai:disabled{background:#d6d9ec;color:#5a608a;cursor:not-allowed}
+.volta{background:none;border:0;min-height:44px;padding:0 10px;text-decoration:underline;font-size:15px}
+.quiz label{font-weight:650}.quiz input{display:block;width:100%;margin-top:6px;font:inherit;font-size:18px;min-height:52px;border:2px solid #cdd2f0;border-radius:12px;padding:10px 15px;color:inherit;background:#fff}
+.resumo{background:#d9fdd3;border-radius:4px 16px 16px;padding:12px 14px;font-size:15px;white-space:pre-line;line-height:1.42}
+#qpasso .zap{width:100%}.priv{font-size:13px;line-height:1.4;color:#4c5380;margin-top:14px}
+
+
+.faixa{padding:24px 0;background:#fff;z-index:3;width:104vw;margin:-22px 0 -30px -2vw;rotate:-1.6deg;overflow:hidden;box-shadow:0 14px 34px -18px #0b0f3a88}
+.trilho{display:flex;width:max-content;animation:anda 38s linear infinite;will-change:transform}.trilho img{width:auto;height:48px;margin-right:clamp(48px,7vw,104px)}.faixa:hover .trilho{animation-play-state:paused}@keyframes anda{to{transform:translateX(-50%)}}
+
+.conversa{background:var(--ciano);overflow:clip;padding-top:clamp(100px,10vw,160px)}.conversa .zap{margin-top:30px}
+.celular{width:min(100%,362px);margin:auto;border:11px solid var(--noite);border-radius:46px;overflow:hidden;background:#ece5dc;box-shadow:0 40px 60px -30px #0b0f3a99;transform:rotate(3deg)}
+.ctopo{display:flex;gap:10px;align-items:center;background:#075e54;color:#fff;padding:16px 16px 12px}.ctopo small{display:block;font-size:13px;line-height:1.1}
+.chat{min-height:530px;padding:16px 12px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.38}
+.chat>*{background:#fff;border-radius:4px 15px 15px;padding:9px 12px;max-width:84%;align-self:flex-start;transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1);transform-origin:0 0}
+.chat .eu{background:#d9fdd3;border-radius:15px 4px 15px 15px;align-self:flex-end;transform-origin:100% 0}.chat .doc{padding:6px;width:200px}.doc svg{display:block;width:100%}.chat .falta{opacity:0;transform:scale(.7)}
+figcaption{font-size:14px;margin-top:18px;text-align:center}
+
+.preco{background:#fff}
+.painel{display:grid;grid-template-columns:1.15fr 1fr;border-radius:36px;overflow:hidden;margin-top:36px;box-shadow:0 40px 70px -40px #0b0f3a99}
+.botoes{background:var(--claro);padding:clamp(20px,3vw,44px);display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:750;font-size:18px;padding:0;margin-bottom:9px}
+.seg{display:flex;background:#fff;border-radius:99px;padding:5px}.seg label{flex:1;position:relative;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:46px;border-radius:99px;font-weight:650;padding:4px 8px;text-align:center;line-height:1.15;transition:background .2s,color .2s}.seg label:hover span{background:var(--claro)}.seg :checked+span{background:var(--azul)!important;color:#fff}.seg :focus-visible+span{outline:3px solid var(--ciano);outline-offset:2px}
+.medidor{background:var(--azul);color:#fff;padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.medidor svg{width:min(100%,330px)}#arco{transition:stroke-dashoffset .7s cubic-bezier(.3,1.3,.5,1)}#agulha{transform-origin:150px 150px;transition:transform .7s cubic-bezier(.3,1.7,.5,1)}
+#nivel{font:400 clamp(30px,3vw,42px)/1.1 Anton,sans-serif}.medidor small{font-size:14px;max-width:34ch}
+
+.hosp{background:var(--claro)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 22px}.chips button{border-radius:99px;min-height:50px;padding:8px 20px}
+.achou{font-weight:750;font-size:21px;min-height:33px;line-height:1.3}
+.planos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.planos article{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:18px;background:#fff;border-radius:20px;padding:16px 20px;min-height:100px;transition:opacity .3s,transform .35s,background .3s,box-shadow .3s}
+.planos img{width:100%;height:62px;object-fit:contain;background:#fff;border-radius:12px;padding:8px}.planos b{display:block;line-height:1.25}.planos small{font-size:14px;line-height:1.35;display:block;margin-top:3px}
+.planos .nao{opacity:.35;transform:scale(.95)}.planos .sim{background:var(--ciano);transform:translateY(-3px);box-shadow:0 16px 26px -18px var(--noite)}
+.fim{display:grid;grid-template-columns:auto minmax(0,56ch);gap:28px;align-items:center;margin-top:28px}.fim small{font-size:14px;color:#434a78}
+
+.videos{background:var(--noite);color:#fff;padding-inline:0}.cab{display:flex;justify-content:space-between;align-items:end;gap:20px;padding-inline:var(--lado);max-width:calc(1240px + 10vw)}
+.setas{display:flex;gap:10px}.setas button{width:54px;height:54px;border-radius:50%;border:2px solid var(--ciano);background:none;color:var(--ciano);font-size:22px}.setas button:hover{background:var(--ciano);color:var(--noite)}
+.rolo{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(5vw,18px,calc((100vw - 1240px)/2)) 8px;scroll-padding-inline:max(5vw,18px,calc((100vw - 1240px)/2));scrollbar-width:none}.rolo::-webkit-scrollbar{display:none}
+.cartao{flex:0 0 clamp(236px,23vw,292px);scroll-snap-align:start}.cartao h3{font:700 18px/1.3 Inter,sans-serif;margin-top:14px}
+.tela{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#1b22a7 center/cover}
+.tela video,.tela button{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tela button{border:0;background:none}
+.tela button::after{content:"";position:absolute;right:14px;top:14px;width:54px;height:54px;border-radius:50%;background:var(--ciano) no-repeat 56% 50%/19px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M0 0l10 6-10 6z' fill='%230b0f3a'/%3E%3C/svg%3E");transition:.2s}.tela button:hover::after{transform:scale(1.15)}
+.abrindo button::after{background:none;border:6px solid var(--ciano);border-right-color:transparent;animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
+
+.casos{background:#fff}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.caso{background:var(--claro);border-radius:30px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:background .3s,color .3s,transform .3s}.caso:hover{background:var(--azul);color:#fff;transform:translateY(-6px)}
+.fotoc{height:270px;overflow:hidden;background:var(--ciano);display:grid;place-items:center}.fotoc img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transition:transform .6s}.caso:hover img{transform:scale(1.06)}
+.cpf{font:400 170px/1 Anton,sans-serif;color:var(--azul);transition:transform .6s}.caso:hover .cpf{transform:scale(1.12) rotate(-4deg)}
+.caso h3{color:var(--azul);padding:26px 26px 0;transition:color .3s}.caso p{padding:10px 26px 20px}.caso>b{margin-top:auto;padding:0 26px 28px;font-size:18px;color:var(--azul);transition:color .3s}.caso:hover h3,.caso:hover>b{color:var(--ciano)}
+
+.edu{background:var(--fundo);color:#fff;overflow:clip;min-height:min(56vw,860px);display:grid;align-items:end;padding-top:clamp(280px,31vw,560px)}
+.cena{position:absolute;inset:0;overflow:hidden}.cena img{position:absolute;left:0;width:100%;height:auto;top:-13vw;max-width:none}
+.cena .fundo{filter:brightness(.85)}
+.nome{position:absolute;left:0;right:0;top:1.2vw;text-align:center;font:400 25.5vw/1 Anton,sans-serif;color:var(--ciano);letter-spacing:.01em}
+.cena::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#10157af2 0 22%,#10157a66 42%,transparent 58%),linear-gradient(0deg,#10157a 0,transparent 34%);-webkit-mask:linear-gradient(transparent 24%,#000 62%);mask:linear-gradient(transparent 24%,#000 62%)}
+.edu .dentro{position:relative;width:100%;display:flex;justify-content:space-between;align-items:end;gap:30px}.carta{max-width:400px}.carta .mao{color:var(--ciano);font-size:40px;width:max-content}.carta>p:not(.mao){margin:16px 0}
+.zero{display:flex;align-items:center;gap:18px;margin:20px 0 26px}.zero b{flex:none;font:400 62px/1 Anton,sans-serif;color:var(--ciano);white-space:nowrap}
+.vedu{width:220px;flex:none;rotate:2deg}.vedu .mao{color:var(--ciano);margin-top:14px;text-align:center;font-size:27px}
+
+
+.faq{background:#fff}.faq .lado{align-items:start;grid-template-columns:.8fr 1.2fr}.faq .zap{margin-top:28px}
+details{border-bottom:2px solid #d5d9f2}summary{list-style:none;cursor:pointer;font-weight:750;font-size:19px;line-height:1.35;padding:19px 46px 19px 0;position:relative}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:11px;font-size:30px;font-weight:400;color:var(--azul);transition:transform .25s}[open] summary::after{transform:rotate(45deg)}details p{padding:0 30px 20px 0;max-width:64ch}
+.fecho{background:var(--azul);color:#fff;text-align:center;display:grid;justify-items:center;gap:20px;overflow:clip}.fecho h2{font-size:clamp(46px,7vw,100px);max-width:12ch}.fecho img{width:clamp(110px,12vw,150px);height:auto;animation:flutua 5s ease-in-out infinite alternate}@keyframes flutua{to{transform:translateY(-14px) rotate(4deg)}}
+footer{background:var(--noite);color:#dfe3ff;font-size:15px;padding:44px var(--lado) 100px}footer .dentro{display:grid;grid-template-columns:1fr 1.6fr;gap:36px}footer a{display:inline-block;padding:6px 0}
+.fixo,.linha1{display:none}
+
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+.sobe{animation:sobe linear backwards;animation-timeline:view();animation-range:entry 0% entry 70%}@keyframes sobe{from{transform:translateY(70px)}}
+.celular{animation:balanca linear both;animation-timeline:view()}@keyframes balanca{from{transform:rotate(9deg) translateY(60px)}to{transform:rotate(-3deg) translateY(-30px)}}
+.caso{animation:sobe linear backwards;animation-timeline:view();animation-range:entry 0% entry 50%}.caso:nth-child(2){animation-range:entry 10% entry 65%}.caso:nth-child(3){animation-range:entry 20% entry 80%}
+.edu{view-timeline:--e}.cena img{animation:cena linear both;animation-timeline:--e}@keyframes cena{from{transform:scale(1.07)}to{transform:scale(1)}}
+.nome{animation:nome linear both;animation-timeline:--e}@keyframes nome{from{transform:translateY(9vw)}to{transform:translateY(-4vw)}}}}
+
+@media(max-width:1180px){nav{display:none}#sub{max-width:27ch}.fala ul{flex-direction:column}.grade{grid-template-columns:minmax(0,1fr) 120px 380px}.hero .foto{left:24%}.assina{display:none}}
+@media(max-width:960px){
+.lado,.faq .lado,.painel,.fim,.tres{grid-template-columns:minmax(0,1fr)}
+.hero .foto{left:auto;right:0;top:30px;bottom:auto;width:min(64%,440px);height:366px;-webkit-mask:linear-gradient(90deg,transparent,#000 46%),linear-gradient(transparent,#000 13% 76%,transparent);mask:linear-gradient(90deg,transparent,#000 46%),linear-gradient(transparent,#000 13% 76%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.hero .foto img{object-position:68% 0;transform-origin:60% 30%}h1{text-shadow:0 1px 12px var(--fundo)}
+.grade{display:block;min-height:0;padding:0 0 40px}.fala{height:372px;display:flex;flex-direction:column;justify-content:flex-end;width:54%;padding-bottom:22px}
+h1{font-size:clamp(27px,7.7vw,44px)}.fala ul{display:none}#sub{display:none}
+.comeca{display:none}
+.quiz{max-width:560px;margin:auto;padding:18px}.linha1{display:block;white-space:nowrap;font-size:min(14px,3.35vw);font-weight:650;margin:-6px 0 12px}
+
+h1{font-size:clamp(30px,8.7vw,52px);line-height:1.08}
+.grade{padding-bottom:66px}.setas{display:none}.planos{grid-template-columns:1fr 1fr}
+.medidor{order:-1;padding:20px;gap:8px}.medidor svg{width:210px}.medidor .zap{margin-top:8px}
+.caso{display:grid;grid-template-columns:38% 1fr}.fotoc{grid-row:1/4;height:100%;min-height:210px}.cpf{font-size:clamp(70px,20vw,150px)}.caso h3{font-size:24px;padding:20px 18px 0}.caso p{padding:8px 18px 12px;font-size:16px;line-height:1.42}.caso>b{padding:0 18px 20px;font-size:16.5px}
+.cena img{width:150%;left:-32%;top:0}.nome{top:14vw;font-size:27vw}.edu{padding-top:158vw}.cena::after{inset:0 0 auto;height:180vw;background:linear-gradient(0deg,#10157a 0 9%,transparent 34%);-webkit-mask:none;mask:none}
+.fixo{display:block;position:fixed;z-index:9;inset:auto 0 0;background:var(--noite);padding:9px 14px calc(9px + env(safe-area-inset-bottom));transition:translate .3s}.fixo .zap{width:100%;min-height:50px;box-shadow:none}.fixo.some{translate:0 110%;visibility:hidden}}
+@media(max-width:600px){header .peq span{display:none}.trilho img{height:36px}.faixa{padding:20px 0}
+main section .zap{width:100%}.painel{border-radius:28px}.seg span{font-size:15.5px;padding:4px 3px}
+.planos{grid-template-columns:minmax(0,1fr);gap:9px}.planos article{min-height:74px;padding:8px 14px}.planos img{height:52px}.planos:not(.escolheu),.planos .nao{display:none}.planos .sim{transform:none}
+.zero b{font-size:56px}footer .dentro{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.qtopo{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.trilho{flex-wrap:wrap;width:auto;justify-content:center;gap:16px}.trilho img:nth-child(n+7){display:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","name":"Seletto Seguros","telephone":"+55 71 99376-4292","areaServed":"São Paulo","address":{"@type":"PostalAddress","addressLocality":"Salvador","addressRegion":"BA","addressCountry":"BR"},"sameAs":["https://instagram.com/selettoseg"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quanto custa um plano de saúde em São Paulo?","acceptedAnswer":{"@type":"Answer","text":"Depende das idades, do tipo de contrato, dos hospitais, do quarto e da coparticipação. As tabelas mudam, então a gente passa o valor do dia na sua cotação."}},{"@type":"Question","name":"A cotação custa alguma coisa?","acceptedAnswer":{"@type":"Answer","text":"Não. É gratuita, e você só contrata se quiser."}},{"@type":"Question","name":"MEI pode contratar plano de saúde sozinho?","acceptedAnswer":{"@type":"Answer","text":"Depende da operadora: algumas pedem um mínimo de pessoas, e nem todas aceitam MEI. A gente mostra quais atendem ao seu caso."}},{"@type":"Question","name":"Posso trocar de plano sem cumprir carência de novo?","acceptedAnswer":{"@type":"Answer","text":"Em muitos casos, sim. Pela portabilidade da ANS, em regra é preciso ter o plano ativo, em dia e com pelo menos 2 anos (3, se cumpriu cobertura parcial temporária). Em planos empresariais, algumas operadoras também aproveitam carências."}},{"@type":"Question","name":"Como funciona o reajuste do plano de saúde?","acceptedAnswer":{"@type":"Answer","text":"No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Também há mudança por faixa de idade."}},{"@type":"Question","name":"A Seletto é uma operadora?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma corretora: compara planos de várias operadoras, cuida da contratação e continua com você depois."}}]}]}</script>
 </head>
 <body data-cidade="sao-paulo" data-nome="São Paulo">
 <a class="pular" href="#diagnostico">Ir para o diagnóstico</a>
 <header>
   <a class="marca" href="#topo" aria-label="Seletto Seguros"><img src="img/simbolo-claro.svg" alt="" width="46" height="44"><img src="img/logotipo-branco.svg" alt="" width="114" height="43"></a>
-  <nav aria-label="Seções"><a href="#perfis">Para quem é</a><a href="#hospitais">Hospitais</a><a href="#trocar">Trocar de plano</a><a href="#perguntas">Perguntas</a></nav>
+  <nav aria-label="Seções"><a href="#preco">Preço</a><a href="#hospitais">Hospitais</a><a href="#videos">Vídeos</a><a href="#casos">MEI e família</a><a href="#perguntas">Perguntas</a></nav>
   <a class="zap peq" data-zap="topo" href="https://wa.me/5571993764292"><span>Falar no&nbsp;</span>WhatsApp</a>
 </header>
 <main>
@@ -27,8 +186,8 @@
   <div class="grade">
     <div class="fala">
       <h1 id="titulo">Plano de saúde em São Paulo: compare <mark>antes de contratar</mark></h1>
-      <p id="sub">Conte seu caso em 4 toques. A gente compara as operadoras e te explica as diferenças no WhatsApp, sem “planês”.</p>
-      <ul><li>Cotação gratuita</li><li>5 operadoras</li><li>Do “oi” ao pós-venda</li></ul>
+      <p id="sub">Conte seu caso em 4 toques. A gente compara as operadoras e te explica tudo no WhatsApp.</p>
+      <ul><li>Cotação gratuita</li><li>5 operadoras</li></ul>
     </div>
     <p class="mao assina">prazer, Edu!</p>
     <form id="diagnostico" class="quiz" novalidate aria-label="Diagnóstico Seletto gratuito">
@@ -36,142 +195,103 @@
       <div class="qtopo"><strong>Diagnóstico gratuito</strong><span id="qconta">Menos de 1 minuto</span></div>
       <div class="barra"><i id="qbarra"></i></div>
       <p class="linha1">Cotação gratuita · 5 operadoras · no WhatsApp</p>
-      <div id="qpasso"><h2 tabindex="-1">Qual é o seu caso?</h2><p><a class="zap" data-zap="diagnostico" href="https://wa.me/5571993764292">Pedir cotação no WhatsApp</a></p></div>
+      <div id="qpasso"><h2 tabindex="-1">Qual é o seu caso?</h2><div class="opc"><button type="button">Tenho MEI</button><button type="button">Tenho empresa</button><button type="button">É para minha família</button><button type="button">Não tenho CNPJ</button><button type="button">Já tenho plano e quero trocar</button></div></div>
       <p class="priv">Suas respostas só vão para a gente quando você envia a mensagem. <a href="privacidade.html">Privacidade</a></p>
     </form>
   </div>
 </section>
 
-<section class="ops" aria-label="Operadoras comparadas"><p>A gente compara</p><ul><li><img src="img/amil.webp" alt="Amil" width="300" height="108"></li><li><img src="img/bradesco.webp" alt="Bradesco Saúde" width="300" height="108"></li><li><img src="img/sulamerica.webp" alt="SulAmérica" width="300" height="108"></li><li><img src="img/unimed.webp" alt="Seguros Unimed" width="300" height="108"></li><li><img src="img/hapvida.webp" alt="Hapvida" width="300" height="108"></li></ul></section>
+<section class="faixa" aria-label="Operadoras comparadas: Amil, Bradesco Saúde, SulAmérica, Seguros Unimed, Hapvida"><div class="trilho" aria-hidden="true"><img src="img/amil.webp" alt="" width="150" height="54"><img src="img/bradesco.webp" alt="" width="150" height="54"><img src="img/sulamerica.webp" alt="" width="150" height="54"><img src="img/unimed.webp" alt="" width="150" height="54"><img src="img/hapvida.webp" alt="" width="150" height="54"><img src="img/amil.webp" alt="" width="150" height="54"><img src="img/bradesco.webp" alt="" width="150" height="54"><img src="img/sulamerica.webp" alt="" width="150" height="54"><img src="img/unimed.webp" alt="" width="150" height="54"><img src="img/hapvida.webp" alt="" width="150" height="54"><img src="img/amil.webp" alt="" width="150" height="54"><img src="img/bradesco.webp" alt="" width="150" height="54"><img src="img/sulamerica.webp" alt="" width="150" height="54"><img src="img/unimed.webp" alt="" width="150" height="54"><img src="img/hapvida.webp" alt="" width="150" height="54"><img src="img/amil.webp" alt="" width="150" height="54"><img src="img/bradesco.webp" alt="" width="150" height="54"><img src="img/sulamerica.webp" alt="" width="150" height="54"><img src="img/unimed.webp" alt="" width="150" height="54"><img src="img/hapvida.webp" alt="" width="150" height="54"></div></section>
 
-<section class="preco creme" id="preco">
+<section class="conversa" id="trocar">
   <div class="dentro lado">
-    <div>
-      <h2>Quanto custa um plano de saúde em São Paulo? <mark>Depende de 5 coisas.</mark></h2>
-      <p class="lead">Desconfie de preço solto em anúncio. Dois planos da mesma operadora podem ter valor, hospital e regra bem diferentes. É isto que muda a mensalidade:</p>
-      <ul class="cinco"><li>Idade de cada pessoa</li><li>CNPJ, CPF ou adesão</li><li>Hospitais da rede</li><li>Enfermaria ou apartamento</li><li>Com ou sem coparticipação</li></ul>
-      <a class="zap" data-zap="preco" href="https://wa.me/5571993764292">Quero meu comparativo</a>
-    </div>
-    <div class="mesa">
-      <p class="mao n1">é isto que você recebe <svg class="seta " viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path pathLength="1" d="M10 8C10 40 40 58 92 50M74 34l20 15-18 18"/></svg></p>
-      <div class="folha">
-        <div class="ftopo"><img src="img/simbolo-claro.svg" alt="" width="34" height="32"><b>Seu comparativo</b><span>exemplo ilustrativo</span></div>
-        <table><thead><tr><td></td><th>Opção A</th><th>Opção B</th><th>Opção C</th></tr></thead><tbody>
-        <tr><th>Mensalidade</th><td><i class="borr">R$ 000</i></td><td><i class="borr">R$ 000</i></td><td><i class="borr">R$ 000</i></td></tr>
-        <tr class="mk"><th>Seu hospital</th><td class="ok">Tem</td><td class="ok">Tem</td><td class="no">Não tem</td></tr>
-        <tr><th>Abrangência</th><td>Nacional</td><td>Regional</td><td>Nacional</td></tr>
-        <tr><th>Quarto</th><td>Enferm.</td><td>Apto.</td><td>Apto.</td></tr>
-        <tr><th>Coparticip.</th><td>Com</td><td>Sem</td><td>Com</td></tr>
-        <tr class="mk"><th>Carência</th><td class="ok">Aproveita</td><td>Parcial</td><td>Completa</td></tr>
-        </tbody></table>
-        <p class="mao n2">a C pode até ser mais barata, mas não tem o seu hospital</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="perfis" id="perfis">
-  <div class="dentro">
-    <h2>Plano de saúde para MEI, empresa e família</h2>
-    <div class="abas" role="tablist" aria-label="Escolha o seu caso"><button type="button" role="tab" id="aba-mei" aria-controls="p-mei" aria-selected="true">MEI</button><button type="button" role="tab" id="aba-empresa" aria-controls="p-empresa" aria-selected="false" tabindex="-1">Empresa</button><button type="button" role="tab" id="aba-familia" aria-controls="p-familia" aria-selected="false" tabindex="-1">Família</button><button type="button" role="tab" id="aba-cpf" aria-controls="p-cpf" aria-selected="false" tabindex="-1">Sem CNPJ</button></div>
-    <article class="perfil" role="tabpanel" id="p-mei" aria-labelledby="aba-mei">
-      <div class="midia"><div class="print"><img src="img/mei.webp" width="618" height="676" alt="Empreendedora sorrindo no balcão da padaria" loading="lazy"></div><div class="mini"><div class="tela" data-video="cnpj" style="background-image:url(img/capa-cnpj.webp)"><button type="button" aria-label="Assistir: Tenho MEI: plano pelo CNPJ compensa?"></button></div></div><p class="mao">padaria, salão, obra, consultório...</p></div>
-      <div><h3>Plano de saúde para MEI e CNPJ pequeno</h3><dl><div><dt>Seu MEI precisa de 6 meses</dt><dd>É o mínimo de atividade que a ANS pede para o empresário individual contratar.</dd></div><div><dt>A família pode entrar</dt><dd>Cônjuge e filhos, e em alguns contratos outros parentes. Não precisa ter funcionário.</dd></div><div><dt>Nem toda operadora aceita MEI</dt><dd>O mínimo de pessoas também muda. A gente já compara só as que aceitam o seu caso.</dd></div><div><dt>Uma vez por ano, você comprova o CNPJ</dt><dd>Mantenha o MEI ativo e em dia. Sem isso, a operadora pode encerrar o contrato.</dd></div></dl>
-      <p class="doc"><b>Separe:</b> CCMEI, RG e CPF de todos e comprovante de parentesco.</p><a class="zap" data-foco="mei" href="#diagnostico">Cotar com meu MEI</a></div></article>
-    <article class="perfil" role="tabpanel" id="p-empresa" aria-labelledby="aba-empresa" data-fecha>
-      <div class="midia"><div class="print"><img src="img/edu-serio.webp" width="1000" height="1114" alt="Eduardo Ribeiro, da Seletto Seguros" loading="lazy"></div><p class="mao">dos sócios à equipe toda</p></div>
-      <div><h3>Plano de saúde empresarial para PME</h3><dl><div><dt>Sócios, funcionários e dependentes</dt><dd>Você conta quem entra. A gente monta a cotação por faixa de idade.</dd></div><div><dt>Menos de 30 pessoas</dt><dd>Pode haver carência, e o reajuste anual é um índice único por operadora.</dd></div><div><dt>30 pessoas ou mais</dt><dd>Quem entra em até 30 dias do contrato ou da admissão não cumpre carência.</dd></div><div><dt>Benefício que cabe no mês</dt><dd>Dá para comparar enfermaria, apartamento e coparticipação antes de decidir.</dd></div></dl>
-      <p class="doc"><b>Separe:</b> CNPJ ativo, contrato social, documentos e vínculo de cada pessoa.</p><a class="zap" data-foco="empresa" href="#diagnostico">Cotar para minha empresa</a></div></article>
-    <article class="perfil" role="tabpanel" id="p-familia" aria-labelledby="aba-familia" data-fecha>
-      <div class="midia"><div class="print"><img src="img/familia.webp" width="1080" height="550" alt="Pai, mãe e dois filhos rindo juntos no sofá" loading="lazy"></div><p class="mao">o hospital das crianças entra na conta</p></div>
-      <div><h3>Plano de saúde familiar, com ou sem CNPJ</h3><dl><div><dt>A idade de cada um muda o preço</dt><dd>São 10 faixas, e a última começa aos 59. Por isso a gente pergunta idade, e não só quantidade.</dd></div><div><dt>Pediatria primeiro</dt><dd>Há planos em que um hospital atende só criança, e outros em que não atende. A gente confere.</dd></div><div><dt>Bebê a caminho?</dt><dd>Parto a termo pode ter até 300 dias de carência. Vale planejar antes.</dd></div><div><dt>Bebê nasceu?</dt><dd>Em plano com obstetrícia, dá para incluir em até 30 dias sem nova carência.</dd></div></dl>
-      <p class="doc"><b>Separe:</b> RG e CPF de todos, certidão de casamento ou nascimento.</p><a class="zap" data-foco="familia" href="#diagnostico">Cotar para minha família</a></div></article>
-    <article class="perfil" role="tabpanel" id="p-cpf" aria-labelledby="aba-cpf" data-fecha>
-      <div class="midia so"><div class="mini"><div class="tela" data-video="sem-cnpj" style="background-image:url(img/capa-sem-cnpj.webp)"><button type="button" aria-label="Assistir: Não tenho CNPJ. Consigo um plano?"></button></div></div><p class="mao">sua profissão pode abrir a porta</p></div>
-      <div><h3>Plano de saúde sem CNPJ</h3><dl><div><dt>Individual</dt><dd>Contratado no seu CPF. O reajuste anual tem teto definido pela ANS.</dd></div><div><dt>Coletivo por adesão</dt><dd>Ligado à sua profissão, formação ou entidade de classe. As opções dependem da sua profissão e da entidade.</dd></div><div><dt>Você comprova o vínculo</dt><dd>Com diploma, registro profissional ou matrícula de estudante, conforme a entidade.</dd></div><div><dt>A oferta muda por cidade e idade</dt><dd>Conte sua profissão no WhatsApp e a gente procura as entidades que servem para você.</dd></div></dl>
-      <p class="doc"><b>Separe:</b> RG, CPF, comprovante de residência e do vínculo profissional.</p><a class="zap" data-foco="cpf" href="#diagnostico">Cotar sem CNPJ</a></div></article>
-  </div>
-</section>
-
-<section id="hospitais" class="hosp creme">
-  <div class="dentro">
-    <h2>Quais hospitais <mark>não podem faltar?</mark></h2>
-    <p class="lead">A rede muda de um produto para outro, mesmo dentro da mesma operadora. Escolha os seus e a gente confirma quais planos têm hoje.</p>
-    <div class="chips" id="hchips"></div>
-    <div class="res"><p class="achou" id="hachou" aria-live="polite"></p><a class="zap" data-zap="hospitais" href="https://wa.me/5571993764292" id="hzap">Cotar com esses hospitais</a></div>
-    <div class="planos" id="hplanos"></div><button type="button" class="mais" id="hmais" hidden></button>
-    <p class="fino">Lista de hospitais conhecidos da cidade, para você indicar preferência. Aparecer aqui não significa que o hospital está na rede de um plano específico.</p>
-  </div>
-</section>
-
-<section class="trocar" id="trocar">
-  <div class="dentro lado">
-    <div>
-      <p class="carimbo vermelho" data-carimbo>Não cancele antes</p>
-      <h2>Seu plano subiu? Manda o boleto. A gente faz a conta.</h2>
-      <p class="lead">Trocar de plano de saúde tem ordem certa. É ela que protege as carências que você já cumpriu.</p>
-      <ol class="linha">
-        <li><b>Você manda uma foto do boleto</b>Ou da carteirinha. Dá para ver o plano, a categoria e o que comparar.</li>
-        <li><b>A gente confere carência e portabilidade</b>Tempo de plano, pagamento em dia e a regra de cada operadora.</li>
-        <li><b>O plano novo é aprovado</b>Só siga com a proposta aceita e a data de início em mãos.</li>
-        <li><b>Aí, sim, você cancela o antigo</b>Na portabilidade, o pedido deve sair em até 5 dias depois de entrar no novo.</li>
-      </ol>
-      <p class="honesto">Se o seu plano atual ainda for a melhor escolha, a gente fala.</p>
+    <div class="sobe">
+      <h2>Seu plano subiu? Manda o boleto.</h2>
+      <p class="lead">A gente compara com outras operadoras e te mostra se vale trocar. Se o seu ainda for o melhor, a gente fala.</p>
       <a class="zap" data-zap="trocar" href="https://wa.me/5571993764292">Mandar meu boleto</a>
+      <p class="carimbo" data-carimbo>Não cancele antes</p>
     </div>
     <figure>
       <div class="celular"><div class="ctopo"><img src="img/simbolo-claro.svg" alt="" width="36" height="34"><span><b>Seletto Seguros</b><small>online</small></span></div>
         <div class="chat" id="chat">
           <p class="eu">Oi! Meu plano subiu de novo. Dá pra ver se tem algo melhor?</p>
-          <p class="eu doc"><svg viewBox="0 0 220 96" role="img" aria-label="Foto de um boleto com o valor borrado"><rect width="220" height="96" rx="6" fill="#fff"/><path d="M12 18h90M12 34h140M12 46h110" stroke="#c9cddf" stroke-width="7" stroke-linecap="round"/><path d="M150 18h54" stroke="#ff5a5f" stroke-width="11" stroke-linecap="round"/><path d="M14 74h192" stroke="#0b0f3a" stroke-width="26" stroke-dasharray="3 3 6 2 2 4 5 3"/></svg></p>
-          <p>Recebi! Quem usa o plano hoje e qual hospital não pode faltar?</p>
+          <p class="eu doc"><svg viewBox="0 0 220 96" role="img" aria-label="Foto de um boleto"><rect width="220" height="96" rx="6" fill="#fff"/><path d="M12 18h90M12 34h140M12 46h110" stroke="#c9cddf" stroke-width="7" stroke-linecap="round"/><path d="M150 18h54" stroke="#ff5a5f" stroke-width="11" stroke-linecap="round"/><path d="M14 74h192" stroke="#0b0f3a" stroke-width="26" stroke-dasharray="3 3 6 2 2 4 5 3"/></svg></p>
+          <p>Recebi! Quem usa o plano e qual hospital não pode faltar?</p>
           <p class="eu">Eu, minha esposa e 2 filhos. São Luiz.</p>
-          <p>Há quanto tempo vocês estão nesse plano? É para ver a carência.</p>
+          <p>Há quanto tempo vocês têm esse plano? É para ver a carência.</p>
           <p class="eu">Uns 3 anos</p>
-          <p>Ótimo. Vou comparar e te mando as opções lado a lado.</p>
+          <p>Ótimo! Vou comparar e te mando as opções lado a lado.</p>
         </div></div>
       <figcaption>Conversa ilustrativa</figcaption>
     </figure>
   </div>
 </section>
 
+<section class="preco dobra" id="preco">
+  <div class="dentro">
+    <h2 class="sobe">Quanto custa um plano de saúde em São Paulo?</h2>
+    <p class="lead">Mexa aqui e veja o que faz a mensalidade subir ou descer.</p>
+    <form class="painel" id="painel">
+      <div class="botoes">
+        <fieldset><legend>Idade</legend><div class="seg"><label><input type="radio" name="idade" value="0"><span>até 18</span></label><label><input type="radio" name="idade" value="1" checked><span>19 a 43</span></label><label><input type="radio" name="idade" value="2"><span>44 a 58</span></label><label><input type="radio" name="idade" value="3"><span>59+</span></label></div></fieldset>
+        <fieldset><legend>Quarto</legend><div class="seg"><label><input type="radio" name="quarto" value="0" checked><span>Enfermaria</span></label><label><input type="radio" name="quarto" value="1"><span>Apartamento</span></label></div></fieldset>
+        <fieldset><legend>Coparticipação</legend><div class="seg"><label><input type="radio" name="copart" value="0" checked><span>Com</span></label><label><input type="radio" name="copart" value="1"><span>Sem</span></label></div></fieldset>
+        <fieldset><legend>Onde atende</legend><div class="seg"><label><input type="radio" name="area" value="0" checked><span>Na região</span></label><label><input type="radio" name="area" value="1"><span>No Brasil todo</span></label></div></fieldset>
+      </div>
+      <div class="medidor">
+        <svg viewBox="0 0 300 172" aria-hidden="true"><path d="M30 150a120 120 0 0 1 240 0" fill="none" stroke="#ffffff2e" stroke-width="34" stroke-linecap="round"/><path id="arco" d="M30 150a120 120 0 0 1 240 0" fill="none" stroke="#4fe3f0" stroke-width="34" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200"/><g id="agulha"><path d="M144 150L150 52l6 98z" fill="#fff"/></g><circle cx="150" cy="150" r="15" fill="#fff"/></svg>
+        <p id="nivel" aria-live="polite">Mensalidade menor</p>
+        <small>Mostra a tendência. O preço certo depende da operadora e das idades.</small>
+        <a class="zap" data-zap="preco" href="https://wa.me/5571993764292">Ver meu preço</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="hospitais" class="hosp dobra">
+  <div class="dentro">
+    <h2 class="sobe">Qual hospital não pode faltar?</h2>
+    <p class="lead">Escolha os seus. A gente confirma quais planos têm cada um hoje.</p>
+    <div class="chips" id="hchips"></div>
+    <p class="achou" id="hachou" aria-live="polite"></p>
+    <div class="planos" id="hplanos"></div>
+    <div class="fim"><a class="zap" data-zap="hospitais" href="https://wa.me/5571993764292" id="hzap">Cotar com esses hospitais</a><small>Lista para você indicar preferência. A rede depende do plano, e a gente confirma na sua cotação.</small></div>
+  </div>
+</section>
+
+<section id="videos" class="videos dobra">
+  <div class="dentro cab"><div><h2 class="sobe">O Eduardo responde em 30 segundos</h2></div>
+    <div class="setas"><button type="button" id="vant" aria-label="Vídeos anteriores">←</button><button type="button" id="vprox" aria-label="Próximos vídeos">→</button></div></div>
+  <div class="rolo" id="rolo" tabindex="0" aria-label="Vídeos de dúvidas"><article class="cartao"><div class="tela" data-video="eduardo" style="background-image:url(img/capa-eduardo.webp)"><button type="button" aria-label="Assistir: Quem é o Eduardo e como a Seletto trabalha"></button></div><h3>Quem é o Eduardo e como a Seletto trabalha</h3></article><article class="cartao"><div class="tela" data-video="cnpj" style="background-image:url(img/capa-cnpj.webp)"><button type="button" aria-label="Assistir: Tenho MEI: plano pelo CNPJ compensa?"></button></div><h3>Tenho MEI: plano pelo CNPJ compensa?</h3></article><article class="cartao"><div class="tela" data-video="sem-cnpj" style="background-image:url(img/capa-sem-cnpj.webp)"><button type="button" aria-label="Assistir: Não tenho CNPJ. Consigo um plano?"></button></div><h3>Não tenho CNPJ. Consigo um plano?</h3></article><article class="cartao"><div class="tela" data-video="coparticipacao" style="background-image:url(img/capa-coparticipacao.webp)"><button type="button" aria-label="Assistir: Coparticipação: economia ou armadilha?"></button></div><h3>Coparticipação: economia ou armadilha?</h3></article><article class="cartao"><div class="tela" data-video="enfermaria" style="background-image:url(img/capa-enfermaria.webp)"><button type="button" aria-label="Assistir: Enfermaria ou apartamento?"></button></div><h3>Enfermaria ou apartamento?</h3></article></div>
+</section>
+
+<section id="casos" class="casos dobra">
+  <div class="dentro"><h2 class="sobe">Plano de saúde para MEI, empresa e família</h2>
+  <div class="tres"><a class="caso" data-foco="mei" href="#diagnostico"><div class="fotoc"><img src="img/mei.webp" width="618" height="676" alt="Empreendedora sorrindo no balcão da padaria" loading="lazy"></div><h3>Tenho MEI ou empresa</h3><p>Dá para contratar pelo CNPJ e incluir a família. Para MEI, a ANS pede 6 meses de atividade, e nem toda operadora aceita.</p><b>Cotar com meu CNPJ<span aria-hidden="true">&nbsp;→</span></b></a><a class="caso" data-foco="familia" href="#diagnostico"><div class="fotoc"><img src="img/familia.webp" width="900" height="458" alt="Pai, mãe e dois filhos rindo juntos no sofá" loading="lazy"></div><h3>É para minha família</h3><p>A idade de cada um pesa no preço, e o hospital das crianças também entra na conta. A gente confere os dois.</p><b>Cotar para a família<span aria-hidden="true">&nbsp;→</span></b></a><a class="caso" data-foco="cpf" href="#diagnostico"><div class="fotoc"><b class="cpf" aria-hidden="true">CPF</b></div><h3>Não tenho CNPJ</h3><p>Você pode ter um plano individual ou entrar pela sua profissão, no coletivo por adesão. A gente acha o caminho.</p><b>Cotar sem CNPJ<span aria-hidden="true">&nbsp;→</span></b></a></div></div>
+</section>
+
 <section class="edu" id="quem">
-  <div class="cena" aria-hidden="true"><img class="fundo" src="img/edu-foto.webp" alt="" width="1400" height="1560" loading="lazy"><b class="nome">EDUARDO</b><img class="frente" src="img/edu-frente.webp" alt="" width="1400" height="1560" loading="lazy"></div>
+  <div class="cena" aria-hidden="true"><img class="fundo" src="img/edu-foto.webp" srcset="img/edu-foto-900.webp 900w, img/edu-foto.webp 1400w" sizes="(max-width:960px) 150vw, 100vw" alt="" width="1400" height="1560" loading="lazy"><b class="nome">EDUARDO</b><img class="frente" src="img/edu-frente.webp" srcset="img/edu-frente-900.webp 900w, img/edu-frente.webp 1400w" sizes="(max-width:960px) 150vw, 100vw" alt="" width="1400" height="1560" loading="lazy"></div>
   <div class="dentro">
     <div class="carta">
-      <p class="mao">prazer!</p>
-      <h2>Eu sou o Edu, da Seletto Seguros.</h2>
-      <p>Corretor bom não é o que empurra plano. É o que lê a regra por você e fala quando não vale a pena. Eu comparo, explico e continuo por perto depois que o plano começa.</p>
-      <div class="zero"><b>R$ 0</b><span>é o que você paga pela consultoria da Seletto, da cotação ao pós-venda.</span></div>
+      <h2>Quem vai cuidar do seu plano</h2>
+      <p>Eu comparo, explico e continuo por perto depois que o plano começa. E falo quando não vale a pena trocar.</p>
+      <div class="zero"><b>R$ 0</b><span>pela consultoria, da cotação ao pós&#8209;venda</span></div>
       <a class="zap" data-zap="eduardo" href="https://wa.me/5571993764292">Falar com a Seletto</a>
     </div>
-    <div class="vedu"><div class="tela" data-video="eduardo" style="background-image:url(img/capa-eduardo.webp)"><button type="button" aria-label="Assistir: Quem é o Eduardo e como a Seletto trabalha"></button></div><p class="mao">dá o play, são 34 segundos</p></div>
   </div>
 </section>
 
-<section class="mitos">
-  <div class="dentro"><h2>Mito ou verdade?</h2>
-  <div class="quatro"><article><h3>“Plano empresarial é só para empresa grande.”</h3><p class="carimbo vermelho" data-carimbo>Mito</p><p>Com CNPJ ativo, até quem é MEI pode contratar para si e para a família, conforme a operadora.</p></article><article><h3>“Se eu trocar, perco todas as carências.”</h3><p class="carimbo azul" data-carimbo>Nem sempre</p><p>Existe a portabilidade da ANS, e algumas operadoras aproveitam o tempo que você já cumpriu.</p></article><article><h3>“Plano mais caro é sempre melhor.”</h3><p class="carimbo vermelho" data-carimbo>Mito</p><p>Preço alto não garante o hospital que você usa. Bom é o plano que funciona perto de você.</p></article><article><h3>“Urgência tem carência de no máximo 24 horas.”</h3><p class="carimbo verde" data-carimbo>Verdade</p><p>É o prazo máximo que a Lei 9.656 permite para urgência e emergência.</p></article></div></div>
+<section id="perguntas" class="faq dobra">
+  <div class="dentro lado"><div><h2 class="sobe">Perguntas de quem vai contratar</h2><a class="zap" data-zap="perguntas" href="https://wa.me/5571993764292">Perguntar no WhatsApp</a></div>
+  <div><details open><summary>Quanto custa um plano de saúde em São Paulo?</summary><p>Depende das idades, do tipo de contrato, dos hospitais, do quarto e da coparticipação. As tabelas mudam, então a gente passa o valor do dia na sua cotação.</p></details><details><summary>A cotação custa alguma coisa?</summary><p>Não. É gratuita, e você só contrata se quiser.</p></details><details><summary>MEI pode contratar plano de saúde sozinho?</summary><p>Depende da operadora: algumas pedem um mínimo de pessoas, e nem todas aceitam MEI. A gente mostra quais atendem ao seu caso.</p></details><details><summary>Posso trocar de plano sem cumprir carência de novo?</summary><p>Em muitos casos, sim. Pela portabilidade da ANS, em regra é preciso ter o plano ativo, em dia e com pelo menos 2 anos (3, se cumpriu cobertura parcial temporária). Em planos empresariais, algumas operadoras também aproveitam carências.</p></details><details><summary>Como funciona o reajuste do plano de saúde?</summary><p>No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Também há mudança por faixa de idade.</p></details><details><summary>A Seletto é uma operadora?</summary><p>Não. É uma corretora: compara planos de várias operadoras, cuida da contratação e continua com você depois.</p></details></div></div>
 </section>
 
-<section class="escolhas creme">
-  <div class="dentro">
-    <h2>Duas escolhas que mudam <mark>a mensalidade</mark></h2>
-    <div class="dupla">
-      <article><div class="tela" data-video="enfermaria" style="background-image:url(img/capa-enfermaria.webp)"><button type="button" aria-label="Assistir: Enfermaria ou apartamento: qual escolher?"></button></div><div><h3>Enfermaria <span class="mao">ou</span> apartamento</h3><p>Na enfermaria, o quarto é dividido em caso de internação e a mensalidade tende a ser menor. No apartamento, o quarto é só seu.</p><p>Em muitos planos, consultas, exames e hospitais são os mesmos nas duas.</p></div></article>
-      <article><div class="tela" data-video="coparticipacao" style="background-image:url(img/capa-coparticipacao.webp)"><button type="button" aria-label="Assistir: Coparticipação: economia ou armadilha?"></button></div><div><h3>Com <span class="mao">ou</span> sem coparticipação</h3><p>Com coparticipação, a mensalidade tende a ser menor e você paga uma parte de cada consulta ou exame. Costuma servir para quem usa pouco.</p><p>A gente faz a previsão de um ano do seu caso, dos dois jeitos.</p></div></article>
-    </div>
-  </div>
-</section>
-
-<section id="perguntas" class="faq">
-  <div class="dentro lado"><div><h2>Perguntas de quem está pesquisando plano de saúde</h2><p class="mao">faltou a sua? manda pra gente</p><a class="zap" data-zap="perguntas" href="https://wa.me/5571993764292">Perguntar no WhatsApp</a></div>
-  <div><details open><summary>Quanto custa um plano de saúde em São Paulo?</summary><p>Depende da idade de cada pessoa, do tipo de contrato, da rede, do quarto e da coparticipação. As tabelas mudam, então a gente passa o valor do dia, na sua cotação, com a data.</p></details><details><summary>A cotação custa alguma coisa?</summary><p>Não. A cotação e o diagnóstico são gratuitos, e você só contrata se quiser.</p></details><details><summary>MEI pode contratar plano de saúde sozinho?</summary><p>Depende da operadora: algumas pedem um mínimo de pessoas, e nem todas aceitam MEI. A gente mostra quais atendem ao seu caso.</p></details><details><summary>Posso trocar de plano sem cumprir carência de novo?</summary><p>Em muitos casos, sim. Pela portabilidade da ANS, em regra é preciso ter o plano ativo, em dia e com pelo menos 2 anos (3, se cumpriu cobertura parcial temporária). Em planos empresariais, algumas operadoras também aproveitam carências.</p></details><details><summary>Quais são os prazos máximos de carência?</summary><p>Por lei, até 24 horas para urgência e emergência, até 300 dias para parto a termo e até 180 dias para os demais casos. Doença preexistente declarada pode ter cobertura parcial por até 24 meses.</p></details><details><summary>Como funciona o reajuste do plano de saúde?</summary><p>No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Contratos empresariais com menos de 30 pessoas recebem um índice único por operadora. Também há mudança por faixa de idade.</p></details><details><summary>A Seletto é uma operadora?</summary><p>Não. É uma corretora: compara planos de várias operadoras, cuida da contratação e continua com você depois.</p></details></div></div>
-</section>
-
-<section class="fecho">
-  <div class="foto"><img src="img/edu-serio.webp" alt="" width="1000" height="1114" loading="lazy"></div>
-  <div class="dentro"><h2>Bora achar o seu plano?</h2><p>Mande as idades, a cidade e o hospital que não pode faltar. O resto é com a gente.</p><a class="zap" href="#diagnostico">Fazer minha cotação gratuita</a><p class="mao">(71) 99376-4292</p></div>
+<section class="fecho dobra">
+  <img src="img/simbolo-claro.svg" alt="" width="300" height="286">
+  <h2>Bora achar o seu plano?</h2>
+  <p>Leva menos de 1 minuto para pedir.</p>
+  <a class="zap" href="#diagnostico">Fazer minha cotação gratuita</a>
 </section>
 </main>
 <footer><div class="dentro">
