@@ -25,13 +25,14 @@ function medir(doc, blocos) {
       const m = M[e.dataset.b], fim = y(itens[k + 1]), ls = [...e.querySelectorAll('tr[data-linha]')];
       if (!m.linhas.length) { m.h = fim - y(e); return; }
       ls.forEach(l => { m.linhas[l.dataset.linha] = l.getBoundingClientRect().height / z; });
-      const t0 = y(ls[0]); m.cont ||= t0 - y(e.querySelector('table'));
+      const t0 = y(ls[0]); m.cont ||= t0 - y(e.querySelector('.tt') || e.querySelector('table'));
       if (ls[0].dataset.linha === '0') m.cab = t0 - y(e);
       const ult = ls.at(-1); if (+ult.dataset.linha === m.linhas.length - 1) m.pe = fim - ult.getBoundingClientRect().bottom / z;
     });
   }
   const resto = util.resto ?? util.capa + 60 * mm, plano = [[]]; let usado = 0;
-  const cap = () => plano.length === 1 ? util.capa : resto, nova = () => { plano.push([]); usado = 0; };
+  const cap = () => (plano.length === 1 ? util.capa : resto) - 3 * mm, // folga antes do rodapé
+     nova = () => { plano.push([]); usado = 0; };
   M.forEach((m, i) => {
     if (!m.linhas.length) { if (plano.at(-1).length && usado + m.h > cap()) nova(); plano.at(-1).push({ i, de: 0, ate: 0 }); usado += m.h; return; }
     let de = 0; const n = m.linhas.length;
@@ -76,9 +77,11 @@ export default function PaginasPdf({ paginas: previstas, wa, disc = DISC, consul
   }, []);
   // botões de WhatsApp que ficam dentro das páginas
   useEffect(() => { ref.current?.querySelectorAll('a[data-wa]').forEach(a => { a.href = wa; }); });
-  return <div className="pdfvp" ref={vp}><div className="pdfdoc" ref={ref}>
+  return <div className="pdfvp" ref={vp}><div className={`pdfdoc${consultor.whatsapp === CONSULTOR.whatsapp ? ' com-edu' : ''}`} ref={ref}>
     {paginas.map((p, i) => <section className="pg" key={i} data-capa={p.grande ? 1 : undefined}>
-      {p.grande ? <div className="hd"><img className="sym" src="/simbolo-claro.svg" alt="" /><img className="wm" src="/logotipo-branco.svg" alt="Seletto Seguros" />
+      {p.grande && p.foto ? <div className={`hd foto${p.sobe ? ' sobe' : ''}`}><div className="img" /><div className="veu" /><img className="wm" src="/logotipo-branco.svg" alt="Seletto Seguros" /><span className="num">{p.numero}</span>
+        <div className="base"><p className="oque">{p.oque}</p><h1 className={p.nome.length > 44 ? 'pp' : p.nome.length > 24 ? 'p' : ''}>{p.nome}</h1><p>{p.linha}</p></div></div>
+        : p.grande ? <div className="hd"><img className="sym" src="/simbolo-claro.svg" alt="" /><img className="wm" src="/logotipo-branco.svg" alt="Seletto Seguros" />
         <h1 dangerouslySetInnerHTML={{ __html: p.titulo }} /><p>{p.sub}</p>
         <div className="meta">{p.meta.map(([a, b]) => <div key={a}><span>{a}</span><b>{b}</b></div>)}</div></div>
         : <div className="hd pq"><img className="wm" src="/logotipo-azul.svg" alt="Seletto Seguros" /><span>{p.ref}</span></div>}

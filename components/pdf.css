@@ -25,69 +25,93 @@
 .pdfdoc .alert{background:#eceffd;border-radius:3mm;padding:3mm 4.5mm;margin:0 0 5mm;font-size:9.5pt}
 .pdfdoc .alert b{color:#1b22a7}
 .pdfdoc .tag{line-height:1.4;display:inline-block;background:#4fe3f0;color:#0b1050;font-weight:700;font-size:8.3pt;border-radius:1.6mm;padding:.6mm 2.4mm}
+/* capa das cotações: foto, nome do cliente e o destaque encostado nela */
+.pdfdoc .hd.foto{height:104mm;padding:11mm 14mm;background:#1b22a7}
+.pdfdoc .hd.foto .img{position:absolute;left:0;top:0;width:210mm;height:104mm;background:url(/pdf/familia.jpg) 50% 30%/cover}
+.pdfdoc .hd.foto .veu{position:absolute;left:0;top:0;width:210mm;height:104mm;background:linear-gradient(180deg,rgba(15,20,110,.6) 0%,rgba(20,26,134,.08) 30%,rgba(20,26,134,.72) 60%,rgba(20,26,134,1) 88%),linear-gradient(90deg,rgba(18,24,125,.78) 0%,rgba(18,24,125,0) 52%)}
+.pdfdoc .hd.foto .wm{width:40mm}
+.pdfdoc .hd.foto .num{position:absolute;right:14mm;top:14mm;font-size:10.5pt;font-weight:600}
+.pdfdoc .hd.foto .base{position:absolute;left:14mm;right:14mm;bottom:23mm}
+.pdfdoc .hd.foto p{max-width:none;font-size:12pt;color:#fff}
+.pdfdoc .hd.foto .oque{font-weight:600;font-size:13pt;color:#7eedf6}
+.pdfdoc .hd.foto h1{margin:1.5mm 0 2.5mm;font-size:44pt;max-width:none}.pdfdoc .hd.foto h1.p{font-size:32pt}.pdfdoc .hd.foto h1.pp{font-size:23pt;line-height:1.12}
+.pdfdoc .hd.foto:not(.sobe){height:92mm}.pdfdoc .hd.foto:not(.sobe) .img,.pdfdoc .hd.foto:not(.sobe) .veu{height:92mm}.pdfdoc .hd.foto:not(.sobe) .base{bottom:10mm}
+.pdfdoc .hd.foto.sobe+.in{margin-top:-15mm;padding-top:0;position:relative}
+/* títulos com traço de caneta */
+.pdfdoc h2>span{position:relative;display:inline-block;padding-bottom:2.4mm}
+.pdfdoc .traco{position:absolute;left:0;bottom:-.8mm;width:100%;height:2mm;display:block}
 /* destaque */
-.pdfdoc .dq{display:flex;gap:8mm;align-items:center;justify-content:space-between;background:#141a86;color:#fff;border-radius:5mm;padding:5.5mm 7mm;margin-bottom:7mm}
-.pdfdoc .dq>div:first-child{flex:1}
-.pdfdoc .dq h3{display:flex;align-items:center;gap:3mm;font:700 16pt/1.2 var(--f-corpo),sans-serif;letter-spacing:-.2px;color:#fff;margin:2.6mm 0 1.6mm}
-.pdfdoc .dq .lgb{background:#fff;border-radius:2mm;padding:1.3mm 2.4mm;display:inline-flex}
-.pdfdoc .dq p{margin:0;font-size:9.8pt;color:#dfe4ff;line-height:1.45}
-.pdfdoc .dq .pr{text-align:right;white-space:nowrap}
-.pdfdoc .dq .pr span{display:block;font-size:9pt;color:#c9d0ff}
-.pdfdoc .dq .pr b{display:block;font-size:23pt;line-height:1.2;letter-spacing:-.6px;color:#4fe3f0}
+.pdfdoc .dq{display:flex;gap:7mm;align-items:center;background:#fff;border-radius:6mm;padding:7mm 8mm;margin-bottom:7mm;border:.3mm solid #dfe4f2;box-shadow:0 3mm 9mm rgba(15,20,90,.16)}
+.pdfdoc .dq .tx{flex:1}
+.pdfdoc .dq h3{display:flex;align-items:center;gap:4.5mm;font:700 18pt/1.15 var(--f-corpo),sans-serif;letter-spacing:-.3px;color:#12173a;margin:3.4mm 0 2.6mm}
+.pdfdoc .dq h3 small{display:block;font-size:10pt;font-weight:500;letter-spacing:0;color:#58617f;margin-top:.6mm}
+.pdfdoc .dq p{margin:0;font-size:10.8pt;color:#424b6b;line-height:1.45}
+.pdfdoc .dq .pr{text-align:center;white-space:nowrap;padding:0 3mm}
+.pdfdoc .dq .pr span{display:block;font-size:10pt;color:#58617f}
+.pdfdoc .dq .pr b{display:block;position:relative;font-size:25pt;line-height:1.2;letter-spacing:-.7px;color:#1b22a7;margin:3.4mm 0;padding:0 4mm}
+.pdfdoc .caneta{position:absolute;left:-1mm;top:-3mm;width:calc(100% + 2mm);height:calc(100% + 6mm)}
 /* comparativo */
-.pdfdoc table{width:100%;border-collapse:separate;border-spacing:0;font-size:9.5pt;margin-bottom:6mm;font-variant-numeric:tabular-nums}
+.pdfdoc table{width:100%;border-collapse:separate;border-spacing:0;font-size:10pt;margin-bottom:6mm;font-variant-numeric:tabular-nums}
 .pdfdoc .lg{max-width:100%;object-fit:contain;display:block}
-.pdfdoc .lgc{width:22mm;flex:none;display:flex;align-items:center}
-.pdfdoc .lgc img{max-height:6.5mm;object-position:left}
-.pdfdoc table.cmp th{font-size:8.8pt;font-weight:600;color:#58617f;text-align:right;padding:0 4mm 2.2mm;border-bottom:.4mm solid #1b22a7}
-.pdfdoc table.cmp th:first-child{text-align:left}
-.pdfdoc table.cmp td{height:15.5mm;padding:0 4mm;border-bottom:.25mm solid #dfe4f2;text-align:right;vertical-align:middle;white-space:nowrap}
+.pdfdoc .lgc{width:24mm;flex:none;display:flex;align-items:center}
+.pdfdoc .lgc img{max-height:7mm;object-position:left}
+.pdfdoc table.cmp th{font-size:9.4pt;line-height:1.25;font-weight:600;color:#58617f;text-align:right;padding:0 4mm 2.4mm;width:34mm;border-bottom:.3mm solid #cfd6ea}
+.pdfdoc table.cmp th:first-child{text-align:left;width:auto}
+.pdfdoc table.cmp td{height:17mm;padding:0 4mm;border-bottom:.25mm solid #e3e7f3;text-align:right;vertical-align:middle;white-space:nowrap}
 .pdfdoc table.cmp td:first-child{text-align:left}
-.pdfdoc table.cmp tr.on td{background:#eceffd}
-.pdfdoc table.cmp .pl{display:flex;align-items:center;gap:4mm}.pdfdoc table.cmp .pl b{display:block;font-size:11.5pt;line-height:1.25}.pdfdoc table.cmp small{font-size:8.8pt;color:#58617f}
-.pdfdoc table.cmp .v{display:block;font-size:12.5pt;letter-spacing:-.2px;color:#1b22a7}
-.pdfdoc .nd{color:#8089a5;font-size:8.8pt}
+.pdfdoc table.cmp tr.on td{background:#e9fafc}
+.pdfdoc table.cmp .pl{display:flex;align-items:center;gap:4mm}.pdfdoc table.cmp .pl b{display:block;font-size:12.5pt;line-height:1.25}.pdfdoc table.cmp small{font-size:9.6pt;color:#58617f}
+.pdfdoc table.cmp .v{display:block;font-size:13.5pt;letter-spacing:-.2px;color:#1b22a7}
+.pdfdoc .nd{color:#a3abc2}
 /* tabelas por faixa e de coparticipação */
 .pdfdoc th{font-weight:600;text-align:left;padding:2.5mm 3mm;vertical-align:bottom}
 .pdfdoc td{padding:1.9mm 3mm;border-bottom:.25mm solid #e3e7f3;vertical-align:middle}
 .pdfdoc td.l{color:#424b6b;font-weight:600;width:32mm}
 .pdfdoc .v{font-weight:700;color:#1b22a7;font-size:11pt}
-.pdfdoc .fim-in{height:.1mm}
+.pdfdoc .fim-in{height:.1mm}.pdfdoc .in>div{display:flow-root}
 .pdfdoc table.kt{table-layout:fixed}.pdfdoc table.kt td{text-align:center;padding:1.5mm 2.2mm}.pdfdoc table.kt td.l{text-align:left}
 .pdfdoc table.kt.mini{font-size:8pt}
 .pdfdoc table.kt tr.lgs th{text-align:right;padding:0 1.5mm 2.8mm;vertical-align:middle}
 .pdfdoc table.kt tr.lgs th:first-child{text-align:left}.pdfdoc table.kt tr.lgs th span{font-size:8.2pt;font-weight:450;color:#58617f}
 .pdfdoc table.kt tr.lgs .lg{display:inline-block}
-.pdfdoc table.kt tr.prod td{background:#1b22a7;color:#fff;border:0;line-height:1.25;padding-block:2.3mm}
-.pdfdoc table.kt tr.prod td:first-child{border-radius:2mm 0 0 2mm;color:#d5daff}.pdfdoc table.kt tr.prod td:last-child{border-radius:0 2mm 2mm 0}
+.pdfdoc table.kt tr.prod td{background:none;color:#1b22a7;border-bottom:.5mm solid #1b22a7;line-height:1.25;padding-block:0 2.2mm;vertical-align:bottom}
+.pdfdoc table.kt tr.prod td:first-child{color:#58617f}
+.pdfdoc .tt{display:flex;align-items:center;gap:4mm;margin:0 0 4mm;min-height:8mm;font-size:9.4pt;line-height:1.3;color:#58617f}.pdfdoc .tt img{height:7.5mm;width:auto;flex:none}.pdfdoc .tt b{color:#1b22a7;font-size:11pt}
 .pdfdoc table.kt tr.tot td{background:#eceffd;border:0}
-.pdfdoc table.kt td.ok{color:#0f6b3d;font-weight:600}
+.pdfdoc table.kt .ok{display:inline-block;background:#def5e7;color:#0c5a32;font-weight:700;font-size:8.8pt;line-height:1.3;border-radius:3mm;padding:.5mm 2.6mm}.pdfdoc table.kt.mini .ok{font-size:7.4pt;padding:.3mm 1.6mm}
 .pdfdoc .duas{display:grid;grid-template-columns:1fr 1fr;gap:9mm;align-items:start}
 .pdfdoc .notas{margin:-3mm 0 5mm;padding:0 0 0 4mm;font-size:8.3pt;color:#58617f;list-style:disc}
-/* rede */
-.pdfdoc .cards{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-bottom:5mm}
-.pdfdoc .card{background:#fff;border:.3mm solid #d9dff0;border-radius:4mm;padding:4.5mm 5mm;box-shadow:none}
-.pdfdoc .card.best{border:.6mm solid #1b22a7}
-.pdfdoc .cb{display:flex;gap:3mm;align-items:center;padding-bottom:3mm;border-bottom:.25mm solid #e3e7f3}
-.pdfdoc .cb b{display:block;font-size:12pt;line-height:1.25}.pdfdoc .cb small{font-size:8.8pt;color:#58617f}
-.pdfdoc .cb .lgc:empty{display:none}
-.pdfdoc .card ul{margin:3mm 0 0;padding:0;list-style:none;font-size:9.4pt}
-.pdfdoc .card li{padding:.35mm 0 .35mm 5mm;position:relative}
-.pdfdoc .card li:before{content:"";position:absolute;left:.2mm;top:1.5mm;width:2.7mm;height:1.4mm;border:solid #17a2b4;border-width:0 0 .55mm .55mm;transform:rotate(-45deg)}
-.pdfdoc .card li.st{font-weight:700}.pdfdoc .card li.mais{color:#58617f}.pdfdoc .card li.mais:before{display:none}
-.pdfdoc .card li em{font-style:normal;font-weight:600;font-size:7.8pt;background:#fff0cf;color:#7d4e06;border-radius:1.3mm;padding:.2mm 1.6mm;margin-left:1.6mm;white-space:nowrap}
-.pdfdoc .card .dif{margin-top:3mm;font-size:8.8pt;color:#424b6b}
-.pdfdoc .card a.rc{display:inline-block;margin-top:2.5mm;font-size:8.8pt;font-weight:700;color:#1b22a7;text-decoration:none}
+/* rede: uma faixa por plano */
+.pdfdoc .plano{display:flex;gap:7mm;border-top:.3mm solid #cfd6ea;padding:5mm 0 5.5mm}
+.pdfdoc .plano.best{background:#e9fafc;border-top:0;border-radius:4mm;padding:5mm 5mm 5.5mm;margin:0 -5mm}.pdfdoc .plano.limpo{border-top:0}.pdfdoc .plano.ult{margin-bottom:8mm}
+.pdfdoc .plano .qual{width:42mm;flex:none}.pdfdoc .plano .qual .lg{margin-bottom:2.6mm;max-width:34mm}
+.pdfdoc .plano .qual b{display:block;font-size:14pt;line-height:1.2;letter-spacing:-.2px}.pdfdoc .plano .qual small{display:block;font-size:9.8pt;color:#58617f;margin:.6mm 0 2.4mm}
+.pdfdoc .plano .hosp{flex:1}
+.pdfdoc .plano ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.1mm 3mm;font-size:10pt;line-height:1.35}
+.pdfdoc .plano li{padding-left:5.4mm;position:relative}
+.pdfdoc .plano li:before{content:"";position:absolute;left:.2mm;top:1.25mm;width:3mm;height:1.5mm;border:solid #17a2b4;border-width:0 0 .6mm .6mm;transform:rotate(-45deg)}
+.pdfdoc .plano li.st{font-weight:700}.pdfdoc .plano li.mais{color:#58617f}.pdfdoc .plano li.mais:before{display:none}
+.pdfdoc .plano li em{display:inline-block;font-style:normal;font-weight:600;font-size:8pt;line-height:1.35;background:#fff0cf;color:#7d4e06;border-radius:1.3mm;padding:.2mm 1.6mm;margin-left:1.4mm;white-space:nowrap}
+.pdfdoc .plano p{margin:3mm 0 0;font-size:9.6pt;line-height:1.45;color:#424b6b}.pdfdoc .plano a{font-weight:700;color:#1b22a7;text-decoration:none;white-space:nowrap}
 /* coparticipação */
-.pdfdoc .copart{display:flex;gap:4mm;margin-bottom:6mm}
-.pdfdoc .copart>div{flex:1;background:#f4f6fb;border-radius:4mm;padding:4.5mm 4.8mm}
-.pdfdoc .copart h3{margin:0;font:700 11pt/1.25 var(--f-corpo),sans-serif;letter-spacing:0;color:#1b22a7}.pdfdoc .copart small{font-size:8.5pt;color:#58617f}
-.pdfdoc .copart p{margin:1.6mm 0 0;font-size:9pt;color:#424b6b;line-height:1.45}.pdfdoc .copart p.q{color:#12173a}
+.pdfdoc .copart{display:flex;gap:7mm;margin-bottom:8mm}
+.pdfdoc .copart>div{flex:1;border-top:1mm solid #1b22a7;padding-top:3.6mm}
+.pdfdoc .copart h3{margin:0;font:700 12.5pt/1.25 var(--f-corpo),sans-serif;letter-spacing:-.1px;color:#12173a}.pdfdoc .copart small{font-size:9pt;color:#58617f}
+.pdfdoc .copart p{margin:2.4mm 0 0;font-size:9.6pt;color:#424b6b;line-height:1.46}.pdfdoc .copart p.q{color:#12173a}
+.pdfdoc .peso{margin:3mm 0 3.4mm;font-size:9pt;line-height:1.35;color:#58617f}.pdfdoc .peso b{color:#12173a}
+.pdfdoc .peso span{display:block}.pdfdoc .peso i{display:block;height:2.6mm;border-radius:1.3mm;background:#e6eaf6;margin:.9mm 0 2mm;overflow:hidden}
+.pdfdoc .peso u{display:block;height:2.6mm;border-radius:1.3mm;background:#1b22a7}.pdfdoc .peso u.uso{background:#2cc4d6}
 /* fechamento */
-.pdfdoc .fim{background:#f4f6fb;border-radius:5mm;padding:6mm 7mm;position:relative}
-.pdfdoc .fim ol{list-style:none;margin:0;padding:0;display:flex;gap:6mm;counter-reset:p}
-.pdfdoc .fim li{flex:1;font-size:9.2pt;color:#424b6b;line-height:1.42}.pdfdoc .fim li b{display:block;font-size:10.8pt;color:#12173a;margin-bottom:.6mm}
-.pdfdoc .fim .cta{display:inline-block;margin-top:4.5mm;background:#25d366;color:#04331a;font-weight:700;font-size:10.5pt;line-height:1.3;text-decoration:none;border-radius:2.6mm;padding:2.4mm 6mm}
+.pdfdoc .fim{position:relative;background:#1b22a7;color:#fff;border-radius:6mm;padding:8mm 9mm;margin:4mm 0 9mm;overflow:hidden}
+.pdfdoc .fim h2{color:#fff;font-size:21pt;margin:0 0 4.5mm}
+.pdfdoc .fim ol{list-style:none;margin:0;padding:0;display:grid;gap:2.6mm}
+.pdfdoc .fim li{display:flex;gap:3.4mm;font-size:10.2pt;line-height:1.42;color:#dbe1ff}.pdfdoc .fim li b{color:#fff}
+.pdfdoc .fim li i{flex:none;font:400 13pt/1.1 PAnton,sans-serif;color:#4fe3f0;width:4mm}
+.pdfdoc .fim .cta{display:inline-block;margin-top:5.5mm;background:#25d366;color:#04331a;font-weight:700;font-size:12pt;line-height:1.3;text-decoration:none;border-radius:3mm;padding:2.8mm 7mm}
+.pdfdoc .fim .foto{display:none}
+.pdfdoc.com-edu .fim .tx{width:99mm}
+.pdfdoc.com-edu .fim{margin-top:14mm;overflow:visible}
+.pdfdoc.com-edu .fim .foto{display:block;position:absolute;right:5mm;bottom:0;width:64mm;height:93mm;background:url(/pdf/eduardo.webp) 50% 0/cover no-repeat}
 /* rodapé */
 .pdfdoc .ft{position:absolute;left:14mm;right:14mm;bottom:0;color:#58617f;padding:3.5mm 0 6mm;border-top:.3mm solid #d9dff0;display:flex;align-items:center;font-size:8.6pt;line-height:1.4;background:#fff}
 .pdfdoc .ft .dc{flex:1;font-size:7.3pt;line-height:1.4;padding-right:8mm}
