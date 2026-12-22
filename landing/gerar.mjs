@@ -1,9 +1,11 @@
 // Gera index.html (Salvador) e sao-paulo.html a partir deste modelo: node gerar.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BUSCAS } from './buscas.mjs';
-import { OPERADORAS } from './operadoras.mjs';
+import { OPERADORAS as TODAS } from './operadoras.mjs';
 const ANS = JSON.parse(readFileSync(new URL('dados-ans.json', import.meta.url), 'utf8'));
 const CSSOP = readFileSync(new URL('operadora.css', import.meta.url), 'utf8');
+// Com alerta da ANS (venda suspensa ou em acompanhamento) não entram no site: pedido do Edu, 22/12/2026. Para voltar, tire o `alerta` em operadoras.mjs, ponha o logo em `atuam` e tire o desvio do vercel.json.
+const OPERADORAS = TODAS.filter(o => !o.alerta);
 const CSS = readFileSync(new URL('estilo.css', import.meta.url), 'utf8');
 const ZAP = '5571993764292';
 const SITE = 'https://selettoseguros.com';
@@ -17,8 +19,8 @@ const CIDADES = [
     desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Compare hospitais, carência e tipo de contrato. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
-    // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Ampla e Go Care ficam fora: venda suspensa pela ANS (12/2026).
-    atuam: [['sp-notredame', 'NotreDame Intermédica', 125], ['sp-porto-seguro-saude', 'Porto Saúde', 104], ['sp-alice', 'Alice', 82], ['sp-omint', 'Omint', 102], ['sp-care-plus', 'Care Plus', 125], ['sp-prevent-senior', 'Prevent Senior', 99], ['sp-blue-med', 'Blue Med', 125], ['sp-medsenior', 'MedSênior', 106], ['sp-sao-cristovao', 'São Cristóvão Saúde', 98], ['sp-trasmontano', 'Trasmontano', 121], ['sp-ameplan', 'Ameplan', 125], ['sp-sao-miguel', 'São Miguel Saúde', 118], ['sp-biovida', 'Biovida', 125], ['sp-plena-saude', 'Plena Saúde', 72], ['sp-select', 'Select Saúde', 122], ['sp-elite-saude', 'Elite Saúde', 88], ['sp-gs-garantia', 'GS Garantia de Saúde', 118], ['sp-sagrada-familia', 'Sagrada Família Saúde', 107], ['proasa', 'Proasa Saúde']],
+    // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Quem está com alerta da ANS fica fora (operadoras.mjs).
+    atuam: [['sp-notredame', 'NotreDame Intermédica', 125], ['sp-porto-seguro-saude', 'Porto Saúde', 104], ['sp-alice', 'Alice', 82], ['sp-omint', 'Omint', 102], ['sp-care-plus', 'Care Plus', 125], ['sp-prevent-senior', 'Prevent Senior', 99], ['sp-medsenior', 'MedSênior', 106], ['sp-sao-cristovao', 'São Cristóvão Saúde', 98], ['sp-trasmontano', 'Trasmontano', 121], ['sp-sao-miguel', 'São Miguel Saúde', 118], ['sp-biovida', 'Biovida', 125], ['sp-plena-saude', 'Plena Saúde', 72], ['sp-elite-saude', 'Elite Saúde', 88], ['sp-gs-garantia', 'GS Garantia de Saúde', 118], ['sp-sagrada-familia', 'Sagrada Família Saúde', 107], ['proasa', 'Proasa Saúde']],
     local: 'Consultoria especializada em planos de saúde. Atendimento online em São Paulo, a partir de Salvador, BA.' },
 ];
 const endereco = (o, c) => `/${o.slug}-${c.id}`;
