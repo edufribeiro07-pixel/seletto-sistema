@@ -99,7 +99,7 @@ const pagina = c => `<!DOCTYPE html>
       <p class="mao comeca">começa por aqui ${seta('M8 12C40 4 84 14 92 56M76 44l16 14 12-18')}</p>
       <div class="qtopo"><strong>Seu estudo gratuito</strong><span id="qconta">Menos de 1 minuto</span></div>
       <div class="barra"><i id="qbarra"></i></div>
-      <p class="linha1">Cotação gratuita · ${conta(c).toLowerCase()} · no WhatsApp</p>
+      <p class="linha1">${c.atuam ? "Grátis" : "Cotação gratuita"} · ${conta(c).toLowerCase()} · no WhatsApp</p>
       <div id="qpasso"><h2 tabindex="-1">Qual é o seu caso?</h2><div class="opc">${['Tenho MEI', 'Tenho empresa', 'É para minha família', 'Não tenho CNPJ', 'Já tenho plano e quero trocar'].map(o => `<button type="button">${o}</button>`).join('')}</div></div>
       <p class="priv">Suas respostas só vão para a gente quando você envia a mensagem. <a href="privacidade.html">Privacidade</a></p>
     </form>
