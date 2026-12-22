@@ -8,7 +8,7 @@ import Opcoes from '@/components/Opcoes';
 import { lerCotacao, atualizarCotacao, excluirCotacao, listarContratos, STATUS, MOTIVOS_PERDA, numeroTxt } from '@/lib/dados';
 import { avisar, confirmar } from '@/lib/avisos';
 import { gerarMensagem, CFG_PADRAO, PERFIL_PADRAO } from '@/lib/mensagem';
-import { hospitaisDe, menorTotal } from '@/lib/opcoes';
+import { hospitaisDe, menorTotal, opcaoDaVenda } from '@/lib/opcoes';
 import { linkWhats, whatsCliente } from '@/lib/contato';
 import { brl, dataBR } from '@/lib/format';
 import { linksDe } from '@/lib/links';
@@ -31,7 +31,10 @@ function Cotacao() {
   useEffect(() => { if (admin) listarContratos().then(l => setContrato(l.find(x => x.cotacaoId === id) || null)).catch(() => {}); }, [admin, id]);
   useEffect(() => { lerCotacao(id).then(x => x ? setC({ ...x, perfil: { ...PERFIL_PADRAO, ...x.perfil }, cfg: { ...CFG_PADRAO, ...x.cfg } }) : setErro('Cotação não encontrada.')).catch(e => setErro(e.message)); }, [id]);
   function muda(patch) {
-    setC(x => ({ ...x, ...patch })); setTexto(null); setSalvo('Salvando…');
+    // a mensagem editada à mão só é refeita quando a mudança altera o texto (telefone e situação não alteram)
+    const novo = { ...c, ...patch }, gera = x => gerarMensagem({ opcoes: x.opcoes, perfil: x.perfil, cfg: x.cfg, destaque: x.destaque });
+    if (texto != null && gera(novo) !== gera(c)) setTexto(null);
+    setC(x => ({ ...x, ...patch })); setSalvo('Salvando…');
     clearTimeout(tm.current); pend.current = { ...pend.current, ...patch }; tm.current = setTimeout(() => { const p = pend.current; pend.current = {}; return atualizarCotacao(id, p).then(() => setSalvo('Salvo')).catch(e => { pend.current = { ...p, ...pend.current }; setSalvo('Erro ao salvar: ' + e.message); }); }, 600);
   }
   const msg = useMemo(() => c && gerarMensagem({ opcoes: c.opcoes, perfil: c.perfil, cfg: c.cfg, destaque: c.destaque }), [c]);
@@ -49,7 +52,7 @@ function Cotacao() {
         <p className="nota">{numeroTxt(c.numero)} · {dataBR(c.criadaEm)}{c.koter?.cotacao && <> · Koter nº {c.koter.cotacao}</>}<span role="status">{salvo && ' · ' + salvo}</span></p></div></div>
       <div className="flex">
         <label className="sr" htmlFor="sts">Situação</label>
-        <select id="sts" className={`sit s-${c.status}`} value={c.status} onChange={e => { const s = e.target.value, p = { status: s }; if (s === 'fechada' && !c.valorFechado) { const o = c.opcoes.find(o => o.key === c.destaque) || c.opcoes.find(o => o.mods.length); if (o) { p.valorFechado = menorTotal(o); p.produtoFechado = o.nome; } } muda(p); }}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select>
+        <select id="sts" className={`sit s-${c.status}`} value={c.status} onChange={e => { const s = e.target.value, p = { status: s }; if (s === 'fechada' && !c.valorFechado) { const o = opcaoDaVenda(c); if (o) { p.valorFechado = menorTotal(o); p.produtoFechado = o.nome; } } muda(p); }}>{STATUS.map(s => <option key={s[0]} value={s[0]}>{s[1]}</option>)}</select>
       </div>
     </div></div>
     {c.status === 'perdida' && <div className="card" style={{ marginBottom: 16 }}><div className="campos">

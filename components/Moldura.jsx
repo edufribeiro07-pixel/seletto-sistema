@@ -31,9 +31,10 @@ export function Saudacao({ children, acoes }) {
 const ativo = (h, pth) => h === '/' || h === '/admin' ? pth === h || (h === '/' && pth.startsWith('/cotacao')) : pth.startsWith(h);
 
 export default function Moldura({ children }) {
-  const [acesso, setAcesso] = useState(null), [menu, setMenu] = useState(false), [busca, setBusca] = useState(false), pth = usePathname(), r = useRouter();
+  const [acesso, setAcesso] = useState(null), [menu, setMenu] = useState(false), [busca, setBusca] = useState(false), [semRede, setSemRede] = useState(false), [tent, setTent] = useState(0), pth = usePathname(), r = useRouter();
   // confere o login a cada troca de tela, sem apagar o que já está na tela
-  useEffect(() => { usuarioAtual().then(u => u ? meuAcesso(u).then(setAcesso) : r.replace('/login')).catch(() => r.replace('/login')); }, [r, pth]);
+  useEffect(() => { usuarioAtual().then(u => u ? meuAcesso(u).then(a => { setAcesso(a); setSemRede(false); }) : r.replace('/login')).catch(() => setSemRede(true)); }, [r, pth, tent]);
+  useEffect(() => { if (!semRede) return; const t = () => setTent(n => n + 1), i = setInterval(t, 10000); addEventListener('online', t); return () => { clearInterval(i); removeEventListener('online', t); }; }, [semRede]);
   useEffect(() => { setMenu(false); }, [pth]);
   useEffect(() => { const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setBusca(b => !b); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const podeAdmin = ehAdmin(acesso), admin = pth.startsWith('/admin');
@@ -41,6 +42,7 @@ export default function Moldura({ children }) {
     <SideNavSection title="Comercial">{COMERCIAL.map(([h, t, I]) => <SideNavItem key={h} href={h} label={t} icon={I} isSelected={ativo(h, pth)} />)}</SideNavSection>
     {podeAdmin && <SideNavSection title="Administrativo">{ADMIN.map(([h, t, I]) => <SideNavItem key={h} href={h} label={t} icon={I} isSelected={ativo(h, pth)} />)}</SideNavSection>}
   </>, [pth, podeAdmin]);
+  if (!acesso && semRede) return <div className="abrindo" role="alert"><div style={{ textAlign: 'center' }}><p>Sem conexão com a internet. Tento de novo sozinho em alguns segundos.</p><button className="btn" onClick={() => setTent(n => n + 1)}>Tentar agora</button></div></div>;
   if (!acesso) return <div className="abrindo" role="status" aria-label="Abrindo o sistema"><img src="/simbolo.svg" alt="" /></div>;
   const quem = acesso.nome || acesso.email?.split('@')[0];
   const conta = <div className="conta"><Iniciais nome={quem} /><span title={acesso.email}><b>{quem}</b>{!acesso.semMigracao && <small>{podeAdmin ? 'Administrador' : 'Comercial'}</small>}</span>

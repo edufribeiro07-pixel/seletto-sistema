@@ -45,8 +45,8 @@ function Contrato() {
   const res = resumoContrato(c), aniv = reajusteDe(c, hojeISO(), cfg.avisoReajusteDias), regra = regraDe(cfg, c.modalidade, c.operadora);
   const refazer = async () => { if (c.parcelas.some(p => p.recebidoEm) && !await confirmar({ titulo: 'Refazer todas as parcelas?', texto: 'Já tem parcela recebida. Refazer apaga os recebimentos registrados neste cliente.', acao: 'Refazer' })) return; muda({ parcelas: gerarParcelas(regra, c.vigencia) }); };
   async function criar() {
-    if (!c.empresa.trim()) return setErro('Preencha o nome da empresa ou do cliente.');
-    try { const n = await salvarContrato({ ...c, parcelas: c.parcelas.length ? c.parcelas : gerarParcelas(regra, c.vigencia) }); r.replace(`/admin/clientes/${n.id}`); } catch (e) { setErro(e.message); }
+    if (!c.empresa.trim()) return avisarErro('Preencha o nome da empresa ou do cliente.');
+    try { const n = await salvarContrato({ ...c, parcelas: c.parcelas.length ? c.parcelas : gerarParcelas(regra, c.vigencia) }); r.replace(`/admin/clientes/${n.id}`); } catch (e) { avisarErro('Não consegui salvar: ' + e.message); }
   }
   const mudaB = (i, p) => setC(x => ({ ...x, beneficiarios: x.beneficiarios.map((y, j) => j === i ? { ...y, ...p } : y) }));
   const benef = c.beneficiarios || [], tel = whatsCliente(c.telefone);
