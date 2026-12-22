@@ -39,7 +39,10 @@ npm test
 - `lib/koter.mjs`: leitor do PDF do Koter.
 - `lib/opcoes.js`: junta os planos do Koter em opções e liga ao cadastro de produtos.
 - `lib/mensagem.js`: gerador da mensagem de WhatsApp.
-- `lib/pdf-layout.jsx` e `app/cotacao/[id]/pdf`: PDF da Seletto.
+- `app/(sistema)`: telas com o menu lateral. `app/(limpo)`: PDF em tela cheia, sem menu. Os parênteses não aparecem no endereço.
+- `lib/pdf-layout.jsx`: conteúdo do PDF da Seletto. `components/PaginasPdf.jsx`: mede cada bloco na tela e divide nas páginas A4. `components/pdf.css`: visual.
+- `tema/seletto-origem.mjs`: cores, fontes e cantos do Astryx (sistema de design da Meta) com a marca da Seletto. Depois de mudar, rode `npm run tema`.
+- `components/ui.jsx`: peças usadas em várias telas. `lib/avisos.js`: avisos no canto e confirmações.
 - `lib/catalogo-inicial.js`: cadastro inicial de produtos. Os marcados com `conferir: true` ainda não têm rede preenchida e usam a rede do PDF do Koter.
 - `supabase/`: banco de dados. As migrações em `supabase/migracoes/` rodam em ordem (002 acompanhamento, 003 financeiro, 004 níveis de acesso, 005 contato de cada vendedor no PDF).
 - `lib/ficha.js`: beneficiários, origem, implantação e aniversariantes.

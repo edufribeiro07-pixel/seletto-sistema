@@ -8,20 +8,28 @@
     "start": "next start",
     "test": "node --test tests/*.test.js",
     "prebuild": "node scripts/copiar-worker.mjs",
-    "predev": "node scripts/copiar-worker.mjs"
+    "predev": "node scripts/copiar-worker.mjs",
+    "tema": "astryx theme build tema/seletto-origem.mjs --out tema/seletto.css"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
+    "@astryxdesign/core": "0.7.32",
+    "@astryxdesign/theme-neutral": "0.7.32",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "exceljs": "^4.4.0",
     "html2canvas-pro": "^2.5.0",
     "jspdf": "^4.2.1",
+    "lucide-react": "^1.94.0",
     "next": "^15.5.29",
     "pdfjs-dist": "^4.10.38",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.32"
+  }
 }

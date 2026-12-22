@@ -1,13 +1,18 @@
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
+import { MobileNav } from '@astryxdesign/core/MobileNav';
+import { LayoutDashboard, BellRing, FilePlus2, Package, Table2, ChartNoAxesCombined, Users, HandCoins, Receipt, PiggyBank, FileText, UserCog, Settings, Search, LogOut, Menu, Plus } from 'lucide-react';
+import Busca from '@/components/Busca';
+import { Iniciais } from '@/components/ui';
 import { MODO_DEMO } from '@/lib/supabase';
 import { usuarioAtual, meuAcesso, sair } from '@/lib/dados';
 
-// Topo com os dois painéis (Comercial e Administrativo), proteção de login e nível de acesso
-const COMERCIAL = [['/', 'Painel'], ['/acompanhamento', 'Acompanhamento'], ['/nova', 'Nova cotação'], ['/produtos', 'Produtos'], ['/tabelas', 'Tabelas']];
-const ADMIN = [['/admin', 'Visão geral'], ['/admin/clientes', 'Clientes'], ['/admin/comissoes', 'Comissões'], ['/admin/despesas', 'Despesas'], ['/admin/retiradas', 'Retiradas'], ['/admin/relatorio', 'Relatórios'], ['/admin/usuarios', 'Usuários'], ['/admin/config', 'Configurações']];
+// Menu lateral (Comercial e Administrativo), proteção de login e nível de acesso
+export const COMERCIAL = [['/', 'Painel', LayoutDashboard], ['/acompanhamento', 'Acompanhamento', BellRing], ['/nova', 'Nova cotação', FilePlus2], ['/produtos', 'Produtos', Package], ['/tabelas', 'Tabelas', Table2]];
+export const ADMIN = [['/admin', 'Visão geral', ChartNoAxesCombined], ['/admin/clientes', 'Clientes', Users], ['/admin/comissoes', 'Comissões', HandCoins], ['/admin/despesas', 'Despesas', Receipt], ['/admin/retiradas', 'Retiradas', PiggyBank], ['/admin/relatorio', 'Relatórios', FileText], ['/admin/usuarios', 'Usuários', UserCog], ['/admin/config', 'Configurações', Settings]];
 
 const Acesso = createContext({ papel: 'admin' });
 // { id, email, nome, papel } de quem está usando
@@ -20,29 +25,42 @@ export function Saudacao({ children, acoes }) {
   const a = useAcesso(), nome = (a.nome || '').trim().split(/\s+/)[0];
   const [ola, setOla] = useState(null);
   useEffect(() => { setOla(periodoDoDia()); }, []);
-  return <div className="entre saudacao"><div><h1 style={{ margin: 0 }}>{ola || '\u00a0'}{ola && nome ? `, ${nome}!` : ola ? '!' : ''}{ola && <span aria-hidden="true" style={{ marginLeft: 8 }}>{{ 'Bom dia': '☀️', 'Boa tarde': '🌤️', 'Boa noite': '🌙' }[ola]}</span>}</h1>
-    <p className="nota" style={{ margin: '2px 0 0' }}>{children}{a.papel && !a.semMigracao && <span className={`pill ${a.papel === 'admin' ? 's-enviada' : 's-aguardando_cnpj'}` } style={{ marginLeft: 8 }}>{a.papel === 'admin' ? 'Administrador' : 'Comercial'}</span>}</p></div>{acoes}</div>;
+  return <div className="cabec"><div className="entre"><div><h1>{ola || '\u00a0'}{ola && nome ? `, ${nome}!` : ola ? '!' : ''}</h1><p className="nota">{children}</p></div>{acoes && <div className="acoes">{acoes}</div>}</div></div>;
 }
 
+const ativo = (h, pth) => h === '/' || h === '/admin' ? pth === h || (h === '/' && pth.startsWith('/cotacao')) : pth.startsWith(h);
+
 export default function Moldura({ children }) {
-  const [acesso, setAcesso] = useState(null), pth = usePathname(), r = useRouter();
-  useEffect(() => { usuarioAtual().then(u => u ? meuAcesso(u).then(setAcesso) : r.replace('/login')).catch(() => r.replace('/login')); }, [r]);
-  if (!acesso) return null;
-  const admin = pth.startsWith('/admin'), podeAdmin = ehAdmin(acesso);
-  const on = h => h === '/' || h === '/admin' ? pth === h : pth.startsWith(h);
+  const [acesso, setAcesso] = useState(null), [menu, setMenu] = useState(false), [busca, setBusca] = useState(false), pth = usePathname(), r = useRouter();
+  // confere o login a cada troca de tela, sem apagar o que já está na tela
+  useEffect(() => { usuarioAtual().then(u => u ? meuAcesso(u).then(setAcesso) : r.replace('/login')).catch(() => r.replace('/login')); }, [r, pth]);
+  useEffect(() => { setMenu(false); }, [pth]);
+  useEffect(() => { const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setBusca(b => !b); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  const podeAdmin = ehAdmin(acesso), admin = pth.startsWith('/admin');
+  const secoes = useMemo(() => <>
+    <SideNavSection title="Comercial">{COMERCIAL.map(([h, t, I]) => <SideNavItem key={h} href={h} label={t} icon={I} isSelected={ativo(h, pth)} />)}</SideNavSection>
+    {podeAdmin && <SideNavSection title="Administrativo">{ADMIN.map(([h, t, I]) => <SideNavItem key={h} href={h} label={t} icon={I} isSelected={ativo(h, pth)} />)}</SideNavSection>}
+  </>, [pth, podeAdmin]);
+  if (!acesso) return <div className="abrindo" role="status" aria-label="Abrindo o sistema"><img src="/simbolo.svg" alt="" /></div>;
   const quem = acesso.nome || acesso.email?.split('@')[0];
+  const conta = <div className="conta"><Iniciais nome={quem} /><span title={acesso.email}><b>{quem}</b>{!acesso.semMigracao && <small>{podeAdmin ? 'Administrador' : 'Comercial'}</small>}</span>
+    {!MODO_DEMO && <button onClick={async () => { await sair(); r.replace('/login'); }} aria-label="Sair" title="Sair"><LogOut size={17} /></button>}</div>;
+  const abas = [COMERCIAL[0], COMERCIAL[1], ['/nova', 'Cotar', Plus, true], podeAdmin ? ADMIN[0] : COMERCIAL[3]];
   return <Acesso.Provider value={acesso}>
-    <header className="topo nao-imprime"><div className="in">
-      <Link href="/"><img src="/logotipo-branco.svg" alt="Seletto Seguros" /></Link>
-      {podeAdmin ? <div className="paineis" role="tablist" aria-label="Painel">
-        <Link href="/" role="tab" aria-selected={!admin} className={!admin ? 'on' : ''}>Comercial</Link>
-        <Link href="/admin" role="tab" aria-selected={admin} className={admin ? 'on' : ''}>Administrativo</Link>
-      </div> : <div />}
-      {!MODO_DEMO && <div className="quem"><span title={acesso.email}>{quem}</span><button onClick={async () => { await sair(); r.replace('/login'); }}>Sair</button></div>}
+    <a className="pula" href="#conteudo">Ir para o conteúdo</a>
+    <div className="casca">
+      <aside className="lateral nao-imprime"><img className="marca-dagua" src="/simbolo-claro.svg" alt="" />
+        <SideNav header={<Link href="/" className="logo"><img src="/logotipo-branco.svg" alt="Seletto Seguros" /></Link>}
+          topContent={<button className="busca-btn" onClick={() => setBusca(true)}><Search size={16} /><span>Buscar</span><kbd>Ctrl K</kbd></button>} footer={conta}>{secoes}</SideNav></aside>
+      <div className="palco">
+        <header className="topo-mob nao-imprime"><Link href="/"><img src="/logotipo-branco.svg" alt="Seletto Seguros" /></Link><button onClick={() => setBusca(true)} aria-label="Buscar"><Search size={20} /></button></header>
+        {MODO_DEMO && <div className="demo nao-imprime">Modo demonstração: os dados ficam só neste navegador.</div>}
+        <main id="conteudo" key={pth}>{admin && !podeAdmin ? <div className="card" style={{ maxWidth: 560 }}><h1>Sem acesso</h1><p>O seu login é do nível <b>Comercial</b> e não vê o painel Administrativo. Se precisar, peça ao administrador para mudar o seu acesso.</p><Link className="btn" href="/">Ir para o Painel</Link></div> : children}</main>
+      </div>
+      <nav className="abas nao-imprime" aria-label="Atalhos">{abas.map(([h, t, I, forte]) => <Link key={h} href={h} aria-current={ativo(h, pth) ? 'page' : undefined} className={`${ativo(h, pth) ? 'on' : ''}${forte ? ' forte' : ''}`}><i><I size={forte ? 24 : 21} /></i>{h === '/admin' ? 'Financeiro' : h === '/acompanhamento' ? 'Retornos' : t}</Link>)}
+        <button onClick={() => setMenu(true)}><i><Menu size={21} /></i>Menu</button></nav>
     </div>
-      <div className="sub"><nav className="in">{(admin && podeAdmin ? ADMIN : COMERCIAL).map(([h, t]) => <Link key={h} href={h} className={on(h) ? 'on' : ''}>{t}</Link>)}</nav></div>
-    </header>
-    {MODO_DEMO && <div className="demo nao-imprime">Modo demonstração: os dados ficam só neste navegador. Para usar de verdade, configure o Supabase.</div>}
-    <main>{admin && !podeAdmin ? <div className="card" style={{ maxWidth: 560 }}><h1>Sem acesso</h1><p>O seu login é do nível <b>Comercial</b> e não vê o painel Administrativo. Se precisar, peça ao administrador para mudar o seu acesso.</p><Link className="btn" href="/">Ir para o Painel</Link></div> : children}</main>
+    <MobileNav isOpen={menu} onOpenChange={setMenu} className="gaveta" label="Menu" header={<img src="/logotipo-azul.svg" alt="Seletto Seguros" style={{ height: 26 }} />}>{secoes}{conta}</MobileNav>
+    <Busca aberto={busca} setAberto={setBusca} admin={podeAdmin} telas={[...COMERCIAL, ...(podeAdmin ? ADMIN : [])]} />
   </Acesso.Provider>;
 }

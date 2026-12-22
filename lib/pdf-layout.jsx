@@ -1,16 +1,18 @@
-// Monta as páginas A4 do PDF da Seletto: estima a altura de cada bloco e distribui nas páginas.
+// Monta as páginas A4 do PDF da Seletto: estima a altura de cada bloco e distribui nas páginas (a tela confere com a altura real em PaginasPdf).
 import { brl, faixaTxt, dataBR, lista } from './format.js';
-import { COPART_CURTO, redeUnica } from './opcoes.js';
+import { COPART_CURTO, redeUnica, menorTotal } from './opcoes.js';
 import { numeroTxt } from './dados.js';
 import { logoDe } from './operadoras.js';
 import { copartDe, carenciaDe, TABELAS_COPART, TABELAS_CARENCIA } from './coparticipacao.js';
 import { linksDe } from './links.js';
-
-const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
 import { idadesDe, vidasDe, temCrianca } from './mensagem.js';
 
-const CAP_1 = 158, CAP_N = 226; // mm úteis: primeira página (cabeçalho grande) e demais
+const Logo = ({ op, h = '7mm' }) => logoDe(op) ? <img className="lg" src={logoDe(op)} alt={op} style={{ height: h }} /> : <b style={{ color: '#1b22a7' }}>{op}</b>;
+
+const CAP_1 = 184, CAP_N = 246; // mm úteis: primeira página (cabeçalho grande) e demais
 const MAX_HOSP = 11;
+// 'c' só existe em cotações antigas e vale o mesmo que 't'
+const tp = m => m.tipo === 'c' ? 't' : m.tipo;
 const linhas = (txt, porLinha = 105) => Math.max(1, Math.ceil(String(txt).length / porLinha));
 const chunk = (a, n) => a.reduce((r, x, i) => (i % n ? r[r.length - 1].push(x) : r.push([x]), r), []);
 
@@ -54,18 +56,21 @@ export function montarPaginas(c, modo, { tabelaCopart = true, tabelaCarencia = f
   const dest = os.find(o => o.key === c.destaque);
 
   if (modo === 'vr') {
-    // uma coluna por plano e modalidade, como no Koter: logo, produto, acomodação, coparticipação e valor
-    const cols = os.filter(o => o.mods.length).flatMap(o => o.mods.map(m => ({ o, m })));
-    chunk(cols, 5).forEach((g, gi) => {
-      const temDest = g.some(x => x.o.key === c.destaque);
-      add((gi === 0 ? 10 : 0) + 14 + 6 * 7.4 + (temDest ? 7 : 0) + 8, <div key={'cmp' + gi}>{gi === 0 && <h2>Comparativo das opções</h2>}<table className="kt" style={g.length < 3 ? { width: `${40 + g.length * 50}mm` } : undefined}>{cabecalho(g)}<tbody>
-        <tr><td className="l">Abrangência</td>{g.map((x, k) => <td key={k}>{x.o.abrangencia ? (x.o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : '—'}</td>)}</tr>
-        <tr className="tot"><td className="l">Mensalidade</td>{g.map((x, k) => <td key={k}><span className="v">{brl(x.m.total)}</span></td>)}</tr>
-        {temDest && <tr><td className="l"></td>{g.map((x, k) => <td key={k}>{x.o.key === c.destaque && <span className="tag">Meu destaque</span>}</td>)}</tr>}
-      </tbody></table></div>);
-    });
-    if (dest) { const t = `Eu daria uma atenção especial ao ${dest.nome}${dest.curto ? `, principalmente por ${dest.curto}` : ''}${temCrianca(pf, os) && dest.rede.some(h => h.includes(SR)) ? ', considerando as crianças da família' : ''}.`; add(14 + linhas(t, 95) * 5, <div key="dest"><h2>Meu destaque para vocês</h2><p style={{ margin: '0 0 5mm' }}>Eu daria uma atenção especial ao <b>{dest.nome}</b>{t.slice(('Eu daria uma atenção especial ao ' + dest.nome).length)}</p></div>); }
-    addRede(add, os, c.destaque, true);
+    if (dest) {
+      const t = `Eu daria uma atenção especial ao ${dest.nome}${dest.curto ? `, principalmente por ${dest.curto}` : ''}${temCrianca(pf, os) && dest.rede.some(h => h.includes(SR)) ? ', considerando as crianças da família' : ''}.`;
+      const min = dest.mods.length ? menorTotal(dest) : null;
+      add(Math.max(34, 25 + linhas(t, 68) * 5) + 8, <div className="dq" key="dest"><div><span className="tag">Meu destaque para vocês</span>
+        <h3>{logoDe(dest.operadora) && <span className="lgb"><Logo op={dest.operadora} h="6mm" /></span>}{nomeProduto(dest)}</h3><p>{t}</p></div>
+        {min != null && <div className="pr"><span>{dest.mods.length > 1 ? 'a partir de' : COPART_CURTO[dest.mods[0].tipo]}</span><b>{brl(min)}</b><span>por mês{V.total ? `, ${V.total} ${V.total === 1 ? 'vida' : 'vidas'}` : ''}</span></div>}</div>);
+    }
+    // uma linha por plano e uma coluna por modalidade de coparticipação
+    const comValor = os.filter(o => o.mods.length), tipos = ['t', 'p', 's'].filter(k => comValor.some(o => o.mods.some(m => tp(m) === k)));
+    chunk(comValor, 10).forEach((g, gi) => add((gi === 0 ? 11 : 0) + 9 + g.length * 15.5 + 7, <div key={'cmp' + gi}>{gi === 0 && <h2>Compare as opções</h2>}
+      <table className="cmp"><thead><tr><th>Plano</th>{tipos.map(k => <th key={k}>{COPART_CURTO[k]}</th>)}</tr></thead><tbody>
+        {g.map(o => <tr key={o.key} className={o.key === c.destaque ? 'on' : ''}><td><div className="pl"><span className="lgc"><Logo op={o.operadora} h="6.5mm" /></span><span><b>{nomeProduto(o)}</b><small>{[o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</small></span></div></td>
+          {tipos.map(k => { const ms = o.mods.filter(m => tp(m) === k); return <td key={k}>{ms.length ? ms.map((m, z) => <b className="v" key={z}>{brl(m.total)}</b>) : <span className="nd">não tem</span>}</td>; })}</tr>)}
+      </tbody></table></div>));
+    addRede(add, os, c.destaque);
     addCopart(add, os);
     if (tabelaCopart) addTabelasCopart(add, os);
     if (tabelaCarencia) addCarencias(add, os);
@@ -83,15 +88,16 @@ export function montarPaginas(c, modo, { tabelaCopart = true, tabelaCarencia = f
     if (new Set(os.map(o => o.acomodacao)).size > 1) add(18, <div className="alert" key="acom"><b>Enfermaria ou apartamento?</b> Enfermaria é a opção mais econômica, com acomodação coletiva em caso de internação. Apartamento oferece acomodação individual, com mais privacidade e conforto.</div>);
     // uma rede por produto (enfermaria e apartamento têm a mesma rede)
     const porProduto = redeUnica(os);
-    addRede(add, porProduto, null, false);
+    addRede(add, porProduto, null);
     addCopart(add, os);
     if (tabelaCopart) addTabelasCopart(add, os);
     if (tabelaCarencia) addCarencias(add, os);
   }
 
-  if (modo === 'r') { addRede(add, os, c.destaque, true); if (tabelaCarencia) addCarencias(add, os); }
+  if (modo === 'r') { addRede(add, os, c.destaque); if (tabelaCarencia) addCarencias(add, os); }
 
-  return distribuir(B, { titulo: cab[0], sub: cab[1], meta });
+  addPassos(add);
+  return distribuir(B, { titulo: cab[0], sub: cab[1], meta, ref: [pf.empresa || pf.nome, numeroTxt(c.numero)].filter(Boolean).join(' · ') });
 }
 
 // distribui os blocos nas páginas A4
@@ -100,30 +106,37 @@ export function distribuir(B, capa, caps = [CAP_1, CAP_N]) {
   for (const b of B) {
     let p = pags[pags.length - 1];
     const cap = p.grande ? caps[0] : caps[1];
-    if (p.usado + b.h > cap && p.blocos.length) { p = { grande: false, blocos: [], usado: 0 }; pags.push(p); }
+    if (p.usado + b.h > cap && p.blocos.length) { p = { grande: false, ref: capa.ref, blocos: [], usado: 0 }; pags.push(p); }
     p.blocos.push(b.el); p.usado += b.h;
   }
   return pags;
 }
 
-function addRede(add, os, destaque, comAvisoTitulo) {
+const Hosp = ({ h }) => { const [n, obs] = h.replace(/^⭐\s*/, '').split(/\s+—\s+/); return <li className={h.startsWith('⭐') ? 'st' : ''}>{n}{obs && <em>{obs}</em>}</li>; };
+function addRede(add, os, destaque) {
   const cards = os.filter(o => o.rede.length);
   if (!cards.length) return;
   const nac = os.some(o => o.abrangencia === 'nacional');
-  const nota = <div className="alert" style={{ margin: '0 0 4mm' }}><b>Rede apresentada:</b> principais hospitais de Salvador.{nac ? ' Os planos de abrangência nacional têm uma rede sólida em todo o Brasil.' : ''} Se precisar da rede de algum município específico, é só pedir que eu envio, ou toque em "Ver a rede credenciada completa" em cada plano.</div>;
+  const nota = <p className="lead">Principais hospitais de Salvador em cada opção.{nac ? ' Os planos de abrangência nacional têm uma rede sólida em todo o Brasil.' : ''} Se precisar da rede de algum município específico, é só pedir que eu envio.</p>;
   chunk(cards, 2).forEach((par, i) => {
-    const n = Math.max(...par.map(o => o.rede.slice(0, MAX_HOSP).reduce((a, h) => a + linhas(h, 52), 0) + (o.rede.length > MAX_HOSP ? 1 : 0)));
-    const dif = Math.max(...par.map(o => linhas(o.diferencial || '', 50)));
-    add((i === 0 ? 36 : 0) + 33 + n * 4.7 + (dif ? dif * 4.2 + 4 : 0), <div key={'rede' + i}>
-      {i === 0 && <><h2>Rede credenciada – principais hospitais</h2>{nota}</>}
+    const n = Math.max(...par.map(o => o.rede.slice(0, MAX_HOSP).reduce((a, h) => a + linhas(h, 44), 0) + (o.rede.length > MAX_HOSP ? 1 : 0)));
+    const dif = Math.max(...par.map(o => linhas(o.diferencial || '', 56)));
+    add((i === 0 ? 24 : 0) + 36 + n * 5.1 + (dif ? dif * 4.3 + 4 : 0), <div key={'rede' + i}>
+      {i === 0 && <><h2>Rede credenciada</h2>{nota}</>}
       <div className="cards">{par.map(o => <div key={o.key} className={`card${o.key === destaque ? ' best' : ''}`}>
-        <div className="opl" style={{ display: 'flex', alignItems: 'center', gap: '3mm' }}>{logoDe(o.operadora) && <Logo op={o.operadora} h="6.5mm" />}<span>{[logoDe(o.operadora) ? null : o.operadora, o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</span></div>
-        <h3>{logoDe(o.operadora) ? nomeProduto(o) : o.nome}</h3>
-        <ul>{o.rede.slice(0, MAX_HOSP).map(h => <li key={h} className={h.startsWith('⭐') ? 'st' : ''}>{h}</li>)}{o.rede.length > MAX_HOSP && <li>e mais {o.rede.length - MAX_HOSP} {o.rede.length - MAX_HOSP === 1 ? 'prestador' : 'prestadores'}</li>}</ul>
+        <div className="cb"><span className="lgc">{logoDe(o.operadora) ? <Logo op={o.operadora} h="6.5mm" /> : null}</span><span><b>{logoDe(o.operadora) ? nomeProduto(o) : o.nome}</b><small>{[logoDe(o.operadora) ? null : o.operadora, o.acomodacao, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</small></span></div>
+        <ul>{o.rede.slice(0, MAX_HOSP).map(h => <Hosp key={h} h={h} />)}{o.rede.length > MAX_HOSP && <li className="mais">e mais {o.rede.length - MAX_HOSP} {o.rede.length - MAX_HOSP === 1 ? 'prestador' : 'prestadores'}</li>}</ul>
         {o.diferencial && <div className="dif">{o.diferencial}</div>}
-        {linksDe(o.operadora)?.rede && <a className="rc" href={linksDe(o.operadora).rede}>Ver a rede credenciada completa ›</a>}
+        {linksDe(o.operadora)?.rede && <a className="rc" href={linksDe(o.operadora).rede}>Ver a rede completa no site ›</a>}
       </div>)}</div></div>);
   });
+}
+
+// Fecha a cotação dizendo o que acontece depois (o botão leva ao WhatsApp de quem fez a cotação)
+function addPassos(add) {
+  add(58, <div key="passos" className="fim"><h2>Gostou de alguma opção?</h2>
+    <ol><li><b>Escolha o plano</b>Me diga qual opção faz mais sentido. Tiro todas as dúvidas antes.</li><li><b>Envie os documentos</b>Eu preparo a proposta e acompanho a análise da operadora.</li><li><b>Comece a usar</b>Fico com vocês até as carteirinhas chegarem, e depois também.</li></ol>
+    <a className="cta" data-wa="1">Falar comigo no WhatsApp</a></div>);
 }
 
 // No PDF a explicação é completa; na mensagem de WhatsApp continua curta
@@ -138,40 +151,32 @@ function addCopart(add, os) {
   const it = ['t', 'p', 's'].filter(k => ms.has(k));
   if (!it.length) return;
   const soAmil = os.every(o => o.operadora === 'Amil');
-  add(22 + it.length * 28 + (soAmil ? 8 : 0), <div key="cop"><h2>Entenda a coparticipação</h2>
-    <p style={{ margin: '-1mm 0 3mm', fontSize: '9.5pt', color: '#33405f' }}>São três modalidades. A cobertura e a rede são as mesmas em todas: o que muda é como o custo se divide entre a mensalidade e o uso do plano.</p>
-    <div className="copart">{it.map(k => { const [t, d, q] = COPART_PDF[k]; const opsP = k === 'p' ? [...new Set(os.filter(o => o.mods.some(m => m.tipo === 'p')).map(o => o.operadora))] : []; return <div key={k}><h3>{t}{opsP.length ? ` (${lista(opsP)})` : ''}</h3><p>{d}</p><p className="q"><b>Ideal para</b> {q}</p></div>; })}</div>
-    {soAmil && <p style={{ fontSize: '9pt', margin: '2mm 0 0', color: '#55607f' }}>A Amil não tem modalidade sem coparticipação nesses produtos: a escolha é entre a total e a parcial.</p>}</div>);
+  const porLinha = { 1: 118, 2: 54, 3: 34 }[it.length], maior = Math.max(...it.map(k => linhas(COPART_PDF[k][1], porLinha) + linhas('Ideal para ' + COPART_PDF[k][2], porLinha)));
+  add(24 + 20 + maior * 4.5 + (soAmil ? 9 : 0), <div key="cop"><h2>Entenda a coparticipação</h2>
+    <p className="lead">{it.length > 1 ? 'A cobertura e a rede são as mesmas em todas. O que muda é como o custo se divide entre a mensalidade e o uso do plano.' : 'Como o custo se divide entre a mensalidade e o uso do plano.'}</p>
+    <div className="copart">{it.map(k => { const [t, d, q] = COPART_PDF[k]; const opsP = k === 'p' ? [...new Set(os.filter(o => o.mods.some(m => m.tipo === 'p')).map(o => o.operadora))] : []; return <div key={k}><h3>{t}</h3>{opsP.length > 0 && <small>{lista(opsP)}</small>}<p>{d}</p><p className="q"><b>Ideal para</b> {q}</p></div>; })}</div>
+    {soAmil && <p className="rnota" style={{ margin: '2mm 0 5mm' }}>A Amil não tem modalidade sem coparticipação nesses produtos: a escolha é entre a total e a parcial.</p>}</div>);
 }
 
-// Tabela grande (coparticipação ou carências): quebra em várias páginas, repetindo o cabeçalho
+// Tabela grande (coparticipação ou carências): pode ser quebrada entre páginas, repetindo o cabeçalho.
+// A altura aqui é só um palpite; quem decide a quebra é PaginasPdf, medindo as linhas na tela.
 const LARG = 182, COL_ITEM = 58;
-function addTabela(add, chave, titulo, t, cols, semNotas = false, cap1 = 214) {
-  const n = cols.length, pequeno = n > 5;
-  const larg = n < 3 ? 62 + n * 52 : LARG;
-  const wc = (larg - COL_ITEM) / n, cpl = Math.max(6, Math.floor(wc / (pequeno ? 1.75 : 2.05)));
-  const altLinha = (item, vals) => 3.8 + Math.max(linhas(item, 30), ...vals.map(v => linhas(v, cpl))) * (pequeno ? 3.6 : 4.3);
-  const cab = 14 + Math.max(...cols.map(i => linhas(t.colunas[i].nome ?? t.colunas[i], cpl))) * 4.4 + 4;
-  const notas = semNotas ? 4 : t.notas.reduce((a, x) => a + linhas(x, 120) * 4.4, 0) + 6;
-  const linhasT = t.itens.map(([item, v]) => ({ item, v: cols.map(i => v[i]), h: altLinha(item, cols.map(i => v[i])) }));
-  // divide as linhas em partes que caibam numa página
-  const partes = [[]]; let h = 12 + cab;
-  linhasT.forEach((l, k) => { const ult = k === linhasT.length - 1; if (h + l.h + (ult ? notas : 0) > (partes.length === 1 ? cap1 : 214) && partes.at(-1).length) { partes.push([]); h = cab; } partes.at(-1).push(l); h += l.h; });
-  const logo = logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '7mm' }} /> : <b>{t.operadora}</b>;
-  partes.forEach((ps, pi) => {
-    const fim = pi === partes.length - 1;
-    add((pi === 0 && titulo ? 12 : 0) + cab + ps.reduce((a, l) => a + l.h, 0) + (fim ? notas : 4), <div key={chave + pi}>
-      {pi === 0 && titulo && <h2>{titulo}</h2>}
-      <table className="kt" style={{ ...(n < 3 ? { width: `${larg}mm` } : {}), ...(pequeno ? { fontSize: '8pt' } : {}) }}><thead>
-        <tr className="lgs"><th style={{ textAlign: 'left' }}><span style={{ color: '#55607f', fontSize: '8.5pt' }}>{t.titulo}{pi > 0 ? ' (continuação)' : ''}</span></th><th colSpan={n}>{logo}</th></tr>
-        <tr className="prod"><td className="l">Item</td>{cols.map(i => <td key={i}><b>{t.colunas[i].nome ?? t.colunas[i]}</b></td>)}</tr>
-      </thead><tbody>
-        {ps.map(l => <tr key={l.item}><td className="l" style={{ width: COL_ITEM + 'mm' }}>{l.item}</td>{l.v.map((x, i) => <td key={i}>{x}</td>)}</tr>)}
-      </tbody></table>
-      {fim && !semNotas && <ul style={{ margin: '-3mm 0 5mm', paddingLeft: '4mm', fontSize: '8.5pt', color: '#55607f' }}>{t.notas.map(x => <li key={x}>{x}</li>)}</ul>}
-    </div>);
-  });
+function addTabela(add, chave, titulo, t, cols, semNotas = false) {
+  add(40 + t.itens.length * 9, <Tabela key={chave} linhas={t.itens.length} titulo={titulo} t={t} cols={cols} semNotas={semNotas} />);
 }
+export function Tabela({ titulo, t, cols, semNotas, linhas, de = 0, ate = linhas }) {
+  const n = cols.length, larg = n < 3 ? 62 + n * 52 : LARG;
+  return <div>
+    {de === 0 && titulo && <h2>{titulo}</h2>}
+    <Tab t={t} cols={cols} de={de} linhasT={t.itens.slice(de, ate).map(([item, v]) => ({ item, v: cols.map(i => v[i]) }))} cont={de > 0} largura={n < 3 ? larg + 'mm' : '100%'} item={COL_ITEM + 'mm'} pequeno={n > 5} />
+    {ate === linhas && !semNotas && <Notas t={t} />}
+  </div>;
+}
+const Notas = ({ t }) => <ul className="notas">{t.notas.map(x => <li key={x}>{x}</li>)}</ul>;
+const Tab = ({ t, cols, linhasT, cont, largura, item, pequeno, de = 0 }) => <table className={`kt${pequeno ? ' mini' : ''}`} style={{ width: largura }}><colgroup><col style={{ width: item }} />{cols.map(i => <col key={i} />)}</colgroup><thead>
+  <tr className="lgs"><th>{logoDe(t.operadora) ? <img className="lg" src={logoDe(t.operadora)} alt={t.operadora} style={{ height: '6.5mm' }} /> : <b>{t.operadora}</b>}</th><th colSpan={cols.length}><span>{t.titulo}{cont ? ' (continuação)' : ''}</span></th></tr>
+  <tr className="prod"><td className="l">Item</td>{cols.map(i => <td key={i}><b>{t.colunas[i].nome ?? t.colunas[i]}</b></td>)}</tr>
+</thead><tbody>{linhasT.map((l, k) => <tr key={l.item} data-linha={de + k}><td className="l">{l.item}</td>{l.v.map((x, i) => <td key={i} className={/^isento$/i.test(String(x)) ? 'ok' : ''}>{String(x).replace(/R\$ /g, 'R$\u00a0')}</td>)}</tr>)}</tbody></table>;
 
 // Coparticipação: só as colunas da modalidade e dos produtos cotados
 function addTabelasCopart(add, os) {
@@ -183,7 +188,19 @@ function addTabelasCopart(add, os) {
     if (!usadas.has(r.tabela)) usadas.set(r.tabela, new Set());
     usadas.get(r.tabela).add(r.col);
   }
-  for (const [t, set] of usadas) addTabela(add, 'tc' + t.operadora, 'Tabela de coparticipação', t, [...set].sort((a, b) => a - b));
+  const ts = [...usadas].map(([t, set]) => [t, [...set].sort((a, b) => a - b)]), estreitas = ts.filter(x => x[1].length === 1), largas = ts.filter(x => x[1].length > 1);
+  let i = 0; const tit = () => i++ === 0 ? 'Tabela de coparticipação' : '';
+  for (const [t, cols] of largas) addTabela(add, 'tc' + t.operadora, tit(), t, cols);
+  // tabelas de uma coluna só vão duas por página, lado a lado
+  chunk(estreitas, 2).forEach(par => {
+    if (par.length === 1) return addTabela(add, 'tc' + par[0][0].operadora, tit(), par[0][0], par[0][1]);
+    const alt = ([t, [c0]]) => 34 + t.itens.reduce((a, [it, v]) => a + 3.8 + Math.max(linhas(it, 24), linhas(v[c0], 18)) * 4.9, 0) + t.notas.reduce((a, x) => a + linhas(x, 54) * 4.3, 0) + 6;
+    const altura = Math.max(...par.map(alt));
+    // logo depois da explicação só cabe um par baixo; os altos vão um embaixo do outro, que podem ser divididos
+    if (i === 0 && altura > 170) return par.forEach(([t, cols]) => addTabela(add, 'tc' + t.operadora, tit(), t, cols));
+    const tt = tit();
+    add((tt ? 12 : 0) + altura, <div key={'par' + par[0][0].operadora}>{tt && <h2>{tt}</h2>}<div className="duas">{par.map(([t, [c0]]) => <div key={t.operadora}><Tab t={t} cols={[c0]} linhasT={t.itens.map(([item, v]) => ({ item, v: [v[c0]] }))} largura="100%" item="46mm" /><Notas t={t} /></div>)}</div></div>);
+  });
 }
 
 // Carências de cada operadora da cotação (opcional no PDF)
@@ -198,17 +215,15 @@ export function montarTabelas({ conteudo = 'ambos', operadora = '' }) {
   const filtra = l => l.filter(t => !operadora || t.operadora === operadora);
   const cop = conteudo !== 'car' ? filtra(TABELAS_COPART) : [], car = conteudo !== 'cop' ? filtra(TABELAS_CARENCIA) : [];
   const ops = [...new Set([...cop, ...car].map(t => t.operadora))];
-  // a primeira tabela começa na capa, que tem menos espaço
-  const cap = () => B.length ? 214 : CAP_1 - 35;
   for (const op of ops) {
     const tc = cop.find(t => t.operadora === op), tk = car.find(t => t.operadora === op);
     if (tc) {
       // colunas da mesma modalidade juntas, no máximo 5 por tabela
       const grupos = [];
       tc.colunas.forEach((c, i) => { const g = grupos.at(-1); if (g && g.tipo === c.tipo && g.cols.length < 5) g.cols.push(i); else grupos.push({ tipo: c.tipo, cols: [i] }); });
-      grupos.forEach((g, gi) => addTabela(add, `tc${op}${gi}`, gi === 0 ? 'Coparticipação' : '', tc, g.cols, gi < grupos.length - 1, cap()));
+      grupos.forEach((g, gi) => addTabela(add, `tc${op}${gi}`, gi === 0 ? 'Coparticipação' : '', tc, g.cols, gi < grupos.length - 1));
     }
-    if (tk) addTabela(add, 'car' + op, 'Carências', tk, tk.colunas.map((_, i) => i), false, cap());
+    if (tk) addTabela(add, 'car' + op, 'Carências', tk, tk.colunas.map((_, i) => i));
   }
   const tit = { cop: 'Tabela de <em>coparticipação</em>', car: 'Tabela de <em>carências</em>', ambos: 'Coparticipação <em>e carências</em>' }[conteudo];
   const sub = { car: 'Prazos de carência de cada operadora, para você planejar o uso do plano desde o primeiro dia.', cop: 'Quanto se paga ao usar o plano em cada operadora, com os limites por procedimento.', ambos: 'Quanto se paga ao usar o plano e os prazos de carência de cada operadora.' }[conteudo];

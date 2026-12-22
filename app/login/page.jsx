@@ -16,8 +16,9 @@ export default function Login() {
     if (!email.trim()) return setMsg({ erro: 'Digite o seu e-mail acima e clique de novo em "Esqueci minha senha".' });
     try { await esqueciSenha(email.trim()); setMsg({ ok: 'Enviamos um link para criar uma nova senha no seu e-mail.' }); } catch (x) { setMsg({ erro: x.message }); }
   }
-  return <div className="login"><form className="card" onSubmit={enviar}>
+  return <div className="login"><div className="lado"><img className="agua" src="/simbolo-claro.svg" alt="" /><img className="wm" src="/logotipo-branco.svg" alt="Seletto Seguros" /><p>Cotação pronta, <em>cliente bem atendido.</em></p><span>Sistema interno da Seletto</span></div><form className="acesso" onSubmit={enviar}>
     <img src="/logotipo-azul.svg" alt="Seletto Seguros" />
+    <h1 style={{ marginBottom: 20 }}>Entrar no sistema</h1>
     {MODO_DEMO && <p className="aviso am">Modo demonstração: é só clicar em Entrar.</p>}
     <div style={{ display: 'grid', gap: 12 }}>
       <div><label htmlFor="em">E-mail</label><input id="em" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required={!MODO_DEMO} /></div>

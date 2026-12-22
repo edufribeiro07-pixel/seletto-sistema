@@ -1,4 +1,5 @@
 'use client';
+import { Star } from 'lucide-react';
 import { brl, faixaTxt } from '@/lib/format';
 import { COPART_CURTO } from '@/lib/opcoes';
 import { logoDe } from '@/lib/operadoras';
@@ -7,12 +8,12 @@ import { nomeProduto } from '@/lib/pdf-layout.jsx';
 // Lista das opções lidas do Koter: incluir ou não, destaque, nome e acomodação
 export default function Opcoes({ opcoes, set, destaque, setDestaque }) {
   const u = (i, patch) => set(opcoes.map((o, j) => j === i ? { ...o, ...patch } : o));
-  return <div className="grid g2">
+  return <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,210px),1fr))', gap: 12 }}>
     {opcoes.map((o, i) => <div key={o.key} className={`op${o.incluir === false ? ' fora' : ''}${destaque === o.key ? ' dest' : ''}`}>
       <div className="cab">
         <div style={{ flex: 1 }}>
-          {logoDe(o.operadora) && <img src={logoDe(o.operadora)} alt={o.operadora} style={{ height: 24, display: 'block', marginBottom: 4 }} />}<small>{o.operadora}{o.abrangencia ? ' · ' + (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional') : ''}</small>
-          <div><b style={{ color: 'var(--azul)', fontSize: 16 }}>{logoDe(o.operadora) ? nomeProduto(o) : o.nome}</b>{o.acomodacao && ' – ' + o.acomodacao}</div>
+          {logoDe(o.operadora) && <img src={logoDe(o.operadora)} alt={o.operadora} style={{ height: 22, maxWidth: 96, objectFit: 'contain', objectPosition: 'left', display: 'block', marginBottom: 9 }} />}<small>{[o.acomodacao || o.operadora, o.abrangencia && (o.abrangencia === 'nacional' ? 'Nacional' : 'Regional')].filter(Boolean).join(' · ')}</small>
+          <div style={{ marginTop: 2 }}><b style={{ fontSize: 17, letterSpacing: '-.01em' }}>{logoDe(o.operadora) ? nomeProduto(o) : o.nome}</b></div>
         </div>
         <label className="sr" htmlFor={'in' + i}>Incluir {o.nome}</label>
         <input id={'in' + i} type="checkbox" checked={o.incluir !== false} onChange={e => u(i, { incluir: e.target.checked })} title="Incluir na cotação" />
@@ -24,9 +25,7 @@ export default function Opcoes({ opcoes, set, destaque, setDestaque }) {
       <div className="flex" style={{ fontSize: 13 }}>
         {!o.produtoId && <span className="tag am">Produto sem cadastro: rede veio do Koter</span>}
         {o.produtoId && o.redeDoKoter && <span className="tag am">Rede veio do Koter</span>}
-        <label style={{ display: 'flex', gap: 6, alignItems: 'center', margin: 0, fontWeight: 500, color: 'var(--tinta)', cursor: 'pointer' }}>
-          <input type="radio" name="dest" checked={destaque === o.key} onChange={() => setDestaque(o.key)} style={{ width: 'auto', accentColor: 'var(--azul)' }} />Meu destaque</label>
-        {destaque === o.key && <button type="button" className="btn sec pq" onClick={() => setDestaque(null)}>Tirar destaque</button>}
+        <button type="button" className="estrela" aria-pressed={destaque === o.key} onClick={() => setDestaque(destaque === o.key ? null : o.key)}><Star size={15} />{destaque === o.key ? 'Meu destaque' : 'Destacar'}</button>
       </div>
     </div>)}
   </div>;
