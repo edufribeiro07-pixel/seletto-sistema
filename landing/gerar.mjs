@@ -162,8 +162,8 @@ const pagina = c => `<!DOCTYPE html>
   <div class="cena" aria-hidden="true"><img class="fundo" src="img/edu-foto.webp" srcset="img/edu-foto-900.webp 900w, img/edu-foto.webp 1400w" sizes="(max-width:960px) 150vw, 100vw" alt="" width="1400" height="1560" loading="lazy"><b class="nome">EDUARDO</b><img class="frente" src="img/edu-frente.webp" srcset="img/edu-frente-900.webp 900w, img/edu-frente.webp 1400w" sizes="(max-width:960px) 150vw, 100vw" alt="" width="1400" height="1560" loading="lazy"></div>
   <div class="dentro">
     <div class="carta">
-      <h2>Assinou? A gente continua.</h2>
-      <p>Eu comparo, explico e continuo por perto depois que o plano começa: boleto, rede, dúvida de uso. A consultoria não tem custo para você.</p>
+      <h2>Muito mais do que uma corretora.</h2>
+      <p><strong>Somos uma consultoria especializada em planos de saúde.</strong> Eu comparo, explico e continuo por perto depois que o plano começa: boleto, rede, dúvida de uso. Sem custo para você.</p>
       ${zap('eduardo', 'Falar com a Seletto')}
     </div>
   </div>
