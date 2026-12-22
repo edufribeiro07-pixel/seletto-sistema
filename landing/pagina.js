@@ -45,7 +45,7 @@ const TEXTOS = { trocar: `Oi! Vim pelo site e quero mandar meu boleto para compa
 $$('[data-zap]').forEach(a => { a.href = link(TEXTOS[a.dataset.zap] || oi); a.addEventListener('click', () => evento('abrir_whatsapp', a.dataset.zap)); });
 
 // ---- Diagnóstico ----
-const r = { caso: foco?.caso || '', atual: '', idades: FAIXAS.map(() => 0), hosp: [], nome: '' };
+const r = { caso: (foco || FOCOS[document.body.dataset.focoPagina])?.caso || '', atual: '', idades: FAIXAS.map(() => 0), hosp: [], nome: '' };
 const TROCA = FOCOS.trocar.caso;
 const roteiro = () => ['caso', ...(r.caso === TROCA ? ['atual'] : []), 'idades', 'hosp', 'nome'];
 let passo = r.caso ? 1 : 0, sabido = !!r.caso, iniciou = false;
@@ -106,6 +106,7 @@ desenha();
 // ---- O estudo: a rolagem leva a "câmera" de bloco em bloco e a caneta marca cada um ----
 const estudo = $('#estudo'), mesa = $('#mesa'), camera = $('#camera'), papel = $('#papel'), dizeres = $$('.diz'), pontos = $$('.pontos i');
 let etapa = -1;
+if (estudo) { // só na página principal
 function enquadra() {
   const W = mesa.clientWidth, H = mesa.clientHeight, alvo = etapa > 0 && papel.querySelector(`[data-p="${etapa}"]`);
   const [x, y, w, h] = alvo ? [alvo.offsetLeft, alvo.offsetTop, alvo.offsetWidth, alvo.offsetHeight] : [0, 0, papel.offsetWidth, papel.offsetHeight];
@@ -123,6 +124,7 @@ function rolaEstudo() {
   papel.classList.toggle('foco', i > 0); papel.querySelectorAll('.bloco').forEach(b => b.classList.toggle('agora', +b.dataset.p === i));
 }
 addEventListener('scroll', rolaEstudo, { passive: true }); addEventListener('resize', enquadra); rolaEstudo(); document.fonts?.ready.then(enquadra);
+}
 
 // ---- Vídeos: a prévia continua se mexendo até o completo estar pronto para tocar ----
 let tocando;
@@ -143,9 +145,12 @@ if (!calmo) {
   const perto = new IntersectionObserver(([e]) => { if (e.isIntersecting) { perto.disconnect(); previas.forEach(carrega); } }, { rootMargin: '1800px 0px' }); perto.observe($('#videos'));
   const toca = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: s }) => { if (s) { carrega(v); v.play().catch(() => {}); } else v.pause(); }), { threshold: .3 }); previas.forEach(v => toca.observe(v));
 }
-const rolo = $('#rolo'), rola = d => rolo.scrollBy({ left: d * ($('.cartao').offsetWidth + 18) * 2, behavior: calmo ? 'auto' : 'smooth' });
+const rolo = $('#rolo');
+if (rolo) {
+const rola = d => rolo.scrollBy({ left: d * ($('.cartao').offsetWidth + 18) * 2, behavior: calmo ? 'auto' : 'smooth' });
 $('#vant').onclick = () => rola(-1); $('#vprox').onclick = () => rola(1);
 rolo.addEventListener('keydown', e => { if (e.target === rolo && /Arrow(Left|Right)/.test(e.key)) { e.preventDefault(); rola(e.key === 'ArrowLeft' ? -1 : 1); } });
+}
 // Depois que o topo está pronto, busca o resto das fotos antes de a pessoa chegar nelas.
 addEventListener('load', () => setTimeout(() => $$('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }), 300));
 
@@ -159,4 +164,4 @@ if (!calmo) {
 const topo = () => $('header').classList.toggle('cheio', scrollY > 30); addEventListener('scroll', topo, { passive: true }); topo();
 const visiveis = new Set();
 const obsFixo = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)); $('#fixo').classList.toggle('some', visiveis.size > 0); });
-[$('#diagnostico'), ...$$('main .zap'), $('#estudo'), $('.fecho')].forEach(x => obsFixo.observe(x));
+[$('#diagnostico'), ...$$('main .zap'), $('#estudo'), $('.fecho')].filter(Boolean).forEach(x => obsFixo.observe(x));

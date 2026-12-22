@@ -8,3 +8,4 @@ HTML puro. O texto das páginas fica em `gerar.mjs`: edite lá (ou em `estilo.cs
 - **Operadoras de São Paulo**: lista `atuam`, no `gerar.mjs`. Para tirar uma da faixa, apague o item e rode `node gerar.mjs`.
 - **Antes de publicar**: incluir razão social e CNPJ no rodapé (a Seletto não tem SUSEP própria: não chamar de corretora); confirmar quais operadoras e produtos podem ser vendidos em São Paulo.
 - **No ar**: https://selettoseguros.com (Salvador) e /sao-paulo, no projeto `seletto-landing` da Vercel, com esta pasta como raiz.
+- **Busca gratuita do Google**: textos das páginas em `buscas.mjs` (MEI, empresa, família, troca, corretora). `node gerar.mjs` refaz as páginas e o `sitemap.xml`. O domínio está no Google Search Console; o registro TXT `google-site-verification` no DNS da Vercel não pode ser apagado.

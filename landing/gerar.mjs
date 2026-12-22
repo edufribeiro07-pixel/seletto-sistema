@@ -1,5 +1,6 @@
 // Gera index.html (Salvador) e sao-paulo.html a partir deste modelo: node gerar.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { BUSCAS } from './buscas.mjs';
 const CSS = readFileSync(new URL('estilo.css', import.meta.url), 'utf8');
 const ZAP = '5571993764292';
 const SITE = 'https://selettoseguros.com';
@@ -58,6 +59,8 @@ const faq = c => [
   ['Como funciona o reajuste do plano de saúde?', 'No individual, o reajuste anual tem teto da ANS. No empresarial e no por adesão, não há esse teto. Também há mudança por faixa de idade.'],
   ['A Seletto é uma operadora?', 'Não. É uma consultoria especializada em planos de saúde: compara várias operadoras, acompanha a contratação e continua com você depois.'],
 ];
+const negocio = area => ({ '@type': 'ProfessionalService', '@id': `${SITE}/#seletto`, name: 'Seletto Seguros', description: 'Consultoria especializada em planos de saúde', url: `${SITE}/`, image: `${SITE}/img/compartilhar.jpg`, telephone: '+55 71 99376-4292', email: 'selettoseguros@gmail.com', areaServed: area, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] });
+const guias = atual => `<nav class="guias" aria-label="Planos de saúde em Salvador">${BUSCAS.filter(b => b.arq !== atual).map(b => `<a href="/${b.arq}">${b.curto}</a>`).join('')}</nav>`;
 const pagina = c => `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -75,7 +78,7 @@ const pagina = c => `<!DOCTYPE html>
 <link rel="preload" href="img/edu-foto-cel.webp" as="image" fetchpriority="high">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'ProfessionalService', name: 'Seletto Seguros', url: `${SITE}/`, image: `${SITE}/img/compartilhar.jpg`, telephone: '+55 71 99376-4292', areaServed: c.nome, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] },
+  negocio(c.nome), { '@type': 'WebSite', name: 'Seletto Seguros', url: `${SITE}/` },
   { '@type': 'FAQPage', mainEntity: faq(c).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })}</script>
 </head>
 <body data-cidade="${c.id}" data-nome="${c.nome}">
@@ -186,6 +189,7 @@ const pagina = c => `<!DOCTYPE html>
 <footer><div class="dentro">
   <p><b>Seletto Seguros</b><br>${c.local}<br>WhatsApp (71) 99376-4292<br>selettoseguros@gmail.com<br><a href="https://instagram.com/selettoseg">@selettoseg no Instagram</a></p>
   <p>A Seletto não é operadora de plano de saúde. Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas pertencem às suas operadoras.<br><a href="privacidade.html">Política de privacidade</a></p>
+  ${c.indexar === false ? '' : guias()}
 </div></footer>
 <div class="fixo some" id="fixo"><a class="zap" href="#diagnostico">Cotação gratuita</a></div>
 <script src="pagina.js"></script>
@@ -193,3 +197,75 @@ const pagina = c => `<!DOCTYPE html>
 </html>
 `;
 for (const c of CIDADES) writeFileSync(new URL(c.arq, import.meta.url), pagina(c));
+
+// ---- Páginas para a busca gratuita (textos em buscas.mjs) ----
+const S = CIDADES[0];
+const linha = (l, i, todas) => { const cab = !todas[0][0]; return `<tr>${l.map((x, k) => cab && !i ? (x ? `<th scope="col">${x}</th>` : '<td></td>') : k ? `<td${cab ? ` data-c="${todas[0][k]}"` : ''}>${x}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`; };
+const busca = b => `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>${b.titulo}</title>
+<meta name="description" content="${b.desc}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10157a">
+<meta property="og:title" content="${b.titulo}"><meta property="og:description" content="${b.desc}"><meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="Seletto Seguros"><meta property="og:url" content="${SITE}/${b.arq}"><meta property="og:image" content="${SITE}/img/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}/${b.arq}">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/edu-foto-cel.webp" as="image" fetchpriority="high">
+<style>${CSS}</style>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [negocio('Salvador'),
+  { '@type': 'Service', name: `${b.curto} em Salvador`, serviceType: b.curto, areaServed: 'Salvador', provider: { '@id': `${SITE}/#seletto` }, url: `${SITE}/${b.arq}` },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Plano de saúde em Salvador', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: b.curto, item: `${SITE}/${b.arq}` }] },
+  { '@type': 'FAQPage', mainEntity: b.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })}</script>
+</head>
+<body data-cidade="salvador" data-nome="Salvador" data-foco-pagina="${b.foco}">
+<a class="pular" href="#diagnostico">Ir para o diagnóstico</a>
+<header>
+  <a class="marca" href="/" aria-label="Seletto Seguros, página inicial"><img src="img/simbolo-claro.svg" alt="" width="46" height="44"><img src="img/logotipo-branco.svg" alt="" width="114" height="43"></a>
+  <nav aria-label="Páginas"><a href="/">Início</a>${BUSCAS.filter(x => x !== b && x.foco).map(x => `<a href="/${x.arq}">${({ mei: 'MEI', empresa: 'Empresa', familia: 'Família', trocar: 'Trocar de plano' })[x.foco]}</a>`).join('')}</nav>
+  <a class="zap peq" data-zap="topo" href="https://wa.me/${ZAP}"><span>Falar no&nbsp;</span>WhatsApp</a>
+</header>
+<main>
+<section id="topo" class="hero">
+  <div class="foto"><img src="img/edu-foto-cel.webp" width="800" height="852" alt="Eduardo Ribeiro, da Seletto Seguros, sorrindo de braços cruzados"></div>
+  <div class="grade">
+    <div class="fala"><h1 id="titulo">${b.h1}</h1><p id="sub">${b.sub}</p><ul><li>Cotação gratuita</li><li>${conta(S)}</li></ul></div>
+    <form id="diagnostico" class="quiz" novalidate aria-label="Diagnóstico Seletto gratuito">
+      <p class="mao comeca">começa por aqui ${seta('M8 12C40 4 84 14 92 56M76 44l16 14 12-18')}</p>
+      <div class="qtopo"><strong>Seu estudo gratuito</strong><span id="qconta">Menos de 1 minuto</span></div>
+      <div class="barra"><i id="qbarra"></i></div>
+      <p class="linha1">Cotação gratuita · ${conta(S).toLowerCase()} · no WhatsApp</p>
+      <div id="qpasso"></div>
+      <p class="priv">Suas respostas só vão para a gente quando você envia a mensagem. <a href="privacidade.html">Privacidade</a></p>
+    </form>
+  </div>
+</section>
+<section class="faixa" aria-label="Operadoras comparadas: ${S.ops.map(o => o[1]).join(', ')}">${faixa(S)}</section>
+<section class="abre"><div class="dentro lado"><h2>${b.abre[0]}</h2><p class="lead">${b.abre[1]}</p></div></section>
+<section class="regra corte"><div class="dentro"><h2>${b.tabela[0]}</h2>
+  <table class="${b.tabela[1][0][0] ? 'duas' : 'varias'}">${b.tabela[1].map(linha).join('')}</table>
+  <p class="fonte">${b.fonte ? `Regras gerais. A operadora pode ter condições próprias. Fonte: <a href="${b.fonte[1]}" target="_blank" rel="noopener">${b.fonte[0]}</a>.` : 'Preço, rede e aceitação dependem da operadora e do plano escolhido.'}</p></div></section>
+<section class="veja corte" id="videos"><div class="dentro lado"><div class="cartao">${video(b.video[0], b.video[1])}</div>
+  <div class="sobe"><h2>${b.video[2]}</h2><p class="lead">${b.video[3]}</p>${zap(b.zap || 'pagina', b.zap ? 'Mandar meu boleto' : 'Falar com o Edu')}</div></div></section>
+<section id="perguntas" class="faq corte">
+  <div class="dentro lado"><div><h2 class="sobe">Ficou dúvida?</h2>${zap('perguntas', 'Perguntar no WhatsApp')}</div>
+  <div>${b.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>
+</section>
+<section class="fecho corte"><img src="img/simbolo-claro.svg" alt="" width="300" height="286"><h2>Bora comparar o seu caso?</h2><a class="zap" href="#diagnostico">Pedir meu estudo gratuito</a></section>
+</main>
+<footer><div class="dentro">
+  <p><b>Seletto Seguros</b><br>${S.local}<br>WhatsApp (71) 99376-4292<br>selettoseguros@gmail.com<br><a href="https://instagram.com/selettoseg">@selettoseg no Instagram</a></p>
+  <p>A Seletto não é operadora de plano de saúde. Preços, rede credenciada, carências e aceitação dependem da operadora, do produto e da análise da proposta. As marcas pertencem às suas operadoras.<br><a href="privacidade.html">Política de privacidade</a></p>
+  ${guias(b.arq)}
+</div></footer>
+<div class="fixo some" id="fixo"><a class="zap" href="#diagnostico">Cotação gratuita</a></div>
+<script src="pagina.js"></script>
+</body>
+</html>
+`;
+for (const b of BUSCAS) writeFileSync(new URL(`${b.arq}.html`, import.meta.url), busca(b));
+const urls = ['/', ...BUSCAS.map(b => `/${b.arq}`)];
+writeFileSync(new URL('sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
