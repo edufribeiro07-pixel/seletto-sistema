@@ -2,13 +2,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const CSS = readFileSync(new URL('estilo.css', import.meta.url), 'utf8');
 const ZAP = '5571993764292';
+const SITE = 'https://selettoseguros.com';
 const CIDADES = [
-  { arq: 'index.html', id: 'salvador', nome: 'Salvador', titulo: 'Plano de Saúde em Salvador: Cotação Online | Seletto',
+  { arq: 'index.html', url: '/', id: 'salvador', nome: 'Salvador', titulo: 'Plano de Saúde em Salvador: Cotação Online | Seletto',
     desc: 'Compare planos de saúde em Salvador por preço, hospital e carência. Para MEI, empresa, família ou sem CNPJ. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em Salvador. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida'], ['proasa', 'Proasa Saúde']],
     local: 'Consultoria especializada em planos de saúde. Salvador, BA, com atendimento online.' },
-  { arq: 'sao-paulo.html', id: 'sao-paulo', nome: 'São Paulo', titulo: 'Plano de Saúde em São Paulo: Cotação Online | Seletto',
+  // indexar: false = fora da busca gratuita até o Edu confirmar as operadoras que vende em São Paulo. Os anúncios funcionam igual.
+  { arq: 'sao-paulo.html', url: '/sao-paulo', indexar: false, id: 'sao-paulo', nome: 'São Paulo', titulo: 'Plano de Saúde em São Paulo: Cotação Online | Seletto',
     desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
@@ -65,14 +67,15 @@ const pagina = c => `<!DOCTYPE html>
 <meta name="description" content="${c.desc}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10157a">
-<meta property="og:title" content="${c.titulo}"><meta property="og:description" content="${c.desc}"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="${c.titulo}"><meta property="og:description" content="${c.desc}"><meta property="og:locale" content="pt_BR"><meta property="og:type" content="website"><meta property="og:site_name" content="Seletto Seguros"><meta property="og:url" content="${SITE}${c.url}"><meta property="og:image" content="${SITE}/img/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}${c.url}">${c.indexar === false ? '\n<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="img/favicon-32.png">
 <link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/edu-foto-cel.webp" as="image" fetchpriority="high">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'ProfessionalService', name: 'Seletto Seguros', telephone: '+55 71 99376-4292', areaServed: c.nome, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] },
+  { '@type': 'ProfessionalService', name: 'Seletto Seguros', url: `${SITE}/`, image: `${SITE}/img/compartilhar.jpg`, telephone: '+55 71 99376-4292', areaServed: c.nome, address: { '@type': 'PostalAddress', addressLocality: 'Salvador', addressRegion: 'BA', addressCountry: 'BR' }, sameAs: ['https://instagram.com/selettoseg'] },
   { '@type': 'FAQPage', mainEntity: faq(c).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })}</script>
 </head>
 <body data-cidade="${c.id}" data-nome="${c.nome}">
