@@ -12,11 +12,11 @@ const CIDADES = [
     desc: 'Compare planos de saúde em São Paulo para MEI, empresa e família. Veja preço, hospitais e carência. Cotação gratuita pelo WhatsApp.',
     h1: 'Plano de saúde em São Paulo. A letra miúda, <mark>a gente lê.</mark>',
     ops: [['amil', 'Amil'], ['bradesco', 'Bradesco Saúde'], ['sulamerica', 'SulAmérica'], ['unimed', 'Seguros Unimed'], ['hapvida', 'Hapvida']],
-    // Sem arquivo de logo, o nome entra escrito. Para trocar pelo logo: salve img/<arquivo>.webp e preencha o primeiro campo.
-    atuam: ['NotreDame Intermédica', 'Porto Saúde', 'Alice', 'Omint', 'Care Plus', 'Prevent Senior', 'MedSênior', 'Blue Med', 'São Cristóvão Saúde', 'Trasmontano', 'Ameplan', 'Biovida', 'Plena Saúde', 'São Miguel Saúde', 'Santa Helena', 'Go Care'].map(n => ['', n]),
+    // Outras que vendem em São Paulo: [arquivo em img/, nome, largura com 48 de altura]. Arquivo vazio = o nome entra escrito.
+    atuam: [['sp-notredame', 'NotreDame Intermédica', 125], ['sp-porto-seguro-saude', 'Porto Saúde', 104], ['sp-alice', 'Alice', 82], ['sp-omint', 'Omint', 102], ['sp-care-plus', 'Care Plus', 125], ['sp-prevent-senior', 'Prevent Senior', 99], ['sp-blue-med', 'Blue Med', 125], ['sp-medsenior', 'MedSênior', 106], ['sp-sao-cristovao', 'São Cristóvão Saúde', 98], ['sp-trasmontano', 'Trasmontano', 121], ['sp-ameplan', 'Ameplan', 125], ['sp-sao-miguel', 'São Miguel Saúde', 118], ['sp-biovida', 'Biovida', 125], ['sp-go-care', 'Go Care', 105], ['sp-plena-saude', 'Plena Saúde', 72], ['sp-select', 'Select Saúde', 122], ['sp-ampla-saude', 'Ampla Saúde', 104], ['sp-elite-saude', 'Elite Saúde', 88], ['sp-gs-garantia', 'GS Garantia de Saúde', 118], ['sp-sagrada-familia', 'Sagrada Família Saúde', 107], ['proasa', 'Proasa Saúde']],
     local: 'Corretora de Salvador, BA, com atendimento online em São Paulo.' },
 ];
-const marca = ([f, n]) => f ? `<img src="img/${f}.webp" alt="" width="150" height="54">` : `<b>${n}</b>`;
+const marca = ([f, n, w]) => f ? `<img src="img/${f}.webp" alt="" width="${w || 150}" height="${w ? 48 : 54}">` : `<b>${n}</b>`;
 const trilho = (ops, vezes, c = '') => `<div class="trilho${c}" aria-hidden="true">${ops.map(marca).join('').repeat(vezes)}</div>`;
 // Com muitas operadoras, a faixa vira duas linhas em sentidos opostos.
 const faixa = c => {

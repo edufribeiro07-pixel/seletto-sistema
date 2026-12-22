@@ -5,4 +5,5 @@ HTML puro. O texto das páginas fica em `gerar.mjs`: edite lá (ou em `estilo.cs
 - **Ajustes** no topo de `pagina.js`: WhatsApp, ID do Google e conversão do Google Ads.
 - **Título por anúncio**: `?foco=mei`, `empresa`, `familia`, `trocar` ou `cpf` muda título e subtítulo e pula a pergunta já respondida.
 - **Diferenciais**: textos em `PASSOS`, no `gerar.mjs`. O papel que aparece na tela imita o PDF do sistema (`lib/pdf-layout.jsx`), sempre com o aviso de exemplo ilustrativo.
+- **Operadoras de São Paulo**: lista `atuam`, no `gerar.mjs`. Para tirar uma da faixa, apague o item e rode `node gerar.mjs`.
 - **Antes de publicar**: incluir razão social, CNPJ e registro SUSEP no rodapé; confirmar quais operadoras e produtos podem ser vendidos em São Paulo; acrescentar `canonical` e `og:image` com o domínio.
