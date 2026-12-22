@@ -4,18 +4,6 @@ const CONFIG = {
   google: '',        // ID do Google (ex.: 'AW-123456789' ou 'G-XXXX'). Vazio = sem rastreamento.
   conversao: '',     // conversão do Google Ads (ex.: 'AW-123456789/AbCdEf'). Dispara no clique que abre o WhatsApp.
 };
-// Rede de referência em Salvador: mesmo cadastro do sistema de cotações (lib/catalogo-inicial.js).
-const PLANOS = [
-  ['amil', 'Amil Prata', 'Nacional', 'Bahia,Florence,Jorge Valente,Mater Dei,Santa Izabel,Santo Amaro'],
-  ['amil', 'Amil S750 R1', 'Nacional', 'São Rafael,Aliança,Cardiopulmonar,Bahia,Jorge Valente,Mater Dei,Português,Santa Izabel,Santo Amaro,Florence'],
-  ['bradesco', 'Bradesco Efetivo Plus', 'Nacional', 'São Rafael*,Agenor Paiva,Bahia,Jorge Valente,Mater Dei,Português,Santa Izabel,São Camilo,Aeroporto'],
-  ['sulamerica', 'SulAmérica Direto Nacional', 'Nacional', 'São Rafael*,Agenor Paiva,Cidade,Bahia,Jorge Valente,Português,ProHope,Santa Izabel,Santo Amaro,Aeroporto'],
-  ['sulamerica', 'SulAmérica Direto Salvador', 'Regional', 'Aeroporto,Agenor Paiva,Santa Izabel,Português'],
-  ['unimed', 'Unimed Compacto', 'Nacional', 'Jorge Valente,Agenor Paiva,Bahia,Cidade,Mater Dei,Português,ProHope,Santa Izabel,Santo Amaro'],
-  ['unimed', 'Unimed Completo', 'Nacional', 'São Rafael,Jorge Valente,Agenor Paiva,Bahia,Cidade,Mater Dei,Português,ProHope,Santa Izabel,Santo Amaro'],
-  ['unimed', 'Unimed Novo Essencial', 'Regional', 'Jorge Valente,Bahia,Cidade,Mater Dei,ProHope'],
-  ['proasa', 'Proasa ADV 300 e 400', 'Regional, por adesão', 'Agenor Paiva,Bahia,Português,Santa Izabel,Santo Amaro'],
-].map(([op, nome, abr, r]) => ({ op, nome, abr, rede: r.split(',') }));
 const CIDADE = document.body.dataset.cidade, NOME = document.body.dataset.nome, SALVADOR = CIDADE === 'salvador';
 const HOSPITAIS = (SALVADOR ? [['São Rafael'], ['Aliança'], ['Português'], ['Santa Izabel'], ['Mater Dei'], ['Bahia', 'Hospital da Bahia'], ['Cardiopulmonar'], ['Jorge Valente'], ['Santo Amaro'], ['Agenor Paiva'], ['Cidade', 'Hospital da Cidade'], ['Aeroporto']]
   : [['Albert Einstein'], ['Sírio-Libanês'], ['Oswaldo Cruz'], ['Beneficência Portuguesa'], ['São Luiz'], ['Samaritano'], ['Santa Catarina'], ['HCor'], ['Nove de Julho'], ['Sabará Infantil'], ['Santa Paula'], ['Edmundo Vasconcelos']]).map(([id, nome]) => ({ id, nome: nome || id }));
@@ -96,7 +84,7 @@ const TELAS = {
   },
 };
 function rotulo() { const t = roteiro()[passo]; return t === 'idades' ? (total() ? `Continuar com ${total()} ${total() > 1 ? 'pessoas' : 'pessoa'}` : 'Coloque as idades') : r.hosp.length ? 'Continuar' : 'Sem preferência'; }
-function alterna(id) { r.hosp = r.hosp.includes(id) ? r.hosp.filter(x => x !== id) : [...r.hosp, id]; pintaHosp(); }
+function alterna(id) { r.hosp = r.hosp.includes(id) ? r.hosp.filter(x => x !== id) : [...r.hosp, id]; }
 function avanca() { if (!iniciou) { iniciou = true; evento('iniciar_diagnostico', CIDADE); } passo++; if (roteiro()[passo] === 'nome') evento('concluir_diagnostico', CIDADE); desenha(true); }
 function desenha(foca) {
   const etapas = roteiro(), t = etapas[passo], cx = $('#qpasso');
@@ -113,35 +101,28 @@ function desenha(foca) {
 $('#diagnostico').addEventListener('submit', e => e.preventDefault());
 $$('[data-foco]').forEach(a => a.addEventListener('click', () => { r.caso = FOCOS[a.dataset.foco].caso || ''; r.atual = ''; sabido = !!r.caso; passo = sabido ? 1 : 0; desenha(); }));
 
-// ---- Hospitais x planos (a rede cadastrada é só de Salvador) ----
-if (SALVADOR) $('#hplanos').append(...PLANOS.map(p => el('article', {}, el('img', { src: `img/${p.op}.webp`, alt: '', width: 92, height: 62 }), el('div', {}, el('b', { textContent: p.nome }), el('small')))));
-function pintaHosp() {
-  const sel = r.hosp, tem = (p, h) => p.rede.some(x => x.replace('*', '') === h), z = $('#hzap');
-  $$('#hchips button').forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.id)));
-  const nomes = sel.map(nomeHosp).join(' + ');
-  z.textContent = sel.length ? 'Cotar com esses hospitais' : 'Me ajude a escolher';
-  z.href = link(oi + (sel.length ? ` Hospitais: ${sel.map(nomeHosp).join(', ')}.` : ''));
-  if (!SALVADOR) { $('#hachou').textContent = nomes; return; }
-  const ok = PLANOS.map(p => sel.every(h => tem(p, h))), n = ok.filter(Boolean).length;
-  $('#hachou').textContent = !sel.length ? 'Escolha um hospital para começar.' : n ? `${n} ${n > 1 ? 'planos têm' : 'plano tem'} ${nomes}` : `Nenhum destes planos tem ${nomes}. Pergunte por outros.`;
-  $$('#hplanos article').forEach((a, i) => {
-    a.className = !sel.length ? '' : ok[i] ? 'sim' : 'nao';
-    a.querySelector('small').textContent = sel.includes('São Rafael') && PLANOS[i].rede.includes('São Rafael*') ? 'São Rafael só para pediatria' : `Abrangência ${PLANOS[i].abr.toLowerCase()}`;
-  });
-  $('#hplanos').classList.toggle('escolheu', sel.length > 0);
-}
-$('#hchips').append(...HOSPITAIS.map(h => { const b = el('button', { type: 'button', textContent: h.nome, onclick: () => { alterna(h.id); if (roteiro()[passo] === 'hosp') desenha(); } }); b.dataset.id = h.id; return b; }));
-pintaHosp();
 desenha();
 
-// ---- Medidor de preço: só a tendência, sem valores ----
-const painel = $('#painel'), NIVEIS = ['Mensalidade menor', 'Abaixo do meio', 'No meio', 'Acima do meio', 'Mensalidade maior'];
-function mede() {
-  const d = new FormData(painel), p = (+d.get('idade') / 3 * 3 + +d.get('quarto') + +d.get('copart') + +d.get('area')) / 6;
-  $('#agulha').style.transform = `rotate(${-82 + p * 164}deg)`; $('#arco').style.strokeDashoffset = 96 - p * 96;
-  $('#nivel').textContent = NIVEIS[Math.min(4, Math.floor(p * 5))];
+// ---- O estudo: a rolagem leva a "câmera" de bloco em bloco e a caneta marca cada um ----
+const estudo = $('#estudo'), mesa = $('#mesa'), camera = $('#camera'), papel = $('#papel'), dizeres = $$('.diz'), pontos = $$('.pontos i');
+let etapa = -1;
+function enquadra() {
+  const W = mesa.clientWidth, H = mesa.clientHeight, alvo = etapa > 0 && papel.querySelector(`[data-p="${etapa}"]`);
+  const [x, y, w, h] = alvo ? [alvo.offsetLeft, alvo.offsetTop, alvo.offsetWidth, alvo.offsetHeight] : [0, 0, papel.offsetWidth, papel.offsetHeight];
+  const s = alvo ? Math.min(W * .97 / papel.offsetWidth, H * .82 / h, 1.5) : Math.min(W * .9 / w, H * .9 / h);
+  camera.style.transform = `translate(${W / 2 - (x + w / 2) * s}px,${H / 2 - (y + h / 2) * s}px) scale(${s})`;
+  papel.style.rotate = etapa > 0 ? `${[0, -.8, 1, -1, .6][etapa]}deg` : '-4deg';
 }
-painel.addEventListener('change', mede); painel.addEventListener('submit', e => e.preventDefault()); mede();
+function rolaEstudo() {
+  const c = estudo.getBoundingClientRect(), n = dizeres.length, i = Math.min(n - 1, Math.max(0, Math.floor(-c.top / (c.height - innerHeight) * n)));
+  if (i === etapa) return;
+  etapa = i; enquadra();
+  [dizeres, pontos].forEach(l => l.forEach((d, k) => d.classList.toggle('ativo', k === i)));
+  dizeres.forEach((d, k) => { d.inert = k !== i; });
+  papel.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('feito', +b.dataset.p <= i));
+  papel.classList.toggle('foco', i > 0); papel.querySelectorAll('.bloco').forEach(b => b.classList.toggle('agora', +b.dataset.p === i));
+}
+addEventListener('scroll', rolaEstudo, { passive: true }); addEventListener('resize', enquadra); rolaEstudo(); document.fonts?.ready.then(enquadra);
 
 // ---- Vídeos: a prévia continua se mexendo até o completo estar pronto para tocar ----
 let tocando;
@@ -168,18 +149,14 @@ rolo.addEventListener('keydown', e => { if (e.target === rolo && /Arrow(Left|Rig
 // Depois que o topo está pronto, busca o resto das fotos antes de a pessoa chegar nelas.
 addEventListener('load', () => setTimeout(() => $$('img[loading=lazy]').forEach(i => { i.loading = 'eager'; }), 300));
 
-// ---- Conversa que se escreve sozinha e carimbo ----
+// ---- Título, carimbo, gráfico, boleto e fotos entram uma vez, quando aparecem ----
 if (!calmo) {
-  const b = [...$('#chat').children]; let i = 2, t;
-  b.slice(2).forEach(x => x.classList.add('falta'));
-  const roda = () => { if (i < b.length) { b[i++].classList.remove('falta'); t = setTimeout(roda, 1100); } else t = setTimeout(() => { b.slice(2).forEach(x => x.classList.add('falta')); i = 2; t = setTimeout(roda, 700); }, 6000); };
-  new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(roda, 350); }, { threshold: .3 }).observe($('#chat'));
-  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('espera'); obs.unobserve(e.target); } }), { threshold: .6 });
-  $$('h1,[data-carimbo],.comeca').forEach(x => { x.classList.add('espera'); obs.observe(x); });
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('espera'); obs.unobserve(e.target); } }), { threshold: .45 });
+  $$('h1,[data-carimbo],.comeca,#grafico,#papelb,.foto3').forEach(x => { x.classList.add('espera'); obs.observe(x); });
 }
 
 // ---- Cabeçalho e botão fixo do celular ----
 const topo = () => $('header').classList.toggle('cheio', scrollY > 30); addEventListener('scroll', topo, { passive: true }); topo();
 const visiveis = new Set();
 const obsFixo = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)); $('#fixo').classList.toggle('some', visiveis.size > 0); });
-[$('#diagnostico'), ...$$('main .zap'), $('#hchips'), $('#painel'), $('.fecho')].forEach(x => obsFixo.observe(x));
+[$('#diagnostico'), ...$$('main .zap'), $('#estudo'), $('.fecho')].forEach(x => obsFixo.observe(x));
