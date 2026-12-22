@@ -273,3 +273,16 @@ summary.nota{cursor:pointer;font-weight:600}
 .link svg{display:inline-block}.card>:last-child:not(.rolagem):not(.lista-c){margin-bottom:0}
 @media (max-width:900px){body:has(.fixo-mob) .abas .forte i{width:44px;height:32px;margin-top:-8px;border-radius:12px;box-shadow:none}}
 .acoes [role=status]:empty{display:none}
+
+/* estudo de coparticipação */
+.cens{display:grid}.cen{border:0;border-top:1px solid var(--linha);margin:0;padding:16px 0;min-width:0}.cen:first-child{border:0;padding-top:0}.cen:last-child{padding-bottom:0}
+.cen-t{display:flex;justify-content:space-between;align-items:center;min-height:30px;margin-bottom:8px}.cen-t .link{width:36px;height:36px;display:grid;place-items:center;color:var(--cinza)}.cen-t .link:hover{color:var(--vermelho)}
+.uso-t td{position:relative;padding:8px 8px;vertical-align:top}.uso-t th{padding-inline:8px;white-space:normal;line-height:1.35;vertical-align:bottom}.uso-t td:first-child,.uso-t th:first-child{padding-left:0}.uso-t td:first-child label{margin:11px 0 0;color:var(--tinta);font-size:14px;min-width:120px}
+.uso-t td:nth-child(2) input{width:78px}.uso-t td:nth-child(n+3){min-width:138px}.uso-t small{display:block;color:var(--cinza);font-size:12px;margin-top:3px}
+.uso-t tr.zero label:not(.sr){color:var(--cinza)!important}.uso-t tbody tr:hover{background:none}
+.uso-t tfoot td{border-top:1px solid var(--linha);border-bottom:0;padding-top:12px;font-weight:650}.uso-t tfoot b{font-size:16px}
+.res-pv{display:flex;flex-wrap:wrap;gap:8px 26px}.res-pv b{display:block;font-size:19px;letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums}.res-pv small{display:block;color:var(--cinza);font-size:12.5px;line-height:1.3}
+.pend-pv{border-radius:0}
+@media (max-width:1080px){.estudo{grid-template-columns:minmax(0,1fr)}.estudo>.previa{order:0}}
+@media (max-width:640px){.uso-t td:first-child label:not(.sr){min-width:84px;font-size:13px}.uso-t td:nth-child(2) input{width:58px;padding-inline:9px}.uso-t td:nth-child(n+3){min-width:122px}.uso-t .prefixo span{padding:0 7px}.uso-t .prefixo input{padding-inline:8px!important}}
+.estudo>.grid{grid-template-columns:minmax(0,1fr)}.estudo>.previa{min-width:0}

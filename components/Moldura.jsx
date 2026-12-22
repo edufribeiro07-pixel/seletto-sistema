@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { MobileNav } from '@astryxdesign/core/MobileNav';
-import { LayoutDashboard, BellRing, FilePlus2, Package, Table2, ChartNoAxesCombined, Users, HandCoins, Receipt, PiggyBank, FileText, UserCog, Settings, Search, LogOut, Menu, Plus } from 'lucide-react';
+import { LayoutDashboard, BellRing, FilePlus2, Package, Table2, Scale, ChartNoAxesCombined, Users, HandCoins, Receipt, PiggyBank, FileText, UserCog, Settings, Search, LogOut, Menu, Plus } from 'lucide-react';
 import Busca from '@/components/Busca';
 import { Iniciais } from '@/components/ui';
 import { MODO_DEMO } from '@/lib/supabase';
 import { usuarioAtual, meuAcesso, sair } from '@/lib/dados';
 
 // Menu lateral (Comercial e Administrativo), proteção de login e nível de acesso
-export const COMERCIAL = [['/', 'Painel', LayoutDashboard], ['/acompanhamento', 'Acompanhamento', BellRing], ['/nova', 'Nova cotação', FilePlus2], ['/produtos', 'Produtos', Package], ['/tabelas', 'Tabelas', Table2]];
+export const COMERCIAL = [['/', 'Painel', LayoutDashboard], ['/acompanhamento', 'Acompanhamento', BellRing], ['/nova', 'Nova cotação', FilePlus2], ['/estudo', 'Estudo de coparticipação', Scale], ['/produtos', 'Produtos', Package], ['/tabelas', 'Tabelas', Table2]];
 export const ADMIN = [['/admin', 'Visão geral', ChartNoAxesCombined], ['/admin/clientes', 'Clientes', Users], ['/admin/comissoes', 'Comissões', HandCoins], ['/admin/despesas', 'Despesas', Receipt], ['/admin/retiradas', 'Retiradas', PiggyBank], ['/admin/relatorio', 'Relatórios', FileText], ['/admin/usuarios', 'Usuários', UserCog], ['/admin/config', 'Configurações', Settings]];
 
 const Acesso = createContext({ papel: 'admin' });
@@ -47,7 +47,7 @@ export default function Moldura({ children }) {
   const quem = acesso.nome || acesso.email?.split('@')[0];
   const conta = <div className="conta"><Iniciais nome={quem} /><span title={acesso.email}><b>{quem}</b>{!acesso.semMigracao && <small>{podeAdmin ? 'Administrador' : 'Comercial'}</small>}</span>
     {!MODO_DEMO && <button onClick={async () => { await sair(); r.replace('/login'); }} aria-label="Sair" title="Sair"><LogOut size={17} /></button>}</div>;
-  const abas = [COMERCIAL[0], COMERCIAL[1], ['/nova', 'Cotar', Plus, true], podeAdmin ? ADMIN[0] : COMERCIAL[3]];
+  const abas = [COMERCIAL[0], COMERCIAL[1], ['/nova', 'Cotar', Plus, true], podeAdmin ? ADMIN[0] : COMERCIAL.find(x => x[0] === '/produtos')];
   return <Acesso.Provider value={acesso}>
     <a className="pula" href="#conteudo">Ir para o conteúdo</a>
     <div className="casca">
