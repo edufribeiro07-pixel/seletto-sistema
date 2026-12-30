@@ -6,7 +6,8 @@ import { FileUp, FileCheck2 } from 'lucide-react';
 import { Titulo } from '@/components/ui';
 import Perfil from '@/components/Perfil';
 import Opcoes from '@/components/Opcoes';
-import { listarProdutos, criarCotacao, lerContrato } from '@/lib/dados';
+import { listarProdutos, criarCotacao, lerContrato, lerContatoSdr, mudarContatoSdr, numeroTxt } from '@/lib/dados';
+import { registrar, telTxt } from '@/lib/sdr';
 import { idadesTexto } from '@/lib/ficha';
 import { montaOpcoes, opcoesSoRede, hospitaisDe } from '@/lib/opcoes';
 import { PERFIL_PADRAO, CFG_PADRAO, idadesDe } from '@/lib/mensagem';
@@ -20,6 +21,12 @@ function Nova() {
   useEffect(() => {
     const id = q.get('cliente'); if (!id) return;
     lerContrato(id).then(c => { if (!c) return; setCli(c); setPerfil(p => ({ ...p, nome: (c.responsavel || '').split(' ')[0], empresa: c.empresa || '', telefone: c.telefone || '', idades: idadesTexto(c.beneficiarios) || p.idades })); }).catch(() => {});
+  }, [q]);
+
+  // nova cotação a partir de um contato do SDR; ao salvar, a etapa do contato muda sozinha
+  useEffect(() => {
+    const id = q.get('sdr'); if (!id) return;
+    lerContatoSdr(id).then(c => { if (!c) return; setCli({ empresa: c.ficha.nome || telTxt(c.telefone) }); setPerfil(p => ({ ...p, nome: (c.ficha.nome || '').split(' ')[0], telefone: c.telefone, idades: (c.ficha.idades || []).join(', ') || p.idades })); }).catch(() => {});
   }, [q]);
 
   async function ler(file) {
@@ -38,6 +45,8 @@ function Nova() {
     try {
       const p = { ...perfil, criancas: perfil.criancas || idadesDe(perfil.idades).some(a => a <= 12) };
       const c = await criarCotacao({ perfil: p, cfg: { ...CFG_PADRAO, tipo: koter.planos.length ? 'cot' : 'rede' }, opcoes: ops, destaque: dest, koter: { cotacao: koter.cotacao, dataCalculo: koter.dataCalculo, alertas: koter.alertas, arquivo: arq } });
+      const sdr = q.get('sdr');
+      if (sdr) await mudarContatoSdr(sdr, x => { const n = registrar(x, 'cotacao', { nota: `Cotação ${numeroTxt(c.numero)} criada no sistema` }); n.dados.cotacao_id = c.id; return n; }).catch(() => {});
       r.push(`/cotacao/${c.id}`);
     } catch (e) { setErro(e.message); setS(false); }
   }

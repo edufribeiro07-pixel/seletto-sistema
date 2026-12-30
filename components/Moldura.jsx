@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { MobileNav } from '@astryxdesign/core/MobileNav';
-import { LayoutDashboard, BellRing, FilePlus2, Package, Table2, Scale, ChartNoAxesCombined, Users, HandCoins, Receipt, PiggyBank, FileText, UserCog, Settings, Search, LogOut, Menu, Plus } from 'lucide-react';
+import { LayoutDashboard, BellRing, FilePlus2, Package, Table2, Scale, ChartNoAxesCombined, Users, HandCoins, Receipt, PiggyBank, FileText, UserCog, Settings, Search, LogOut, Menu, Plus, Target } from 'lucide-react';
 import Busca from '@/components/Busca';
 import { Iniciais } from '@/components/ui';
 import { MODO_DEMO } from '@/lib/supabase';
 import { usuarioAtual, meuAcesso, sair } from '@/lib/dados';
 
 // Menu lateral (Comercial e Administrativo), proteção de login e nível de acesso
-export const COMERCIAL = [['/', 'Painel', LayoutDashboard], ['/acompanhamento', 'Acompanhamento', BellRing], ['/nova', 'Nova cotação', FilePlus2], ['/estudo', 'Estudo de coparticipação', Scale], ['/produtos', 'Produtos', Package], ['/tabelas', 'Tabelas', Table2]];
+export const COMERCIAL = [['/', 'Painel', LayoutDashboard], ['/acompanhamento', 'Acompanhamento', BellRing], ['/sdr', 'SDR', Target], ['/nova', 'Nova cotação', FilePlus2], ['/estudo', 'Estudo de coparticipação', Scale], ['/produtos', 'Produtos', Package], ['/tabelas', 'Tabelas', Table2]];
 export const ADMIN = [['/admin', 'Visão geral', ChartNoAxesCombined], ['/admin/clientes', 'Clientes', Users], ['/admin/comissoes', 'Comissões', HandCoins], ['/admin/despesas', 'Despesas', Receipt], ['/admin/retiradas', 'Retiradas', PiggyBank], ['/admin/relatorio', 'Relatórios', FileText], ['/admin/usuarios', 'Usuários', UserCog], ['/admin/config', 'Configurações', Settings]];
 
 const Acesso = createContext({ papel: 'admin' });

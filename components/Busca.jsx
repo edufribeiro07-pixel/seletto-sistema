@@ -2,8 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CommandPalette, CommandPaletteInput } from '@astryxdesign/core/CommandPalette';
-import { FileSpreadsheet, Building2 } from 'lucide-react';
-import { listarCotacoes, listarContratos, numeroTxt, statusNome } from '@/lib/dados';
+import { FileSpreadsheet, Building2, Target } from 'lucide-react';
+import { listarCotacoes, listarContratos, listarContatosSdr, numeroTxt, statusNome } from '@/lib/dados';
+import { nomeDe, etapaNome, telTxt } from '@/lib/sdr';
 import { norm } from '@/lib/format';
 
 // Busca rápida (Ctrl K): telas, cotações e clientes
@@ -14,9 +15,10 @@ export default function Busca({ aberto, setAberto, admin, telas }) {
   const tecla = e => { if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.target.getAttribute('aria-activedescendant') || !e.target.value || !achados.current.length) return; e.preventDefault(); e.stopPropagation(); abre(achados.current[0].id); };
   useEffect(() => {
     if (!aberto) return; let vivo = true;
-    Promise.all([listarCotacoes().catch(() => []), admin ? listarContratos().catch(() => []) : []]).then(([cs, ks]) => vivo && setDados([
+    Promise.all([listarCotacoes().catch(() => []), admin ? listarContratos().catch(() => []) : [], listarContatosSdr().catch(() => [])]).then(([cs, ks, ss]) => vivo && setDados([
       ...cs.map(c => ({ id: `/cotacao/${c.id}`, label: c.perfil.nome || c.perfil.empresa || 'Sem nome', auxiliaryData: { sub: [numeroTxt(c.numero), c.perfil.empresa, statusNome(c.status)].filter(Boolean).join(' · '), I: FileSpreadsheet, busca: `${c.perfil.telefone || ''}` } })),
       ...ks.map(c => ({ id: `/admin/clientes/${c.id}`, label: c.empresa || 'Sem nome', auxiliaryData: { sub: ['Cliente', c.operadora, c.plano].filter(Boolean).join(' · '), I: Building2, busca: `${c.cnpj || ''} ${c.responsavel || ''} ${c.telefone || ''}` } })),
+      ...ss.map(c => ({ id: `/sdr/${c.id}`, label: nomeDe(c), auxiliaryData: { sub: ['SDR', etapaNome(c.etapa), telTxt(c.telefone)].join(' · '), I: Target, busca: `${c.telefone} ${c.ficha.cnpj || ''}` } })),
     ]));
     return () => { vivo = false; };
   }, [aberto, admin]);
