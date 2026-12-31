@@ -71,5 +71,6 @@ test('respostas prontas seguem as regras da Seletto', () => {
 
 test('Selena conhece as regras confirmadas', () => {
   assert.match(PROMPT_SELENA, /Seguros Unimed é a ÚNICA que não aceita MEI/); assert.match(PROMPT_SELENA, /Bradesco Saúde e SulAmérica só a partir de 3 vidas/); assert.match(PROMPT_SELENA, /Amil aproveita a carência de quem vem da Select/);
+  assert.match(PROMPT_SELENA, /NUNCA diga que os planos têm ou não têm aquele hospital/); assert.match(PROMPT_SELENA, /Não cite número de dias/);
   assert.match(PROMPT_SELENA, /NÃO cancelar antes/); assert.match(PROMPT_SELENA, /Nunca fala preço/);
 });

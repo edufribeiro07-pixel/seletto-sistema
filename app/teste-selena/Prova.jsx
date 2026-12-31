@@ -15,7 +15,7 @@ export default function Prova() {
       const x = await fetch('/api/sdr/teste/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ conversa: null, texto: q.cliente, perfil: 'Cliente Teste', anuncio: false }) }), d = await x.json();
       if (!x.ok) throw new Error(d.erro || `Erro ${x.status}`);
       grava(q.id, { resposta: d.mensagens.join('\n\n'), passou: d.ferramentas.includes('passar_para_eduardo'), nota: '', correcao: '' }); return true;
-    } catch (e) { setErro(`Não consegui falar com a Selena: ${e.message}`); return false; } finally { setRodando(''); }
+    } catch (e) { setErro(/credit balance/i.test(e.message) ? 'O crédito da Anthropic acabou. Coloque mais crédito e toque em "Continuar a prova": ela segue de onde parou.' : `Não consegui falar com a Selena: ${e.message}`); return false; } finally { setRodando(''); }
   }
   async function todas() { parar.current = false; for (const q of PROVA) { if (parar.current) break; if (!r[q.id]?.resposta && !await pergunta(q)) break; } }
   const n = k => PROVA.filter(q => r[q.id]?.nota === k).length, resp = PROVA.filter(q => r[q.id]?.resposta).length;
