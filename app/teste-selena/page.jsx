@@ -1,6 +1,7 @@
 'use client';
 // Página de teste da Selena (só nas prévias da Vercel). Você escreve como cliente e ela responde.
 import { useEffect, useRef, useState } from 'react';
+import Prova from './Prova';
 
 const verde = '#075e54';
 
@@ -12,6 +13,7 @@ export default function TesteSelena() {
   const [texto, setTexto] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [resumo, setResumo] = useState('');
+  const [aba, setAba] = useState('conversa');
   const fim = useRef(null);
   const status = conversa?.status;
   useEffect(() => { fim.current?.scrollIntoView({ behavior: 'smooth' }); }, [itens, carregando]);
@@ -49,7 +51,10 @@ export default function TesteSelena() {
       <div style={{ background: verde, color: '#fff', padding: '12px 16px' }}>
         <div style={{ fontWeight: 700 }}>Seletto Seguros · teste da Selena</div>
         <div style={{ fontSize: 12, opacity: 0.85 }}>Ambiente de teste. Nada aqui vai pro WhatsApp nem pro Eduardo.</div>
+        <div role="group" aria-label="O que fazer" style={{ display: 'flex', gap: 8, marginTop: 10 }}>{[['conversa', 'Conversar com ela'], ['prova', 'Prova e correção']].map(([k, t]) => <button key={k} aria-pressed={aba === k} onClick={() => setAba(k)} style={{ padding: '8px 14px', borderRadius: 99, border: '1px solid #fff', background: aba === k ? '#fff' : 'transparent', color: aba === k ? verde : '#fff', fontWeight: 600 }}>{t}</button>)}</div>
       </div>
+      <div style={{ display: aba === 'prova' ? 'block' : 'none' }}><Prova /></div>
+      <div style={{ display: aba === 'conversa' ? 'contents' : 'none' }}>
       <div style={{ background: '#fff', padding: '10px 16px', fontSize: 13, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', borderBottom: '1px solid #ddd' }}>
         <label>Nome do perfil no WhatsApp:{' '}
           <input value={perfil} onChange={(e) => setPerfil(e.target.value)} disabled={!!conversa} style={{ padding: 4, width: 170 }} />
@@ -75,6 +80,7 @@ export default function TesteSelena() {
         <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Mensagem" style={{ flex: 1, padding: 10, borderRadius: 20, border: '1px solid #ccc', fontSize: 15 }} />
         <button disabled={carregando} style={{ background: verde, color: '#fff', border: 0, borderRadius: 20, padding: '0 16px' }}>Enviar</button>
       </form>
+      </div>
     </div>
   );
 }

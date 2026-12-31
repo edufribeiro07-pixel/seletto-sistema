@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { MessageCircle, Copy } from 'lucide-react';
 import { linkWhats } from '@/lib/contato';
+import { MOTIVOS_PERDA } from '@/lib/dados';
 import { avisar, avisarErro } from '@/lib/avisos';
 import { ETAPAS_SDR, etapaNome, mensagemPara, RESULTADOS } from '@/lib/sdr';
 
@@ -18,5 +19,9 @@ export function Mensagem({ c, texto, setTexto }) {
 }
 export const useMensagem = c => { const [t, setT] = useState(null); return [t ?? (c ? mensagemPara(c) : ''), setT]; };
 
-// O que aconteceu no contato: um toque registra, muda a etapa e marca o próximo retorno
-export const Resultados = ({ onEscolher, ocupado, so }) => <div className="resultados" role="group" aria-label="O que aconteceu">{RESULTADOS.filter(r => !so || so.includes(r[0])).map(([k, t]) => <button key={k} className="btn sec pq" disabled={ocupado} onClick={() => onEscolher(k)}>{t}</button>)}</div>;
+// O que aconteceu no contato: um toque registra, muda a etapa e marca o próximo retorno. Sem interesse pergunta o motivo.
+export function Resultados({ onEscolher, ocupado }) {
+  const [porque, setPorque] = useState(false);
+  if (porque) return <div><p className="rot">Por que não quis?</p><div className="resultados" role="group" aria-label="Motivo">{MOTIVOS_PERDA.map(m => <button key={m} className="btn sec pq" disabled={ocupado} onClick={() => onEscolher('perdido', m)}>{m}</button>)}<button className="link" onClick={() => setPorque(false)}>Voltar</button></div></div>;
+  return <div className="resultados" role="group" aria-label="O que aconteceu">{RESULTADOS.map(([k, t]) => <button key={k} className="btn sec pq" disabled={ocupado} onClick={() => k === 'perdido' ? setPorque(true) : onEscolher(k)}>{t}</button>)}</div>;
+}

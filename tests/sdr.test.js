@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { doArquivo, lerArquivo, filaDoDia, registrar, mudarEtapa, mensagemPara, tentativas, numeros, filtrar, telTxt, isoLocal, maisDias } from '../lib/sdr.js';
+import { faladosEm, porMotivo, atividade, doArquivo, lerArquivo, filaDoDia, registrar, mudarEtapa, mensagemPara, tentativas, numeros, filtrar, telTxt, isoLocal, maisDias } from '../lib/sdr.js';
 import { RESPOSTAS } from '../lib/sdr-respostas.js';
 import { PROMPT_SELENA } from '../lib/agente/prompt.js';
 
@@ -18,6 +18,19 @@ test('fila: retorno marcado primeiro, depois a maior nota; encerrado e futuro fi
   const l = [base({ id: '1', nota: 50 }), base({ id: '2', nota: 90 }), base({ id: '3', nota: 10, proximoContato: '2026-12-29' }), base({ id: '4', proximoContato: '2027-01-05' }), base({ id: '5', etapa: 'perdido' }), base({ id: '6', temperatura: 'Frio' })];
   const { marcados, novos } = filaDoDia(l, D);
   assert.deepEqual(marcados.map(c => c.id), ['3']); assert.deepEqual(novos.map(c => c.id), ['2', '1']);
+});
+
+test('a fila respeita a meta do dia e quem já foi chamado conta', () => {
+  const l = Array.from({ length: 30 }, (_, i) => base({ id: String(i), nota: i })), f = filaDoDia(l, D, 20);
+  assert.equal(f.novos.length, 20); assert.equal(f.espera, 10);
+  l[29] = registrar(l[29], 'sem_retorno', { agora: D });
+  assert.equal(faladosEm(l, D), 1); assert.equal(filaDoDia(l, D, 20).novos.length, 19);
+  assert.equal(faladosEm([registrar(base(), 'nota', { nota: 'x', agora: D })], D), 0);
+});
+
+test('sem interesse guarda o motivo e a atividade conta os registros', () => {
+  const l = [registrar(base(), 'perdido', { motivo: 'Preço', agora: D }), registrar(base({ id: 'b' }), 'sem_retorno', { agora: D })];
+  assert.deepEqual(porMotivo(l), [['Preço', 1]]); assert.deepEqual(atividade(l, 7, D), { feitos: 2, respondeu: 1, cotacao: 0, fechado: 0 });
 });
 
 test('sem resposta segue a cadência e depois descansa; quem responde zera a contagem', () => {
@@ -42,7 +55,7 @@ test('mensagem: usa a sugerida na primeira vez, muda depois e não chama quem n�
 
 test('números e filtros', () => {
   const l = [base(), base({ id: 'b', telefone: '5571988887777', etapa: 'sem_resposta', dados: {} })];
-  assert.deepEqual(numeros(l).funil.map(x => x[1]), [2, 1, 1, 0, 0]); assert.equal(numeros(l).aberto, 500);
+  assert.deepEqual(numeros(l).funil.map(x => x[1]), [2, 1, 1, 0, 0]); assert.equal(numeros(l).vaza.n, 1);
   assert.equal(filtrar(l, { busca: '8888-7777' }).length, 1); assert.equal(filtrar(l, { busca: 'alianca' }).length, 2); assert.equal(filtrar(l, { obj: 'Carência' }).length, 1); assert.equal(filtrar(l, { cot: 'nao' }).length, 1);
   assert.equal(telTxt('5571988887777'), '(71) 98888-7777'); assert.equal(isoLocal(D), '2026-12-30');
 });

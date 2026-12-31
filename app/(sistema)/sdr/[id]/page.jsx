@@ -30,7 +30,7 @@ export default function Page() {
   if (!c) return <Vazio titulo="Contato não encontrado" texto="Ele pode ter sido excluído." acao={<Link className="btn" href="/sdr">Voltar ao SDR</Link>} />;
   const quem = eu.nome || '';
   async function muda(fn, ok) { setOcupado(true); try { const n = await mudarContatoSdr(id, fn); setC(n); setErro(''); if (ok) avisar(ok); return true; } catch (e) { setErro('Não consegui salvar: ' + e.message); return false; } finally { setOcupado(false); } }
-  const resultado = async k => { if (await muda(x => registrar(x, k, { nota, data, quem }), `${resultadoNome(k)}. Registrado.`)) { setNota(''); setData(''); setTexto(null); } };
+  const resultado = async (k, motivo) => { if (await muda(x => registrar(x, k, { nota, data, quem, motivo }), `${resultadoNome(k)}. Registrado.`)) { setNota(''); setData(''); setTexto(null); } };
   const salvaFicha = e => { e.preventDefault(); muda(x => ({ ...x, ficha: { ...x.ficha, nome: form.nome.trim(), cnpj: form.cnpj.replace(/\D/g, ''), vidas: Number(form.vidas) || null, idades: form.idades.split(/\D+/).filter(Boolean).map(Number), plano_atual: form.plano_atual.trim(), hospitais: form.hospitais.split(',').map(h => h.trim()).filter(Boolean) } }), 'Ficha salva.'); };
   const campo = (k, t, p = {}) => <div><label htmlFor={'f' + k}>{t}</label><input id={'f' + k} value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} {...p} /></div>;
   async function excluir() { if (!await confirmar({ titulo: `Excluir ${nomeDe(c)}?`, texto: 'O contato e as anotações saem do SDR de vez. Isso não pode ser desfeito.', acao: 'Excluir' })) return; try { await excluirContatoSdr(id); r.push('/sdr'); } catch (e) { setErro(e.message); } }
